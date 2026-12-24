@@ -91,9 +91,11 @@ fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: M
             label,
             color = c.textPrimary,
             style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            // The gap matters at a large system font, where the label fills its tile.
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
         )
     }
 }
