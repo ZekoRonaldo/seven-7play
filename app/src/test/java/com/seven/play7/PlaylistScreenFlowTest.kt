@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.Room
@@ -63,6 +64,14 @@ class PlaylistScreenFlowTest {
         return id
     }
 
+    /** Waits until the row count is on screen; a flow emission is not one frame. */
+    private fun awaitRows(count: Int) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("rows=$count", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     @Test
     fun askingAgainForTheRowsReturnsTheSameFlow() = kotlinx.coroutines.runBlocking {
         val id = playlistWithTwoSongs()
@@ -92,14 +101,16 @@ class PlaylistScreenFlowTest {
             }
         }
 
-        compose.waitForIdle()
-        compose.onNodeWithText("rows=2", substring = true).assertExists()
+        awaitRows(2)
 
         repeat(3) {
             compose.runOnUiThread { tick.intValue++ }
             compose.waitForIdle()
             // Old code: the state flow is rebuilt here and the count drops to 0.
-            compose.onNodeWithText("rows=2", substring = true).assertExists()
+            // The flow is asynchronous, so wait for the row count rather than
+            // assuming one idle frame is enough: the first frame after a
+            // recomposition can still be the initial empty one.
+            awaitRows(2)
         }
     }
 }
