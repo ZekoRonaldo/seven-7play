@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -46,6 +47,7 @@ import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.R
 
 @Composable
 fun AudioInfoScreen(nav: NavHostController, trackId: Long) {
@@ -65,12 +67,12 @@ fun AudioInfoContent(track: com.seven.play7.data.Track?, onBack: () -> Unit) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Audio Info",
+                title = stringResource(R.string.audio_info_2),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
             if (track == null) {
-                EmptyState("Track not found", "This file is no longer in your library.")
+                EmptyState(stringResource(R.string.track_not_found), stringResource(R.string.this_file_is_no_longer_in_your_library))
             } else {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),

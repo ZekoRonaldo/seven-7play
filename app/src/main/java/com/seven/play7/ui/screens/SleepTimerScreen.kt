@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import com.seven.play7.R
 
 @Composable
 fun SleepTimerScreen(nav: NavHostController) {
@@ -76,7 +78,7 @@ fun SleepTimerContent(
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "Sleep Timer", onBack = onBack)
+            AuroraTopBar(title = stringResource(R.string.sleep_timer), onBack = onBack)
             Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(10.dp))
                 GlassCard(Modifier.size(150.dp), radius = 75.dp) {
@@ -85,7 +87,7 @@ fun SleepTimerContent(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("Stop playback in:", color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.stop_playback_in), color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 listOf(15, 30, 45, 60, 90).forEach { minutes ->
                     val isSelected = !custom && minutes == selected
@@ -127,7 +129,7 @@ fun SleepTimerContent(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                PillButton("End of current track", selected = false, onClick = onEndOfTrack)
+                PillButton(stringResource(R.string.end_of_current_track), selected = false, onClick = onEndOfTrack)
                 Spacer(Modifier.weight(1f))
                 if (label != null) {
                     Text(
@@ -136,10 +138,10 @@ fun SleepTimerContent(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Spacer(Modifier.height(8.dp))
-                    PillButton("Cancel timer", selected = false, onClick = onCancel)
+                    PillButton(stringResource(R.string.cancel_timer), selected = false, onClick = onCancel)
                 } else {
                     GradientButton(
-                        text = "Start",
+                        text = stringResource(R.string.start),
                         height = 56.dp,
                         onClick = { onStart(if (custom) customMinutes.toInt() else selected) },
                     )

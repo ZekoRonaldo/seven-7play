@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.seven.play7.data.Track
 import com.seven.play7.data.db.PlaylistWithCount
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.R
 
 /**
  * Picks a playlist for a track, or makes a new one on the spot. Without this the
@@ -57,8 +59,8 @@ fun AddToPlaylistDialog(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Playlist name") },
-                    placeholder = { Text("Chill Vibes") },
+                    label = { Text(stringResource(R.string.playlist_name)) },
+                    placeholder = { Text(stringResource(R.string.chill_vibes)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
@@ -97,8 +99,7 @@ fun AddToPlaylistDialog(
                     }
                     Spacer(Modifier.size(4.dp))
                     Box(Modifier.fillMaxWidth().clickable { creating = true }) {
-                        Text(
-                            "New playlist",
+                        Text(stringResource(R.string.new_playlist),
                             color = c.accent,
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(vertical = 12.dp),
@@ -115,13 +116,13 @@ fun AddToPlaylistDialog(
                         onCreate(name.trim())
                         onDismiss()
                     },
-                ) { Text("Create and add") }
+                ) { Text(stringResource(R.string.create_and_add)) }
             } else {
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }
         },
         dismissButton = if (creating && playlists.isNotEmpty()) {
-            { TextButton(onClick = { creating = false }) { Text("Back") } }
+            { TextButton(onClick = { creating = false }) { Text(stringResource(R.string.back)) } }
         } else null,
     )
 }

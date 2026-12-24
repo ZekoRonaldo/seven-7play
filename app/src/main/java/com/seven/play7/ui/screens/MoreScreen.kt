@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.R
 
 @Composable
 fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
@@ -66,25 +68,24 @@ fun MoreContent(
     val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Text(
-                "More",
+            Text(stringResource(R.string.more),
                 color = c.textPrimary,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(vertical = 16.dp),
             )
-            SettingCard { SettingRow(Icons.Rounded.Settings, "Settings", "Theme, scanning, playback", onClick = onSettings) }
-            SettingCard { SettingRow(Icons.Rounded.PlaylistPlay, "Playlists", "Create and manage", onClick = onPlaylists) }
-            SettingCard { SettingRow(Icons.Rounded.QueueMusic, "Queue", "Up next", onClick = onQueue) }
-            SettingCard { SettingRow(Icons.Rounded.Folder, "Folders", "Browse by folder", onClick = onFolders) }
+            SettingCard { SettingRow(Icons.Rounded.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
+            SettingCard { SettingRow(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), stringResource(R.string.create_and_manage), onClick = onPlaylists) }
+            SettingCard { SettingRow(Icons.Rounded.QueueMusic, stringResource(R.string.queue), stringResource(R.string.up_next), onClick = onQueue) }
+            SettingCard { SettingRow(Icons.Rounded.Folder, stringResource(R.string.folders), stringResource(R.string.browse_by_folder), onClick = onFolders) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(Icons.Rounded.Equalizer, "Equalizer", "Presets and bands", onClick = onEqualizer) }
-            SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio Effects", "Surround, bass, balance", onClick = onEffects) }
-            SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
-            SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Themes and accents", onClick = onAppearance) }
+            SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.presets_and_bands), onClick = onEqualizer) }
+            SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio_effects), stringResource(R.string.surround_bass_balance), onClick = onEffects) }
+            SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
+            SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.themes_and_accents), onClick = onAppearance) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(Icons.Rounded.Info, "About", "SEVEN 7PLAY", onClick = onAbout) }
-            SettingCard { SettingRow(Icons.Rounded.LibraryMusic, "Library", "Songs, albums, artists", onClick = onLibrary) }
+            SettingCard { SettingRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.seven_7play), onClick = onAbout) }
+            SettingCard { SettingRow(Icons.Rounded.LibraryMusic, stringResource(R.string.library), stringResource(R.string.songs_albums_artists), onClick = onLibrary) }
             Spacer(Modifier.height(20.dp))
         }
     }

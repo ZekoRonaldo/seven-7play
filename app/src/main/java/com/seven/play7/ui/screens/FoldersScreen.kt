@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.theme.Tokens
 import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.R
 
 @Composable
 fun FoldersScreen(nav: NavHostController) {
@@ -67,7 +69,7 @@ fun FoldersContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Folders",
+                title = stringResource(R.string.folders),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )
@@ -97,7 +99,7 @@ fun FoldersContent(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.FolderOpen, null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.size(12.dp))
-                    Text("/storage/emulated/0", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.storage_emulated_0), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary)
                 }

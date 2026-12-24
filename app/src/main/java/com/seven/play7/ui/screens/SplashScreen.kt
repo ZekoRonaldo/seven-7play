@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import com.seven.play7.ui.components.AuroraLogo
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
 import kotlinx.coroutines.delay
+import com.seven.play7.R
 
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
@@ -37,12 +39,12 @@ fun SplashScreen(onDone: () -> Unit) {
         delay(1_600)
         onDone()
     }
-    val transition = rememberInfiniteTransition(label = "waves")
+    val transition = rememberInfiniteTransition(label = stringResource(R.string.waves))
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = 6.28f,
         animationSpec = infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart),
-        label = "phase",
+        label = stringResource(R.string.phase),
     )
     Box(Modifier.fillMaxSize()) {
         Box(
@@ -63,14 +65,13 @@ fun SplashScreen(onDone: () -> Unit) {
             Box(Modifier.height(200.dp))
             AuroraLogo(size = 150.dp)
             Box(Modifier.height(26.dp))
-            Text(
-                "SEVEN 7PLAY",
+            Text(stringResource(R.string.seven_7play),
                 color = c.textPrimary,
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
             )
             Box(Modifier.height(6.dp))
-            Text("Feel the Music", color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.feel_the_music), color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
             Box(Modifier.weight(1f))
             WaveField(
                 colors = listOf(Color(0xFF5AB8FF), Color(0xFF9B7BFF), Color(0xFFFF6FB5)),
@@ -86,7 +87,7 @@ fun SplashScreen(onDone: () -> Unit) {
                 modifier = Modifier.size(34.dp),
             )
             Box(Modifier.height(20.dp))
-            Text("Loading your library...", color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.loading_your_library), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyLarge)
             Box(Modifier.height(48.dp))
         }
     }

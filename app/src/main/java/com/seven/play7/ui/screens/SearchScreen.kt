@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import com.seven.play7.R
 
 @Composable
 fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
@@ -88,7 +90,7 @@ fun SearchContent(
     val c = AuroraTheme.colors
     AuroraBackground {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Search", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.search), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(52.dp)
@@ -99,7 +101,7 @@ fun SearchContent(
             Spacer(Modifier.size(10.dp))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text("Songs, artists, albums", color = c.textTertiary, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.songs_artists_albums), color = c.textTertiary, style = MaterialTheme.typography.bodyLarge)
                 }
                 BasicTextField(
                     value = query,

@@ -29,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.viewmodel.SettingsViewModel
+import com.seven.play7.R
 
 @Composable
 fun SettingsScreen(nav: NavHostController) {
@@ -91,11 +93,11 @@ fun SettingsScreen(nav: NavHostController) {
     if (showFolders) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showFolders = false },
-            title = { Text("Excluded folders") },
+            title = { Text(stringResource(R.string.excluded_folders)) },
             text = {
                 Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                     if (allFolders.isEmpty()) {
-                        Text("No folders found yet. Scan your library first.")
+                        Text(stringResource(R.string.no_folders_found_yet_scan_your_library_f))
                     }
                     allFolders.forEach { folder ->
                         val excluded = folder.path in settings.ignoredFolders
@@ -119,7 +121,7 @@ fun SettingsScreen(nav: NavHostController) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showFolders = false }) { Text("Done") }
+                TextButton(onClick = { showFolders = false }) { Text(stringResource(R.string.done)) }
             },
         )
     }
@@ -127,7 +129,7 @@ fun SettingsScreen(nav: NavHostController) {
     if (showSpeed) {
         AlertDialog(
             onDismissRequest = { showSpeed = false },
-            title = { Text("Playback speed") },
+            title = { Text(stringResource(R.string.playback_speed)) },
             text = {
                 Column {
                     listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
@@ -143,7 +145,7 @@ fun SettingsScreen(nav: NavHostController) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }
@@ -176,27 +178,24 @@ fun SettingsContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Settings",
+                title = stringResource(R.string.settings),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                SectionHeader("General")
-                SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance) }
-                SettingCard { SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behavior", onClick = onPlayback) }
-                SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio) }
+                SectionHeader(stringResource(R.string.general))
+                SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.theme_style_ui), onClick = onAppearance) }
+                SettingCard { SettingRow(Icons.Rounded.PlayCircle, stringResource(R.string.playback), stringResource(R.string.controls_behavior), onClick = onPlayback) }
+                SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio), stringResource(R.string.effects_output), onClick = onAudio) }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("Advanced")
-                SettingCard { SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Hi-Res, Gain", onClick = onEngine) }
-                SettingCard { SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions) }
-                SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
+                SectionHeader(stringResource(R.string.advanced))
+                SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine) }
+                SettingCard { SettingRow(Icons.Rounded.Security, stringResource(R.string.permissions), stringResource(R.string.storage_notifications), onClick = onPermissions) }
+                SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("Scanning")
+                SectionHeader(stringResource(R.string.scanning))
                 SettingCard {
-                    SettingRow(
-                        Icons.Rounded.FolderOff,
-                        "Ignore short clips",
-                        "Skip anything under 30 seconds",
+                    SettingRow(Icons.Rounded.FolderOff, stringResource(R.string.ignore_short_clips), stringResource(R.string.skip_anything_under_30_seconds),
                         trailing = { AuroraSwitch(settings.ignoreShortClips, onIgnoreShortClips) },
                     )
                 }
@@ -209,7 +208,7 @@ fun SettingsContent(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("About")
+                SectionHeader(stringResource(R.string.about))
                 SettingCard { SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout) }
                 SettingCard {
                     SettingRow(

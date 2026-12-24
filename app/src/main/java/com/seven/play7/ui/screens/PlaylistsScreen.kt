@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.components.SongRow
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.PlaylistViewModel
+import com.seven.play7.R
 
 @Composable
 fun PlaylistsScreen(nav: NavHostController) {
@@ -126,7 +128,7 @@ fun PlaylistsContent(
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Playlists", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.playlists), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             IconCircle(Icons.Rounded.Add, onClick = { newName = ""; showCreate = true })
             Spacer(Modifier.size(6.dp))
@@ -136,7 +138,7 @@ fun PlaylistsContent(
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
             item {
                 com.seven.play7.ui.components.GradientButton(
-                    text = "New Playlist",
+                    text = stringResource(R.string.new_playlist_2),
                     icon = Icons.Rounded.Add,
                     height = 56.dp,
                     onClick = { newName = ""; showCreate = true },
@@ -174,14 +176,14 @@ fun PlaylistsContent(
     if (showCreate) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showCreate = false },
-            title = { Text("New playlist") },
+            title = { Text(stringResource(R.string.new_playlist)) },
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
                     singleLine = true,
-                    label = { Text("Playlist name") },
-                    placeholder = { Text("Chill Vibes") },
+                    label = { Text(stringResource(R.string.playlist_name)) },
+                    placeholder = { Text(stringResource(R.string.chill_vibes)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
@@ -193,10 +195,10 @@ fun PlaylistsContent(
                         newName = ""
                         showCreate = false
                     },
-                ) { Text("Create") }
+                ) { Text(stringResource(R.string.create)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { showCreate = false }) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -204,13 +206,13 @@ fun PlaylistsContent(
     renaming?.let { playlist ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Rename playlist") },
+            title = { Text(stringResource(R.string.rename_playlist)) },
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = renamedTo,
                     onValueChange = { renamedTo = it },
                     singleLine = true,
-                    label = { Text("Playlist name") },
+                    label = { Text(stringResource(R.string.playlist_name)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
@@ -221,10 +223,10 @@ fun PlaylistsContent(
                         cleanPlaylistName(renamedTo)?.let { onRename(playlist.id, it) }
                         renaming = null
                     },
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -232,16 +234,16 @@ fun PlaylistsContent(
     confirmDelete?.let { playlist ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("Delete playlist?") },
+            title = { Text(stringResource(R.string.delete_playlist)) },
             text = { Text("\u201c${playlist.name}\u201d and its list are removed. Your songs stay on the phone.") },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     onDelete(playlist.id)
                     confirmDelete = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmDelete = null }) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -281,15 +283,15 @@ private fun PlaylistRowCard(
                         onDismissRequest = { menu = false },
                     ) {
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Open") },
+                            text = { Text(stringResource(R.string.open)) },
                             onClick = { menu = false; onOpen() },
                         )
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Rename") },
+                            text = { Text(stringResource(R.string.rename)) },
                             onClick = { menu = false; onRename?.invoke() },
                         )
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Delete") },
+                            text = { Text(stringResource(R.string.delete)) },
                             onClick = { menu = false; onDelete?.invoke() },
                         )
                     }

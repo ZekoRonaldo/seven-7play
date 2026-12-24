@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,7 @@ import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.GlassCard
 import com.seven.play7.ui.components.GradientButton
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.R
 
 @Composable
 fun AboutScreen(nav: NavHostController) {
@@ -63,7 +65,7 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
     val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "About", onBack = onBack)
+            AuroraTopBar(title = stringResource(R.string.about), onBack = onBack)
             // The design sets the whole block on one large glass panel.
             GlassCard(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -76,23 +78,22 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 AuroraLogo(size = 130.dp)
                 Spacer(Modifier.height(12.dp))
-                Text("SEVEN 7PLAY", color = c.textPrimary, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.seven_7play), color = c.textPrimary, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text("Version ${BuildConfig.VERSION_NAME}", color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(16.dp))
-                Text(
-                    "A powerful and beautiful music player for Android.",
+                Text(stringResource(R.string.a_powerful_and_beautiful_music_player_fo),
                     color = c.textPrimary,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(22.dp))
-                FeatureChip(Icons.Rounded.Code, "Open Source")
+                FeatureChip(Icons.Rounded.Code, stringResource(R.string.open_source))
                 Spacer(Modifier.height(10.dp))
-                FeatureChip(Icons.Rounded.Block, "No Ads")
+                FeatureChip(Icons.Rounded.Block, stringResource(R.string.no_ads))
                 Spacer(Modifier.height(10.dp))
-                FeatureChip(Icons.Rounded.Favorite, "Built with \u2764\uFE0F")
+                FeatureChip(Icons.Rounded.Favorite, stringResource(R.string.built_with_u2764_ufe0f))
                 Spacer(Modifier.height(22.dp))
-                GradientButton(text = "Check for Updates", height = 56.dp, onClick = onCheckForUpdates)
+                GradientButton(text = stringResource(R.string.check_for_updates), height = 56.dp, onClick = onCheckForUpdates)
                 Spacer(Modifier.height(24.dp))
               }
             }

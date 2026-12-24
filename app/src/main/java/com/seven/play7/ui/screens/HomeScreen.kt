@@ -25,11 +25,13 @@ import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +57,7 @@ import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import java.util.Calendar
+import com.seven.play7.R
 
 @Composable
 fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
@@ -88,6 +91,7 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onSettings = { nav.navigate(Routes.SETTINGS) },
             onLibrary = { nav.navigate(Routes.LIBRARY) },
             onFolders = { nav.navigate(Routes.FOLDERS) },
+            onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onScan = { libraryVm.refresh() },
             onOpenSettings = {
                 runCatching {
@@ -117,6 +121,7 @@ fun HomeContent(
     onSettings: () -> Unit,
     onLibrary: () -> Unit,
     onFolders: () -> Unit,
+    onPlaylists: () -> Unit = {},
     onScan: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onPlayTrack: (Int) -> Unit,
@@ -154,8 +159,7 @@ fun HomeContent(
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
-                        "Let's play something great!",
+                    Text(stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -181,7 +185,7 @@ fun HomeContent(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Your Music", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     }
                     IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp)
@@ -189,31 +193,31 @@ fun HomeContent(
             }
         }
         item { Spacer(Modifier.height(18.dp)) }
-        item { SectionHeader("Quick Access") }
+        item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                QuickTile(Icons.Rounded.Person, "Artists", onLibrary)
-                QuickTile(Icons.Rounded.Album, "Albums", onLibrary)
-                QuickTile(Icons.Rounded.GraphicEq, "Genres", onLibrary)
-                QuickTile(Icons.Rounded.Folder, "Folders", onFolders)
+                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary)
+                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary)
+                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists)
+                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders)
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
-        item { SectionHeader("Recently Played", action = "See All", onAction = onLibrary) }
+        item { SectionHeader(stringResource(R.string.recently_played), action = stringResource(R.string.see_all), onAction = onLibrary) }
         if (recent.isEmpty()) {
             item {
                 if (state.permissionDenied) {
                     EmptyState(
-                        title = "No access to your music",
-                        subtitle = "Android is blocking audio access. Allow it in Settings and SEVEN 7PLAY will find your files.",
-                        action = "Open settings",
+                        title = stringResource(R.string.no_access_to_your_music),
+                        subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i),
+                        action = stringResource(R.string.open_settings),
                         onAction = onOpenSettings,
                     )
                 } else {
                     EmptyState(
-                        title = "No music yet",
-                        subtitle = "Grant access to your audio files and SEVEN 7PLAY will find them.",
-                        action = "Scan now",
+                        title = stringResource(R.string.no_music_yet),
+                        subtitle = stringResource(R.string.grant_access_to_your_audio_files_and_sev),
+                        action = stringResource(R.string.scan_now),
                         onAction = onScan,
                     )
                 }

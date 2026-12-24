@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import android.widget.Toast
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlaylistViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import com.seven.play7.R
 
 @Composable
 fun QueueScreen(nav: NavHostController) {
@@ -113,7 +115,7 @@ fun QueueContent(
     if (showSave) {
         AlertDialog(
             onDismissRequest = { showSave = false },
-            title = { Text("Save queue as playlist") },
+            title = { Text(stringResource(R.string.save_queue_as_playlist)) },
             text = {
                 androidx.compose.foundation.text.BasicTextField(
                     value = saveName,
@@ -126,9 +128,9 @@ fun QueueContent(
                 TextButton(onClick = {
                     onSave(saveName.trim().ifBlank { "Saved queue" })
                     showSave = false
-                }) { Text("Save") }
+                }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { showSave = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showSave = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     AuroraBackground {
@@ -139,9 +141,8 @@ fun QueueContent(
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = onMore) },
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Clear", icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = onClear)
-                PillButton(
-                    "Save",
+                PillButton(stringResource(R.string.clear), icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = onClear)
+                PillButton(stringResource(R.string.save),
                     icon = Icons.Rounded.PlaylistAdd,
                     modifier = Modifier.weight(1f),
                     onClick = {
@@ -157,7 +158,7 @@ fun QueueContent(
             Spacer(Modifier.height(10.dp))
             Box(Modifier.weight(1f)) {
                 if (queue.isEmpty()) {
-                    EmptyState("Queue is empty", "Add songs from your library to see them here.")
+                    EmptyState(stringResource(R.string.queue_is_empty), stringResource(R.string.add_songs_from_your_library_to_see_them_))
                 } else {
                     LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                         itemsIndexed(queue, key = { index, track -> "${track.id}-$index" }) { index, track ->

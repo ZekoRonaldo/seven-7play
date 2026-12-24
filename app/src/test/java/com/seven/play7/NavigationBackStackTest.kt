@@ -70,6 +70,40 @@ class NavigationBackStackTest {
     }
 
     @Test
+    fun tappingTheTabYouAreAlreadyOnDoesNotRebuildTheScreen() {
+        var built = 0
+        var tornDown = 0
+        compose.setContent {
+            nav = rememberNavController()
+            NavHost(navController = nav, startDestination = "home") {
+                composable("home") { Text("home") }
+                composable("search") { Text("search") }
+                composable("library") {
+                    // Counts how many times the screen is actually built and thrown
+                    // away. A re-navigation pops it and builds a fresh one, which is
+                    // the white flash between the two.
+                    androidx.compose.runtime.DisposableEffect(Unit) {
+                        built++
+                        onDispose { tornDown++ }
+                    }
+                    Text("library")
+                }
+                composable("more") { Text("more") }
+                composable("now_playing") { Text("player") }
+            }
+        }
+
+        compose.runOnIdle { nav.toTab("library") }
+        compose.runOnIdle { assertEquals(1, built) }
+
+        compose.runOnIdle { nav.toTab("library") }
+        compose.runOnIdle {
+            assertEquals("the current screen was rebuilt on reselect", 1, built)
+            assertEquals("the current screen was torn down on reselect", 0, tornDown)
+        }
+    }
+
+    @Test
     fun thePlayerOpensOnceAndBackReturnsToWhereItWasOpened() {
         launchGraph()
 
