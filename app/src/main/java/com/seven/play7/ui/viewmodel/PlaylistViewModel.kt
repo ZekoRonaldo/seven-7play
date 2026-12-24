@@ -28,6 +28,15 @@ class PlaylistViewModel @Inject constructor(
     fun trackIds(playlistId: Long): StateFlow<List<Long>> = dao.observeTrackIds(playlistId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** The playlist's rows with their positions, so a song in the list twice stays two rows. */
+    fun entries(playlistId: Long): StateFlow<List<com.seven.play7.data.db.PlaylistEntry>> =
+        dao.observeEntries(playlistId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun removeEntry(playlistId: Long, position: Int) = viewModelScope.launch {
+        dao.deleteEntry(playlistId, position)
+    }
+
     fun create(name: String, onCreated: (Long) -> Unit = {}) = viewModelScope.launch {
         val id = dao.insert(PlaylistEntity(name = name))
         onCreated(id)

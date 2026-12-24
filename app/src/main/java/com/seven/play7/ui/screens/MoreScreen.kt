@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +39,6 @@ import com.seven.play7.R
 fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     MoreContent(
         onSettings = { nav.navigate(Routes.SETTINGS) },
-        onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
         onQueue = { nav.navigate(Routes.QUEUE) },
         onFolders = { nav.navigate(Routes.FOLDERS) },
         onEqualizer = { nav.navigate(Routes.EQUALIZER) },
@@ -55,7 +53,6 @@ fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
 @Composable
 fun MoreContent(
     onSettings: () -> Unit,
-    onPlaylists: () -> Unit,
     onQueue: () -> Unit,
     onFolders: () -> Unit,
     onEqualizer: () -> Unit,
@@ -75,7 +72,6 @@ fun MoreContent(
                 modifier = Modifier.padding(vertical = 16.dp),
             )
             SettingCard { SettingRow(Icons.Rounded.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
-            SettingCard { SettingRow(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), stringResource(R.string.create_and_manage), onClick = onPlaylists) }
             SettingCard { SettingRow(Icons.Rounded.QueueMusic, stringResource(R.string.queue), stringResource(R.string.up_next), onClick = onQueue) }
             SettingCard { SettingRow(Icons.Rounded.Folder, stringResource(R.string.folders), stringResource(R.string.browse_by_folder), onClick = onFolders) }
             Spacer(Modifier.height(14.dp))

@@ -75,7 +75,7 @@ fun AudioEffectsContent(
                 trailing = { AuroraSwitch(state.enabled, onEnabled) },
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                Text("Preset: ${state.preset}", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.preset_label, state.preset), color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 // 3D Surround card: flat gradient card, no 3D artwork
                 GlassCard(Modifier.fillMaxWidth().height(150.dp), radius = 24.dp) {
@@ -103,7 +103,7 @@ fun AudioEffectsContent(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.bass_boost), color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.weight(1f))
-                            Text("+${state.bassBoost / 100} dB", color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.bass_boost_db, state.bassBoost / 100), color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
                         }
                         AuroraSlider(
                             value = state.bassBoost.toFloat(),

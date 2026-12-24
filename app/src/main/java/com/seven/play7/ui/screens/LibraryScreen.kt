@@ -136,6 +136,9 @@ fun LibraryContent(
     onFolder: (String) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    // A song can appear twice (a playlist, a queue), so a row's identity is its
+    // position by default, never the track id.
+    keyFor: (Int) -> Any = { it },
 ) {
     val c = AuroraTheme.colors
     var tab by remember { mutableStateOf(LibraryTab.SONGS) }
@@ -251,13 +254,16 @@ fun TrackList(
     isFavorite: (com.seven.play7.data.Track) -> Boolean = { false },
     onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
+    // A song can appear twice (a playlist, a queue), so a row's identity is its
+    // position by default, never the track id.
+    keyFor: (Int) -> Any = { it },
 ) {
     if (tracks.isEmpty()) {
         EmptyState(stringResource(R.string.no_tracks), stringResource(R.string.nothing_matches_here_yet))
         return
     }
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
-        items(tracks.indices.toList(), key = { tracks[it].id }) { index ->
+        items(tracks.indices.toList(), key = keyFor) { index ->
             val track = tracks[index]
             SongRow(
                 title = track.title,

@@ -122,4 +122,16 @@
     <string name="theme_style_ui">Theme, Style, UI</string>
     <string name="themes_and_accents">Themes and accents</string>
     <string name="up_next">Up next</string>
+    <string name="version_number">Version %1$s</string>
+    <string name="preset_label">Preset: %1$s</string>
+    <string name="bass_boost_db">+%1$d dB</string>
+    <string name="delete_playlist_body">"%1$s" and its list are removed. Your songs stay on the phone.</string>
+    <plurals name="song_count_short">
+        <item quantity="one">(%1$d song)</item>
+        <item quantity="other">(%1$d songs)</item>
+    </plurals>
+    <plurals name="song_count_plain">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
 </resources>

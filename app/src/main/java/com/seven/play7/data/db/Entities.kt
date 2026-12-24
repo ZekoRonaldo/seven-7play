@@ -11,6 +11,12 @@ data class PlaylistEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+/** One row of a playlist. The same song can sit at two positions, so position is its identity. */
+data class PlaylistEntry(
+    val position: Int,
+    val trackId: Long,
+)
+
 /** A playlist with the number of songs in it, for the list on the Playlists screen. */
 data class PlaylistWithCount(
     val id: Long,
