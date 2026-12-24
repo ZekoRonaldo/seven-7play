@@ -51,7 +51,15 @@ Written for the person installing the build, not for a changelog reader.
     point the way you navigate.
 25. A small phone (320dp wide) lays out without clipping.
 
-## Next build (in progress, not published yet)
+## This build (1.0.8)
+22. Open a playlist with songs in it. It stays put: no flashing, the songs are
+    there and you can tap one. It used to rebuild its list on every redraw.
+23. No screen title sits under the status bar any more.
+24. "Add to favorites" works everywhere: playlists, search, folders, albums,
+    artists, genres and Favorites itself, not only the Library.
+25. In a playlist, hold the handle on the right of a row and drag: the order
+    changes and is remembered.
+26. The Settings footer shows the real build version.
 - Entering a playlist no longer flashes: the screen asked for the playlist's rows
   on every redraw and got a fresh, empty list each time. It now asks once.
 - No screen draws its title under the status bar any more.
