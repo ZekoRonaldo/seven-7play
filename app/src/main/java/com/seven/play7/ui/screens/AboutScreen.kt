@@ -64,10 +64,15 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(title = "About", onBack = onBack)
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            // The design sets the whole block on one large glass panel.
+            GlassCard(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                radius = 28.dp,
             ) {
+              Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
                 Spacer(Modifier.height(10.dp))
                 AuroraLogo(size = 130.dp)
                 Spacer(Modifier.height(12.dp))
@@ -89,6 +94,7 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
                 Spacer(Modifier.height(22.dp))
                 GradientButton(text = "Check for Updates", height = 56.dp, onClick = onCheckForUpdates)
                 Spacer(Modifier.height(24.dp))
+              }
             }
         }
     }
