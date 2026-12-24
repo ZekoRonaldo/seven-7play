@@ -63,6 +63,12 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val state by libraryVm.state.collectAsStateWithLifecycle()
     val recentIds by libraryVm.recentIds.collectAsStateWithLifecycle()
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        libraryVm.refresh()
+        onPauseOrDispose { }
+    }
+
     val recent = if (recentIds.isNotEmpty()) {
         recentIds.mapNotNull { id -> state.tracks.firstOrNull { it.id == id } }.take(4)
     } else {
@@ -83,6 +89,15 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onLibrary = { nav.navigate(Routes.LIBRARY) },
             onFolders = { nav.navigate(Routes.FOLDERS) },
             onScan = { libraryVm.refresh() },
+            onOpenSettings = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(android.net.Uri.parse("package:${context.packageName}"))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            },
             onPlayTrack = { index ->
                 libraryVm.recordPlayed(recent[index].id)
                 playerVm.playQueue(recent, index)
@@ -103,6 +118,7 @@ fun HomeContent(
     onLibrary: () -> Unit,
     onFolders: () -> Unit,
     onScan: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onPlayTrack: (Int) -> Unit,
 ) {
     val c = AuroraTheme.colors
@@ -186,12 +202,21 @@ fun HomeContent(
         item { SectionHeader("Recently Played", action = "See All", onAction = onLibrary) }
         if (recent.isEmpty()) {
             item {
-                EmptyState(
-                    title = "No music yet",
-                    subtitle = "Grant access to your audio files and SEVEN 7PLAY will find them.",
-                    action = "Scan now",
-                    onAction = onScan,
-                )
+                if (state.permissionDenied) {
+                    EmptyState(
+                        title = "No access to your music",
+                        subtitle = "Android is blocking audio access. Allow it in Settings and SEVEN 7PLAY will find your files.",
+                        action = "Open settings",
+                        onAction = onOpenSettings,
+                    )
+                } else {
+                    EmptyState(
+                        title = "No music yet",
+                        subtitle = "Grant access to your audio files and SEVEN 7PLAY will find them.",
+                        action = "Scan now",
+                        onAction = onScan,
+                    )
+                }
             }
         } else {
             items(recent, key = { it.id }) { track ->

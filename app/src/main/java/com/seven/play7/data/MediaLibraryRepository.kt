@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -32,7 +33,32 @@ class MediaLibraryRepository @Inject constructor(
     private val _permissionDenied = MutableStateFlow(false)
     val permissionDenied: StateFlow<Boolean> = _permissionDenied.asStateFlow()
 
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + Dispatchers.IO,
+    )
+    private var lastIgnoreShortClips = true
+    private var lastIgnoredFolders: Set<String> = emptySet()
+
+    init {
+        // Live updates: when a file is added or removed the list refreshes itself
+        // instead of waiting for a manual rescan.
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean, uri: Uri?) {
+                scope.launch { runCatching { scan(lastIgnoreShortClips, lastIgnoredFolders) } }
+            }
+        }
+        runCatching {
+            context.contentResolver.registerContentObserver(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                true,
+                observer,
+            )
+        }
+    }
+
     suspend fun scan(ignoreShortClips: Boolean, ignoredFolders: Set<String>) = withContext(Dispatchers.IO) {
+        lastIgnoreShortClips = ignoreShortClips
+        lastIgnoredFolders = ignoredFolders
         _scanning.value = true
         try {
             val raw = queryMediaStore()
@@ -159,14 +185,17 @@ fun List<Track>.toFolders(): List<Folder> = groupBy { it.folder }
     .map { (path, list) -> Folder(path, path.substringAfterLast('/').ifBlank { path }, list.size) }
     .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
-fun List<Track>.sortedBy(order: SortOrder): List<Track> = when (order) {
+fun List<Track>.sortedBy(order: SortOrder, playCounts: Map<Long, Int> = emptyMap()): List<Track> = when (order) {
     SortOrder.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
     SortOrder.TITLE_DESC -> sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
     SortOrder.ARTIST_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayArtist })
     SortOrder.ALBUM_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayAlbum })
     SortOrder.DATE_ADDED -> sortedByDescending { it.id }
     SortOrder.DURATION -> sortedByDescending { it.durationMs }
-    SortOrder.MOST_PLAYED -> this
+    SortOrder.MOST_PLAYED -> sortedWith(
+        compareByDescending<Track> { playCounts[it.id] ?: 0 }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+    )
 }
 
 fun List<Track>.search(query: String): List<Track> {
