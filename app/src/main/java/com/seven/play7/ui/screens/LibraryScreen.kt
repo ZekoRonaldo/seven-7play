@@ -31,6 +31,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -139,7 +146,13 @@ fun LibraryContent(
     // A song can appear twice (a playlist, a queue), so a row's identity is its
     // position by default, never the track id.
     keyFor: (Int) -> Any = { it },
+    // Given, the list grows a drag handle and reports moves: the playlist's
+    // "drag to reorder" from the spec.
+    onMove: ((from: Int, to: Int) -> Unit)? = null,
 ) {
+    var draggingIndex by remember { mutableIntStateOf(-1) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val rowHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
     val c = AuroraTheme.colors
     var tab by remember { mutableStateOf(LibraryTab.SONGS) }
     var showSort by remember { mutableStateOf(false) }
@@ -257,7 +270,13 @@ fun TrackList(
     // A song can appear twice (a playlist, a queue), so a row's identity is its
     // position by default, never the track id.
     keyFor: (Int) -> Any = { it },
+    // Given, the list grows a drag handle and reports moves: the playlist's
+    // "drag to reorder" from the spec.
+    onMove: ((from: Int, to: Int) -> Unit)? = null,
 ) {
+    var draggingIndex by remember { mutableIntStateOf(-1) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val rowHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
     if (tracks.isEmpty()) {
         EmptyState(stringResource(R.string.no_tracks), stringResource(R.string.nothing_matches_here_yet))
         return
@@ -265,6 +284,13 @@ fun TrackList(
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
         items(tracks.indices.toList(), key = keyFor) { index ->
             val track = tracks[index]
+            Row(
+                Modifier.graphicsLayer {
+                    if (index == draggingIndex) translationY = dragOffset
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            Box(Modifier.weight(1f)) {
             SongRow(
                 title = track.title,
                 artist = track.displayArtist,
@@ -293,6 +319,34 @@ fun TrackList(
                     }
                 },
             )
+            }
+            if (onMove != null) {
+                IconCircle(
+                    Icons.Rounded.Menu,
+                    size = 34.dp,
+                    contentDescription = stringResource(R.string.drag_to_reorder),
+                    modifier = Modifier.pointerInput(index, tracks.size) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { draggingIndex = index; dragOffset = 0f },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragOffset += amount.y
+                            },
+                            onDragEnd = {
+                                val rows = (dragOffset / rowHeightPx).roundToInt()
+                                if (rows != 0) {
+                                    val target = (index + rows).coerceIn(0, tracks.lastIndex)
+                                    if (target != index) onMove.invoke(index, target)
+                                }
+                                draggingIndex = -1
+                                dragOffset = 0f
+                            },
+                            onDragCancel = { draggingIndex = -1; dragOffset = 0f },
+                        )
+                    },
+                )
+            }
+            }
         }
     }
 }

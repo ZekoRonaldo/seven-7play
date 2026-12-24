@@ -57,6 +57,8 @@ Written for the person installing the build, not for a changelog reader.
 - No screen draws its title under the status bar any more.
 - "Add to favorites" works from every list, not only the Library: playlists,
   search, folders, albums, artists, genres and the Favorites screen itself.
+- A playlist can be reordered by dragging a row with the handle on its right,
+  which the spec asked for and the app did not have.
 
 ## Not yet done, so do not look for it
 - Casting (out of this phase by the spec).

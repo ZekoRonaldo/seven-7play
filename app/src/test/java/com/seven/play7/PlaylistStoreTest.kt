@@ -81,6 +81,24 @@ class PlaylistStoreTest {
     }
 
     @Test
+    fun reorderingAPlaylistKeepsEveryRowAndTheNewOrder() = runTest {
+        val dao = db.playlistDao()
+        val id = dao.insert(PlaylistEntity(name = "Shuffle"))
+
+        dao.addTrack(id, trackId = 7)
+        dao.addTrack(id, trackId = 8)
+        dao.addTrack(id, trackId = 7) // the same song twice is allowed
+
+        // Drag the last row to the top.
+        dao.replaceOrder(id, listOf(7L, 7L, 8L))
+
+        val entries = dao.observeEntries(id).first()
+        assertEquals(listOf(0, 1, 2), entries.map { it.position })
+        assertEquals(listOf(7L, 7L, 8L), entries.map { it.trackId })
+        assertEquals(3, dao.observeAllWithCounts().first().single().songCount)
+    }
+
+    @Test
     fun favoritesCountIsWhatThePlaylistsScreenShows() = runTest {
         val favorites = db.favoriteDao()
         assertEquals(0, favorites.observeCount().first())

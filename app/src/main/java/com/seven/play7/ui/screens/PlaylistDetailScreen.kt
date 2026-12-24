@@ -54,6 +54,18 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
                 onAddToPlaylist = { track ->
                     playlistVm.addTrack(playlistId, track.id)
                 },
+                // Drag to reorder. Built from the playlist's own rows, so an entry
+                // whose file is missing from the library is not silently dropped.
+                onMove = { from, to ->
+                    val ordered = entries.map { it.trackId }.toMutableList()
+                    val fromEntry = entries.indexOfFirst { it.position == rows[from].first.position }
+                    val toEntry = entries.indexOfFirst { it.position == rows[to].first.position }
+                    if (fromEntry >= 0 && toEntry >= 0) {
+                        val moved = ordered.removeAt(fromEntry)
+                        ordered.add(toEntry, moved)
+                        playlistVm.reorder(playlistId, ordered)
+                    }
+                },
             )
         }
     }

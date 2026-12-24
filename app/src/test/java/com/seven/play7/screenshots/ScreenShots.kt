@@ -187,7 +187,7 @@ class ScreenShots {
             Seven7PlayTheme {
                 SettingsContent(
                     settings = AppSettings(),
-                    versionName = "1.0.6-debug",
+                    versionName = com.seven.play7.BuildConfig.VERSION_NAME,
                     onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
                     onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
                     onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},

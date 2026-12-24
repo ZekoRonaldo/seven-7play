@@ -26,6 +26,7 @@
     <string name="loading_your_library">Loading your library...</string>
     <string name="loudness_enhancer">Loudness Enhancer</string>
     <string name="more">More</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
     <string name="more_options">More options</string>
     <string name="new_playlist">New playlist</string>
     <string name="no_folders_found_yet_scan_your_library_f">No folders found yet. Scan your library first.</string>
