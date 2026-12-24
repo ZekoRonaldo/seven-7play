@@ -29,7 +29,6 @@ jobs:
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "$SDK" -name sdkmanager -type f | head -1)"
-          echo "sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
 
@@ -64,22 +63,35 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Signature check
+      - name: Checksum the APK
         run: |
-          set -euo pipefail
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          APKSIGNER="$SDK/build-tools/37.0.0/apksigner"
-          "$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 > /tmp/first.txt
-          cp "$APK" /tmp/first.apk
-          ./gradlew --rerun-tasks assembleDebug
-          "$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 > /tmp/second.txt
-          echo "first  build: $(cat /tmp/first.txt)"
-          echo "second build: $(cat /tmp/second.txt)"
-          if ! diff -q /tmp/first.txt /tmp/second.txt; then
-            echo "::error::The two builds are signed with different certificates; updates would not install over each other"
-            exit 1
-          fi
+          cd app/build/outputs/apk/debug
+          sha256sum app-debug.apk | tee app-debug.apk.sha256
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-7play-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Publish debug release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-${{ github.run_number }}
+          name: SEVEN 7PLAY debug-${{ github.run_number }}
+          body: |
+            Debug build from ${{ github.sha }}.
+            Install over the previous build; the signing key is pinned.
+            Verify the download with the .sha256 file next to it.
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Render screens
         continue-on-error: true
@@ -92,22 +104,79 @@ jobs:
           name: seven-7play-screens
           path: app/build/screenshots/
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: seven-7play-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Publish debug release
-        if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
-          tag_name: debug-${{ github.run_number }}
-          name: SEVEN 7PLAY debug-${{ github.run_number }}
-          body: |
-            Debug build from ${{ github.sha }}.
-            Install over the previous build; the signing key is pinned.
-          files: app/build/outputs/apk/debug/app-debug.apk
-          make_latest: true
+          distribution: temurin
+          java-version: '21'
+
+      - name: Use the runner's Android SDK and install the needed packages
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK" -name sdkmanager -type f | head -1)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Materialise signing key
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_BASE64: ${{ secrets.SEVEN_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SEVEN_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SEVEN_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEVEN_KEYSTORE_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/seven7play.keystore"
+          {
+            echo "SEVEN_KEYSTORE_PATH=$RUNNER_TEMP/seven7play.keystore"
+            echo "SEVEN_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "SEVEN_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "SEVEN_KEYSTORE_ALIAS=${KEY_ALIAS:-seven7play}"
+          } >> "$GITHUB_ENV"
+
+      - name: Download the published APK and its checksum
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pub
+          gh release download "debug-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --dir /tmp/pub --clobber
+          ls -l /tmp/pub
+
+      - name: Verify the downloaded APK
+        run: |
+          set -euo pipefail
+          cd /tmp/pub
+          APK=app-debug.apk
+          echo "--- published checksum"; cat "$APK.sha256"
+          echo "--- actual checksum"; sha256sum "$APK"
+          sha256sum -c "$APK.sha256"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          AAPT="$(find "$SDK/build-tools" -name aapt2 -type f | sort -V | tail -1)"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          echo "--- version"; "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
+          echo "--- signing certificate"; "$APKSIGNER" verify --print-certs "$APK" | grep -iE "SHA-256 digest|DN:"
+
+      - name: Build a second time and compare signing certificates
+        run: |
+          set -euo pipefail
+          ./gradlew assembleDebug --stacktrace
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          dig() { "$APKSIGNER" verify --print-certs "$1" | grep -i 'SHA-256 digest' | head -1 | sed 's/.*digest: *//'; }
+          PUBLISHED="$(dig /tmp/pub/app-debug.apk)"
+          REBUILT="$(dig app/build/outputs/apk/debug/app-debug.apk)"
+          echo "published: $PUBLISHED"
+          echo "rebuilt:   $REBUILT"
+          if [ -z "$PUBLISHED" ] || [ -z "$REBUILT" ]; then echo "::error::no certificate found"; exit 1; fi
+          if [ "$PUBLISHED" != "$REBUILT" ]; then echo "::error::certificates differ; updates would not install over each other"; exit 1; fi
+          echo "Same signing certificate as the published APK."
