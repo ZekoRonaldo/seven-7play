@@ -79,7 +79,7 @@ fun playlistGlyph(name: String): String {
     fun has(vararg keys: String) = keys.any { it in n }
     return when {
         has("chill", "calm", "sleep", "ambient", "lofi", "lo-fi", "chillout") -> "\uD83C\uDF34"
-        has("relax", "yoga", "meditat", "zen", "focus") -> "\uD83E\uDEB7"
+        has("relax", "yoga", "meditat", "zen", "focus") -> "\uD83C\uDF38"
         has("work", "gym", "fitness", "run", "power", "lift") -> "\uD83C\uDFCB\uD83C\uDFFB"
         has("road", "trip", "drive", "car", "highway") -> "\uD83D\uDE97"
         has("party", "dance", "club", "hits") -> "\uD83C\uDF89"
