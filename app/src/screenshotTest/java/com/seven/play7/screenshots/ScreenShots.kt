@@ -11,7 +11,9 @@ import com.seven.play7.ui.screens.AudioInfoContent
 import com.seven.play7.ui.screens.HomeContent
 import com.seven.play7.data.db.PlaylistEntity
 import com.seven.play7.ui.screens.NowPlayingContent
+import com.seven.play7.ui.screens.LibraryContent
 import com.seven.play7.ui.screens.PlaylistsContent
+import com.seven.play7.ui.screens.QueueContent
 import com.seven.play7.ui.screens.SleepTimerContent
 import com.seven.play7.ui.screens.SplashScreen
 import com.seven.play7.ui.theme.Seven7PlayTheme
@@ -126,6 +128,37 @@ class ScreenShots {
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/06_playlists.png")
+    }
+
+    @Test
+    fun library() {
+        compose.setContent {
+            Seven7PlayTheme {
+                LibraryContent(
+                    state = LibraryUiState(tracks = sampleTracks),
+                    favoriteIds = listOf(1L),
+                    onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
+                    onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/library.png")
+    }
+
+    @Test
+    fun queue() {
+        compose.setContent {
+            Seven7PlayTheme {
+                QueueContent(
+                    queue = sampleTracks,
+                    current = sampleTracks.first(),
+                    player = PlayerUiState(trackId = 1, isPlaying = true, positionMs = 102_000, durationMs = 204_000),
+                    onBack = {}, onMore = {}, onClear = {}, onPlayIndex = {}, onRemove = {}, onMove = {},
+                    onOpenPlayer = {}, onToggle = {}, onSave = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/11_queue.png")
     }
 
     @Test

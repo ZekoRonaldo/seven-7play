@@ -57,17 +57,53 @@ import com.seven.play7.ui.viewmodel.PlayerViewModel
 
 @Composable
 fun QueueScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val playerVm: PlayerViewModel = hiltViewModel()
     val libraryVm: LibraryViewModel = hiltViewModel()
     val playlistVm: PlaylistViewModel = hiltViewModel()
-    val context = LocalContext.current
-    var showSave by remember { mutableStateOf(false) }
-    var saveName by remember { mutableStateOf("") }
     val player by playerVm.state.collectAsStateWithLifecycle()
     val library by libraryVm.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val queue = player.queueIds.mapNotNull { id -> library.tracks.firstOrNull { it.id == id } }
     val current = library.tracks.firstOrNull { it.id == player.trackId }
+
+    QueueContent(
+        queue = queue,
+        current = current,
+        player = player,
+        onBack = { nav.popBackStack() },
+        onMore = { nav.navigate(com.seven.play7.nav.Routes.PLAYLISTS) },
+        onClear = { playerVm.clearQueue() },
+        onPlayIndex = { playerVm.seekToIndex(it) },
+        onRemove = { playerVm.removeFromQueue(it) },
+        onMove = { from, to -> playerVm.moveInQueue(from, to) },
+        onOpenPlayer = { nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING) },
+        onToggle = { playerVm.toggle() },
+        onSave = { name ->
+            playlistVm.create(name) { id -> queue.forEach { playlistVm.addTrack(id, it.id) } }
+            Toast.makeText(context, "Saved to playlists", Toast.LENGTH_SHORT).show()
+        },
+    )
+}
+
+/** Stateless Queue body. */
+@Composable
+fun QueueContent(
+    queue: List<com.seven.play7.data.Track>,
+    current: com.seven.play7.data.Track?,
+    player: com.seven.play7.playback.PlayerUiState,
+    onBack: () -> Unit,
+    onMore: () -> Unit,
+    onClear: () -> Unit,
+    onPlayIndex: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onOpenPlayer: () -> Unit,
+    onToggle: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    val c = AuroraTheme.colors
+    var showSave by remember { mutableStateOf(false) }
+    var saveName by remember { mutableStateOf("") }
     var draggingIndex by remember { mutableIntStateOf(-1) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
@@ -87,11 +123,7 @@ fun QueueScreen(nav: NavHostController) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val name = saveName.trim().ifBlank { "Saved queue" }
-                    playlistVm.create(name) { id ->
-                        queue.forEach { playlistVm.addTrack(id, it.id) }
-                    }
-                    Toast.makeText(context, "Saved to playlists", Toast.LENGTH_SHORT).show()
+                    onSave(saveName.trim().ifBlank { "Saved queue" })
                     showSave = false
                 }) { Text("Save") }
             },
@@ -102,18 +134,18 @@ fun QueueScreen(nav: NavHostController) {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Queue (${queue.size})",
-                onBack = { nav.popBackStack() },
-                trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { nav.navigate(com.seven.play7.nav.Routes.PLAYLISTS) }) },
+                onBack = onBack,
+                trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = onMore) },
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Clear", icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = { playerVm.clearQueue() })
+                PillButton("Clear", icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = onClear)
                 PillButton(
                     "Save",
                     icon = Icons.Rounded.PlaylistAdd,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         if (queue.isEmpty()) {
-                            Toast.makeText(context, "Queue is empty", Toast.LENGTH_SHORT).show()
+                            showSave = false
                         } else {
                             saveName = "Queue ${java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())}"
                             showSave = true
@@ -145,7 +177,7 @@ fun QueueScreen(nav: NavHostController) {
                                         title = track.title,
                                         artist = track.displayArtist,
                                         artwork = track.artworkUri,
-                                        onClick = { playerVm.seekToIndex(index) },
+                                        onClick = { onPlayIndex(index) },
                                     )
                                 }
                                 IconCircle(
@@ -162,7 +194,7 @@ fun QueueScreen(nav: NavHostController) {
                                                 val rows = (dragOffset / rowHeightPx).roundToInt()
                                                 if (rows != 0) {
                                                     val target = (index + rows).coerceIn(0, queue.lastIndex)
-                                                    if (target != index) playerVm.moveInQueue(index, target)
+                                                    if (target != index) onMove(index, target)
                                                 }
                                                 draggingIndex = -1
                                                 dragOffset = 0f
@@ -171,7 +203,7 @@ fun QueueScreen(nav: NavHostController) {
                                         )
                                     },
                                 )
-                                IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { playerVm.removeFromQueue(index) })
+                                IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { onRemove(index) })
                             }
                         }
                     }
@@ -184,8 +216,8 @@ fun QueueScreen(nav: NavHostController) {
                     artwork = current.artworkUri,
                     isPlaying = player.isPlaying,
                     progress = if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f,
-                    onToggle = { playerVm.toggle() },
-                    onClick = { nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING) },
+                    onToggle = onToggle,
+                    onClick = onOpenPlayer,
                 )
                 Spacer(Modifier.height(8.dp))
             }
