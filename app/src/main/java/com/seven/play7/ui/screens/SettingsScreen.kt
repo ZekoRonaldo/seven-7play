@@ -202,18 +202,26 @@ fun SettingsContent(
                 SettingCard {
                     SettingRow(
                         Icons.Rounded.Folder,
-                        "Excluded folders",
-                        if (settings.ignoredFolders.isEmpty()) "None excluded" else "${settings.ignoredFolders.size} excluded",
+                        stringResource(R.string.excluded_folders),
+                        if (settings.ignoredFolders.isEmpty()) stringResource(R.string.none_excluded)
+                        else stringResource(R.string.n_excluded, settings.ignoredFolders.size),
                         onClick = onExcludedFolders,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.about))
-                SettingCard { SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout) }
+                SettingCard {
+                    SettingRow(
+                        Icons.Rounded.Info,
+                        stringResource(R.string.about_app),
+                        stringResource(R.string.version_label, versionName),
+                        onClick = onAbout,
+                    )
+                }
                 SettingCard {
                     SettingRow(
                         Icons.Rounded.Speed,
-                        "Gapless playback",
+                        stringResource(R.string.gapless_playback),
                         if (settings.gapless) "On" else "Off",
                         trailing = { AuroraSwitch(settings.gapless, onGapless) },
                     )

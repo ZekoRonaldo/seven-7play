@@ -354,4 +354,63 @@ class ScreenShots {
         }
         compose.onRoot().captureRoboImage("build/screenshots/track_list.png")
     }
+
+    // ---- The spec's three device checks: small phone, large system font, RTL ----
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-hdpi")
+    fun homeOnASmallPhone() {
+        compose.setContent {
+            Seven7PlayTheme {
+                AuroraBackground {
+                    HomeContent(
+                        state = LibraryUiState(tracks = sampleTracks),
+                        recent = sampleTracks,
+                        onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                        onFolders = {}, onScan = {}, onPlayTrack = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/checks/home_small_phone.png")
+    }
+
+    @Test
+    fun homeWithALargeSystemFont() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.5f)
+        compose.setContent {
+            Seven7PlayTheme(fontScale = 1.5f) {
+                AuroraBackground {
+                    HomeContent(
+                        state = LibraryUiState(tracks = sampleTracks),
+                        recent = sampleTracks,
+                        onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                        onFolders = {}, onScan = {}, onPlayTrack = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/checks/home_large_font.png")
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w411dp-h915dp-xhdpi")
+    fun homeWithArabicSongNamesInRtl() {
+        val arabic = listOf(
+            Track(91, "\u0623\u063a\u0646\u064a\u0629 \u0627\u0644\u0644\u064a\u0644", "\u0641\u064a\u0631\u0648\u0632", "\u0627\u0644\u0623\u0644\u0628\u0648\u0645", 9, 210_000, Uri.parse("content://media/external/audio/media/91"), "/storage/emulated/0/Music/night.mp3", "/storage/emulated/0/Music", 1, 2019, "audio/mpeg", 320_000, 44_100, 8_000_000, "\u0639\u0631\u0628\u064a"),
+        )
+        compose.setContent {
+            Seven7PlayTheme {
+                AuroraBackground {
+                    HomeContent(
+                        state = LibraryUiState(tracks = arabic),
+                        recent = arabic,
+                        onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                        onFolders = {}, onScan = {}, onPlayTrack = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/checks/home_rtl_arabic.png")
+    }
 }

@@ -66,6 +66,7 @@ fun QueueScreen(nav: NavHostController) {
     val player by playerVm.state.collectAsStateWithLifecycle()
     val library by libraryVm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val savedMessage = stringResource(R.string.saved_to_playlists)
     val queue = player.queueIds.mapNotNull { id -> library.tracks.firstOrNull { it.id == id } }
     val current = library.tracks.firstOrNull { it.id == player.trackId }
 
@@ -83,7 +84,7 @@ fun QueueScreen(nav: NavHostController) {
         onToggle = { playerVm.toggle() },
         onSave = { name ->
             playlistVm.create(name) { id -> queue.forEach { playlistVm.addTrack(id, it.id) } }
-            Toast.makeText(context, "Saved to playlists", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
         },
     )
 }
@@ -104,6 +105,7 @@ fun QueueContent(
     onToggle: () -> Unit,
     onSave: (String) -> Unit,
 ) {
+    val fallbackName = stringResource(R.string.saved_queue)
     val c = AuroraTheme.colors
     var showSave by remember { mutableStateOf(false) }
     var saveName by remember { mutableStateOf("") }
@@ -126,7 +128,7 @@ fun QueueContent(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    onSave(saveName.trim().ifBlank { "Saved queue" })
+                    onSave(saveName.trim().ifBlank { fallbackName })
                     showSave = false
                 }) { Text(stringResource(R.string.save)) }
             },

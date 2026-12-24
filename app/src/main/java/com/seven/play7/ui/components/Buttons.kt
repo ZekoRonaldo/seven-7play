@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -108,6 +109,7 @@ fun IconCircle(
     tint: Color? = null,
     background: Color? = null,
     onClick: (() -> Unit)? = null,
+    mirrorInRtl: Boolean = false,
 ) {
     val c = AuroraTheme.colors
     Box(
@@ -118,6 +120,13 @@ fun IconCircle(
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = tint ?: c.textPrimary, modifier = Modifier.size(size * 0.55f))
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+            androidx.compose.ui.unit.LayoutDirection.Rtl
+        Icon(
+            icon, null,
+            tint = tint ?: c.textPrimary,
+            modifier = Modifier.size(size * 0.55f)
+                .then(if (mirrorInRtl && rtl) Modifier.scale(-1f, 1f) else Modifier),
+        )
     }
 }

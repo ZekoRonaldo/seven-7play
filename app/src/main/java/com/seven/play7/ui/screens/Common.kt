@@ -14,7 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,17 +58,45 @@ fun AuroraScaffold(
     }
 }
 
+/** A "go forward" chevron. Mirrors itself in RTL, where forward is leftwards. */
 @Composable
-fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit) {
+fun ForwardChevron(
+    tint: androidx.compose.ui.graphics.Color,
+    size: androidx.compose.ui.unit.Dp = 22.dp,
+    modifier: Modifier = Modifier,
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+        androidx.compose.ui.unit.LayoutDirection.Rtl
+    Icon(
+        Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.size(size).then(if (rtl) Modifier.scale(-1f, 1f) else Modifier),
+    )
+}
+
+@Composable
+fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = AuroraTheme.colors
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         GlassCard(modifier = Modifier.size(64.dp), radius = 20.dp, onClick = onClick) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = c.accent, modifier = Modifier.size(28.dp))
             }
         }
         Box(Modifier.size(6.dp))
-        Text(label, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
+        // One line inside the tile's own width: with a large system font these
+        // labels used to run into each other.
+        Text(
+            label,
+            color = c.textPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            // The gap matters at a large system font, where the label fills its tile.
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+        )
     }
 }
 

@@ -46,7 +46,7 @@ fun TrackMenu(
         trigger { open = true }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(if (isFavorite) "Remove from favorites" else "Add to favorites") },
+                text = { Text(stringResource(if (isFavorite) R.string.remove_from_favorites else R.string.add_to_favorites)) },
                 leadingIcon = { Icon(if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null) },
                 onClick = { onToggleFavorite(); open = false },
             )
@@ -89,5 +89,5 @@ fun shareTrack(context: Context, track: Track) {
         putExtra(Intent.EXTRA_SUBJECT, track.title)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    runCatching { context.startActivity(Intent.createChooser(intent, "Share track").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    runCatching { context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_track)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

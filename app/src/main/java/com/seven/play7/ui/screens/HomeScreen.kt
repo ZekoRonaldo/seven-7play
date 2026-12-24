@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -152,16 +153,23 @@ fun HomeContent(
                     height = 150.dp,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
-                Column(Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
+                    // Wraps instead of running off the card on a small phone or a
+                    // large system font, and the subtitle gets its second line.
                     Text(
                         greeting(),
                         color = c.textPrimary,
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
-                    Text(stringResource(R.string.let_s_play_something_great),
+                    Text(
+                        stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -186,20 +194,20 @@ fun HomeContent(
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.song_count_plain, state.tracks.size, state.tracks.size), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     }
-                    IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp)
+                    IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp, mirrorInRtl = true)
                 }
             }
         }
         item { Spacer(Modifier.height(18.dp)) }
         item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary)
-                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary)
-                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists)
-                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
@@ -239,9 +247,9 @@ fun HomeContent(
 private fun greeting(): String {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when (hour) {
-        in 5..11 -> "Good Morning \uD83D\uDC4B"
-        in 12..16 -> "Good Afternoon \uD83D\uDC4B"
-        in 17..21 -> "Good Evening \uD83D\uDC4B"
-        else -> "Good Night \uD83C\uDF19"
+        in 5..11 -> "Good Morning\u00A0\uD83D\uDC4B"
+        in 12..16 -> "Good Afternoon\u00A0\uD83D\uDC4B"
+        in 17..21 -> "Good Evening\u00A0\uD83D\uDC4B"
+        else -> "Good Night\u00A0\uD83C\uDF19"
     }
 }
