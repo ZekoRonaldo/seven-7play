@@ -72,11 +72,12 @@ fun AddToPlaylistDialog(
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
                     playlists.forEach { playlist ->
+                        val addedMessage = stringResource(R.string.added_to_playlist, playlist.name)
                         Row(
                             Modifier.fillMaxWidth()
                                 .clickable {
                                     onPick(playlist.id)
-                                    Toast.makeText(context, context.getString(R.string.added_to_playlist, playlist.name), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, addedMessage, Toast.LENGTH_SHORT).show()
                                     onDismiss()
                                 }
                                 .padding(vertical = 12.dp),

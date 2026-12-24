@@ -66,6 +66,7 @@ fun QueueScreen(nav: NavHostController) {
     val player by playerVm.state.collectAsStateWithLifecycle()
     val library by libraryVm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val savedMessage = stringResource(R.string.saved_to_playlists)
     val queue = player.queueIds.mapNotNull { id -> library.tracks.firstOrNull { it.id == id } }
     val current = library.tracks.firstOrNull { it.id == player.trackId }
 
@@ -83,7 +84,7 @@ fun QueueScreen(nav: NavHostController) {
         onToggle = { playerVm.toggle() },
         onSave = { name ->
             playlistVm.create(name) { id -> queue.forEach { playlistVm.addTrack(id, it.id) } }
-            Toast.makeText(context, context.getString(R.string.saved_to_playlists), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
         },
     )
 }
