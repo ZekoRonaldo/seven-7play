@@ -95,7 +95,7 @@ jobs:
 
       - name: Render screens
         continue-on-error: true
-        run: ./gradlew testDebugUnitTest -PwithScreenshots --tests '*ScreenShots*' --rerun-tasks --no-build-cache --stacktrace
+        run: ./gradlew testDebugUnitTest -PwithScreenshots -Proborazzi.test.record=true --tests '*ScreenShots*' --rerun-tasks --no-build-cache --stacktrace
 
       - name: Upload screen renders
         if: always()
