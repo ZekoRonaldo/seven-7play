@@ -9,33 +9,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.theme.SevenIcon
+import com.seven.play7.ui.theme.SevenIconTile
+import com.seven.play7.ui.theme.SevenIcons
 
-enum class NavTab(val label: String, val filled: ImageVector, val outlined: ImageVector) {
-    HOME("Home", Icons.Filled.Home, Icons.Outlined.Home),
-    SEARCH("Search", Icons.Filled.Search, Icons.Outlined.Search),
-    LIBRARY("Library", Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic),
-    MORE("More", Icons.Filled.MoreHoriz, Icons.Outlined.MoreHoriz),
+enum class NavTab(val label: String, val icon: SevenIcon) {
+    HOME("Home", SevenIcons.Home),
+    SEARCH("Search", SevenIcons.Search),
+    LIBRARY("Library", SevenIcons.Library),
+    MORE("More", SevenIcons.More),
 }
 
 @Composable
@@ -55,33 +48,28 @@ fun AuroraBottomNav(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavTab.entries.forEachIndexed { position, tab ->
+        NavTab.entries.forEach { tab ->
             val active = tab == selected
-            val area = when (tab) {
-                NavTab.HOME -> com.seven.play7.ui.theme.IconArea.PLAYBACK
-                NavTab.SEARCH -> com.seven.play7.ui.theme.IconArea.LIBRARY
-                NavTab.LIBRARY -> com.seven.play7.ui.theme.IconArea.LIBRARY
-                NavTab.MORE -> com.seven.play7.ui.theme.IconArea.APP
-            }
-            val paint = com.seven.play7.ui.theme.iconPaint(area, position, NavTab.entries.size, primary = active)
             Column(
                 Modifier
                     .clip(RoundedCornerShape(18.dp))
-                    .background(if (active) paint.tint.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .background(if (active) tab.icon.top.copy(alpha = 0.16f) else Color.Transparent)
                     .clickable { onSelect(tab) }
-                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    if (active) tab.filled else tab.outlined,
+                // The same icon object as the rows, at the size the bar needs.
+                // An inactive tab keeps its colour but steps back.
+                SevenIconTile(
+                    icon = tab.icon,
+                    size = 32.dp,
+                    modifier = Modifier.alpha(if (active) 1f else 0.6f),
                     contentDescription = tab.label,
-                    tint = if (active) paint.tint else c.textSecondary,
-                    modifier = Modifier.size(24.dp),
                 )
-                Box(Modifier.height(2.dp))
+                Box(Modifier.height(4.dp))
                 Text(
                     tab.label,
-                    color = if (active) paint.tint else c.textSecondary,
+                    color = if (active) tab.icon.top else c.textSecondary,
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

@@ -36,19 +36,13 @@ import com.seven.play7.ui.theme.LocalRoundedCorners
 /** Settings-style row: icon tile, title, subtitle, chevron. */
 @Composable
 fun SettingRow(
-    icon: ImageVector,
+    icon: com.seven.play7.ui.theme.SevenIcon,
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
-    tint: Color? = null,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    area: com.seven.play7.ui.theme.IconArea = com.seven.play7.ui.theme.IconArea.APP,
-    index: Int = 0,
-    total: Int = 1,
-    primary: Boolean = false,
 ) {
-    val paint = com.seven.play7.ui.theme.iconPaint(area, index, total, primary)
     val c = AuroraTheme.colors
     val rounded = LocalRoundedCorners.current
     Row(
@@ -59,15 +53,7 @@ fun SettingRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(if (rounded) 12.dp else 4.dp))
-                .background(paint.tile),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = tint ?: paint.tint, modifier = Modifier.size(21.dp))
-        }
+        com.seven.play7.ui.theme.SevenIconTile(icon = icon, size = 38.dp)
         Box(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(

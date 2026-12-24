@@ -55,6 +55,7 @@ import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.viewmodel.LibraryUiState
 import com.seven.play7.data.Track
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.theme.SevenIcons
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import java.util.Calendar
@@ -82,7 +83,7 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     AuroraScaffold(
         nav = nav,
         selectedTab = NavTab.HOME,
-        miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) },
+        miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) }
     ) {
         HomeContent(
             state = state,
@@ -107,7 +108,7 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
                 libraryVm.recordPlayed(recent[index].id)
                 playerVm.playQueue(recent, index)
                 onOpenPlayer()
-            },
+            }
         )
     }
 }
@@ -125,12 +126,12 @@ fun HomeContent(
     onPlaylists: () -> Unit = {},
     onScan: () -> Unit,
     onOpenSettings: () -> Unit = {},
-    onPlayTrack: (Int) -> Unit,
+    onPlayTrack: (Int) -> Unit
 ) {
     val c = AuroraTheme.colors
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp)
     ) {
         item {
             Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -151,7 +152,7 @@ fun HomeContent(
                     colors = listOf(Color(0xFF7FB2FF), Color(0xFFB79BFF), Color(0xFFFFB0D0)),
                     lineCount = 12,
                     height = 150.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter),
+                    modifier = Modifier.align(Alignment.BottomCenter)
                 )
                 Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
                     // Wraps instead of running off the card on a small phone or a
@@ -162,14 +163,14 @@ fun HomeContent(
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
                         stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
             }
@@ -181,13 +182,13 @@ fun HomeContent(
                 start = c.bannerStart,
                 end = c.bannerEnd,
                 radius = 22.dp,
-                onClick = onLibrary,
+                onClick = onLibrary
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF2E9BFF), Color(0xFF3ED2FF)))),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
@@ -204,10 +205,10 @@ fun HomeContent(
         item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary, Modifier.weight(1f), index = 0)
-                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary, Modifier.weight(1f), index = 1)
-                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f), index = 2)
-                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders, Modifier.weight(1f), index = 3)
+                QuickTile(SevenIcons.Artists, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
+                QuickTile(SevenIcons.Albums, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
+                QuickTile(SevenIcons.Playlists, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f))
+                QuickTile(SevenIcons.Folders, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
@@ -219,14 +220,14 @@ fun HomeContent(
                         title = stringResource(R.string.no_access_to_your_music),
                         subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i),
                         action = stringResource(R.string.open_settings),
-                        onAction = onOpenSettings,
+                        onAction = onOpenSettings
                     )
                 } else {
                     EmptyState(
                         title = stringResource(R.string.no_music_yet),
                         subtitle = stringResource(R.string.grant_access_to_your_audio_files_and_sev),
                         action = stringResource(R.string.scan_now),
-                        onAction = onScan,
+                        onAction = onScan
                     )
                 }
             }
@@ -237,7 +238,7 @@ fun HomeContent(
                     artist = track.displayArtist,
                     artwork = track.artworkUri,
                     trailingText = formatDuration(track.durationMs),
-                    onClick = { onPlayTrack(recent.indexOf(track)) },
+                    onClick = { onPlayTrack(recent.indexOf(track)) }
                 )
             }
         }

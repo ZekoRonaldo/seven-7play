@@ -1,5 +1,6 @@
 package com.seven.play7.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,22 +78,19 @@ fun ForwardChevron(
 
 @Composable
 fun QuickTile(
-    icon: ImageVector,
+    icon: com.seven.play7.ui.theme.SevenIcon,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    area: com.seven.play7.ui.theme.IconArea = com.seven.play7.ui.theme.IconArea.LIBRARY,
-    index: Int = 0,
-    total: Int = 4,
 ) {
     val c = AuroraTheme.colors
-    val paint = com.seven.play7.ui.theme.iconPaint(area, index, total)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        GlassCard(modifier = Modifier.size(64.dp), radius = 20.dp, onClick = onClick) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = paint.tint, modifier = Modifier.size(28.dp))
-            }
-        }
+        com.seven.play7.ui.theme.SevenIconTile(
+            icon = icon,
+            size = 64.dp,
+            modifier = Modifier.clickable(onClick = onClick),
+            contentDescription = label,
+        )
         Box(Modifier.size(6.dp))
         // One line inside the tile's own width: with a large system font these
         // labels used to run into each other.

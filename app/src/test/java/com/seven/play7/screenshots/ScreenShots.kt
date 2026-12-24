@@ -1,41 +1,47 @@
 package com.seven.play7.screenshots
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.seven.play7.data.Track
-import com.seven.play7.playback.PlayerUiState
-import com.seven.play7.ui.screens.AboutContent
-import com.seven.play7.ui.screens.AudioInfoContent
-import com.seven.play7.ui.screens.HomeContent
 import com.seven.play7.data.AppSettings
 import com.seven.play7.data.Folder
 import com.seven.play7.data.LyricLine
 import com.seven.play7.data.Lyrics
+import com.seven.play7.data.Track
 import com.seven.play7.data.db.PlaylistWithCount
 import com.seven.play7.playback.EffectsController
+import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.components.AuroraBackground
+import com.seven.play7.ui.screens.AboutContent
 import com.seven.play7.ui.screens.AppearanceContent
 import com.seven.play7.ui.screens.AudioEffectsContent
+import com.seven.play7.ui.screens.AudioInfoContent
 import com.seven.play7.ui.screens.EqualizerContent
 import com.seven.play7.ui.screens.FoldersContent
+import com.seven.play7.ui.screens.HomeContent
+import com.seven.play7.ui.screens.LibraryContent
 import com.seven.play7.ui.screens.LyricsContent
 import com.seven.play7.ui.screens.MoreContent
-import com.seven.play7.ui.screens.SearchContent
-import com.seven.play7.ui.screens.SettingsContent
-import com.seven.play7.ui.screens.TrackListContent
 import com.seven.play7.ui.screens.NowPlayingContent
-import com.seven.play7.ui.screens.LibraryContent
 import com.seven.play7.ui.screens.PlaylistsContent
 import com.seven.play7.ui.screens.QueueContent
+import com.seven.play7.ui.screens.SearchContent
+import com.seven.play7.ui.screens.SettingsContent
 import com.seven.play7.ui.screens.SleepTimerContent
 import com.seven.play7.ui.screens.SplashScreen
+import com.seven.play7.ui.screens.TrackListContent
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import com.seven.play7.ui.viewmodel.LibraryUiState
 import org.junit.Rule
@@ -421,14 +427,14 @@ class ScreenShots {
 }
 
 /**
- * The three icon colour systems, each rendered through the same four real screens
- * so they can be compared like for like. Nothing here is a mockup: these are the
- * app's own Content composables with the palette swapped.
+ * The colourised icon set: one board with every icon large enough to judge the
+ * shapes on their own, then the same four screens he has been looking at with the
+ * set in place. Dark throughout, because that is the theme the app runs in.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
-class IconSystemScreenShots {
+class SevenIconSetScreenShots {
 
     @get:Rule
     val compose = createComposeRule()
@@ -439,25 +445,55 @@ class IconSystemScreenShots {
         Track(3, "Fix You", "Coldplay", "X&Y", 13, 295_000, Uri.parse("content://media/external/audio/media/3"), "/storage/emulated/0/Music/Fix You.mp3", "/storage/emulated/0/Music", 3, 2005, "audio/mpeg", 320_000, 44_100, 11_200_000, "Rock"),
     )
 
-    private fun shoot(
-        style: com.seven.play7.ui.theme.IconStyle,
-        screen: String,
-        content: @Composable () -> Unit,
-        theme: com.seven.play7.ui.theme.AuroraThemeName = com.seven.play7.ui.theme.AuroraThemeName.AURORA,
-    ) {
+    private fun shoot(screen: String, content: @Composable () -> Unit) {
         compose.setContent {
-            Seven7PlayTheme(theme = theme) {
-                androidx.compose.runtime.CompositionLocalProvider(
-                    com.seven.play7.ui.theme.LocalIconStyle provides style
+            Seven7PlayTheme(theme = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON) {
+                AuroraBackground { content() }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/sevenicons_$screen.png")
+    }
+
+    @Composable
+    private fun iconBoard() {
+        val c = com.seven.play7.ui.theme.AuroraTheme.colors
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 20.dp)) {
+            androidx.compose.material3.Text(
+                "Icon set",
+                color = c.textPrimary,
+                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            )
+            androidx.compose.material3.Text(
+                "Each icon is its own illustration. One overlay makes them a set.",
+                color = c.textSecondary,
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            )
+            androidx.compose.foundation.layout.Box(Modifier.height(10.dp))
+            com.seven.play7.ui.theme.SevenIcons.all.chunked(4).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    AuroraBackground { content() }
+                    row.forEach { icon ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            com.seven.play7.ui.theme.SevenIconTile(icon = icon, size = 64.dp)
+                            androidx.compose.foundation.layout.Box(Modifier.height(7.dp))
+                            androidx.compose.material3.Text(
+                                icon.name,
+                                color = c.textPrimary,
+                                style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    repeat(4 - row.size) { androidx.compose.foundation.layout.Box(Modifier.weight(1f)) }
                 }
             }
         }
-        val name = style.name.lowercase()
-        val dark = theme == com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON
-        val prefix = if (dark) "icons_dark" else "icons"
-        compose.onRoot().captureRoboImage("build/screenshots/${prefix}_${name}_$screen.png")
     }
 
     private fun more() = @Composable {
@@ -470,18 +506,18 @@ class IconSystemScreenShots {
 
     private fun home() = @Composable {
         Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-        HomeContent(
-            state = LibraryUiState(tracks = sampleTracks),
-            recent = sampleTracks,
-            onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
-            onFolders = {}, onScan = {}, onPlayTrack = {},
-        )
-        }
-        com.seven.play7.ui.components.AuroraBottomNav(
-            selected = com.seven.play7.ui.components.NavTab.HOME,
-            onSelect = {},
-        )
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                HomeContent(
+                    state = LibraryUiState(tracks = sampleTracks),
+                    recent = sampleTracks,
+                    onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                    onFolders = {}, onScan = {}, onPlayTrack = {},
+                )
+            }
+            com.seven.play7.ui.components.AuroraBottomNav(
+                selected = com.seven.play7.ui.components.NavTab.HOME,
+                onSelect = {},
+            )
         }
     }
 
@@ -504,36 +540,9 @@ class IconSystemScreenShots {
         )
     }
 
-    @Test fun areaMore() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "more", more())
-    @Test fun areaHome() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "home", home())
-    @Test fun areaLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "library", library())
-    @Test fun areaSettings() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "settings", settings())
-
-    @Test fun rampMore() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "more", more())
-    @Test fun rampHome() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "home", home())
-    @Test fun rampLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "library", library())
-    @Test fun rampSettings() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "settings", settings())
-
-    @Test fun quietMore() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "more", more())
-    @Test fun quietHome() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "home", home())
-    @Test fun quietLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "library", library())
-    @Test fun quietSettings() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "settings", settings())
-
-    // The app he actually runs: dark. Same four screens, same three systems.
-    private val dark = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON
-
-    @Test fun darkAreaMore() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "more", more(), dark)
-    @Test fun darkAreaHome() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "home", home(), dark)
-    @Test fun darkAreaLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "library", library(), dark)
-    @Test fun darkAreaSettings() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "settings", settings(), dark)
-
-    @Test fun darkRampMore() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "more", more(), dark)
-    @Test fun darkRampHome() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "home", home(), dark)
-    @Test fun darkRampLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "library", library(), dark)
-    @Test fun darkRampSettings() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "settings", settings(), dark)
-
-    @Test fun darkQuietMore() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "more", more(), dark)
-    @Test fun darkQuietHome() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "home", home(), dark)
-    @Test fun darkQuietLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "library", library(), dark)
-    @Test fun darkQuietSettings() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "settings", settings(), dark)
+    @Test fun iconBoardDark() = shoot("board", { iconBoard() })
+    @Test fun iconMoreDark() = shoot("more", more())
+    @Test fun iconHomeDark() = shoot("home", home())
+    @Test fun iconLibraryDark() = shoot("library", library())
+    @Test fun iconSettingsDark() = shoot("settings", settings())
 }
