@@ -51,6 +51,13 @@ Written for the person installing the build, not for a changelog reader.
     point the way you navigate.
 25. A small phone (320dp wide) lays out without clipping.
 
+## Next build (in progress, not published yet)
+- Entering a playlist no longer flashes: the screen asked for the playlist's rows
+  on every redraw and got a fresh, empty list each time. It now asks once.
+- No screen draws its title under the status bar any more.
+- "Add to favorites" works from every list, not only the Library: playlists,
+  search, folders, albums, artists, genres and the Favorites screen itself.
+
 ## Not yet done, so do not look for it
 - Casting (out of this phase by the spec).
 - Any screen that is not in the design set.

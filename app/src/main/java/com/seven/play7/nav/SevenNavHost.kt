@@ -1,6 +1,7 @@
 package com.seven.play7.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,9 +29,9 @@ import com.seven.play7.ui.screens.TrackListScreen
 import com.seven.play7.nav.openPlayer
 
 @Composable
-fun SevenNavHost() {
+fun SevenNavHost(modifier: Modifier = Modifier) {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = Routes.SPLASH) {
+    NavHost(navController = nav, startDestination = Routes.SPLASH, modifier = modifier) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
                 nav.navigate(Routes.HOME) { popUpTo(Routes.SPLASH) { inclusive = true } }

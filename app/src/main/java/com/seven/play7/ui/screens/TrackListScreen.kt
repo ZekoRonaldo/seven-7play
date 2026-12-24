@@ -57,6 +57,8 @@ fun TrackListScreen(
         },
         onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
         onAddToPlaylist = { addToPlaylist = it },
+        favoriteIds = favorites,
+        onToggleFavorite = { libraryVm.toggleFavorite(it.id) },
     )
 
     addToPlaylist?.let { track ->
@@ -78,11 +80,20 @@ fun TrackListContent(
     onPlay: (Int) -> Unit,
     onMenu: (com.seven.play7.data.Track) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
+    favoriteIds: List<Long> = emptyList(),
+    onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(title = title, onBack = onBack)
-            TrackList(tracks = tracks, onPlay = onPlay, onMenu = onMenu, onAddToPlaylist = onAddToPlaylist)
+            TrackList(
+                tracks = tracks,
+                onPlay = onPlay,
+                onMenu = onMenu,
+                onAddToPlaylist = onAddToPlaylist,
+                isFavorite = { it.id in favoriteIds },
+                onToggleFavorite = onToggleFavorite,
+            )
         }
     }
 }

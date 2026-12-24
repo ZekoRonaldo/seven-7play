@@ -50,6 +50,7 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val playlistVm: com.seven.play7.ui.viewmodel.PlaylistViewModel = hiltViewModel()
     val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
+    val favorites by vm.favoriteIds.collectAsStateWithLifecycle()
     var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
 
     SearchContent(
@@ -64,6 +65,8 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
         },
         onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
         onAddToPlaylist = { addToPlaylist = it },
+        favoriteIds = favorites,
+        onToggleFavorite = { vm.toggleFavorite(it.id) },
     )
 
     addToPlaylist?.let { track ->
@@ -86,6 +89,8 @@ fun SearchContent(
     onPlay: (Int) -> Unit,
     onMenu: (com.seven.play7.data.Track) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
+    favoriteIds: List<Long> = emptyList(),
+    onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     val c = AuroraTheme.colors
     AuroraBackground {
@@ -123,6 +128,8 @@ fun SearchContent(
             onPlay = onPlay,
             onMenu = onMenu,
             onAddToPlaylist = onAddToPlaylist,
+            isFavorite = { it.id in favoriteIds },
+            onToggleFavorite = onToggleFavorite,
         )
     }
 }

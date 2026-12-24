@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,7 +25,9 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
     val playerVm: PlayerViewModel = hiltViewModel()
     val library by libraryVm.state.collectAsStateWithLifecycle()
     val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
-    val entries by playlistVm.entries(playlistId).collectAsStateWithLifecycle()
+    val favorites by libraryVm.favoriteIds.collectAsStateWithLifecycle()
+    val entriesFlow = remember(playlistId) { playlistVm.entries(playlistId) }
+    val entries by entriesFlow.collectAsStateWithLifecycle()
     val playlist = playlists.firstOrNull { it.id == playlistId }
     // One row per playlist entry, so the same song twice is two rows, keyed by its position.
     val byId = library.tracks.associateBy { it.id }
@@ -46,6 +49,11 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
                     }
                 },
                 keyFor = { index -> rows[index].first.position },
+                isFavorite = { it.id in favorites },
+                onToggleFavorite = { libraryVm.toggleFavorite(it.id) },
+                onAddToPlaylist = { track ->
+                    playlistVm.addTrack(playlistId, track.id)
+                },
             )
         }
     }

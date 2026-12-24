@@ -8,8 +8,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.seven.play7.data.AppSettings
@@ -43,7 +47,10 @@ class MainActivity : ComponentActivity() {
                 // The gradient lives behind the navigation host, not inside each
                 // destination, so swapping screens never shows a bare frame first.
                 AuroraBackground {
-                    SevenNavHost()
+                    // The window is edge to edge, so every screen would otherwise
+                    // draw its title under the status bar. One inset here covers
+                    // all of them; the gradient still fills the whole window.
+                    SevenNavHost(Modifier.windowInsetsPadding(WindowInsets.systemBars))
                 }
             }
         }

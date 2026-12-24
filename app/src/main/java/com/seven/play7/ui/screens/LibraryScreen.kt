@@ -284,7 +284,12 @@ fun TrackList(
                         onInfo = { onMenu?.invoke(track) },
                         onAddToPlaylist = onAddToPlaylist?.let { fn -> { fn(track) } },
                     ) { open ->
-                        IconCircle(Icons.Rounded.MoreVert, size = 32.dp, onClick = open)
+                        IconCircle(
+                            Icons.Rounded.MoreVert,
+                            size = 32.dp,
+                            onClick = open,
+                            contentDescription = stringResource(R.string.more_options),
+                        )
                     }
                 },
             )

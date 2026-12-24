@@ -110,6 +110,7 @@ fun IconCircle(
     background: Color? = null,
     onClick: (() -> Unit)? = null,
     mirrorInRtl: Boolean = false,
+    contentDescription: String? = null,
 ) {
     val c = AuroraTheme.colors
     Box(
@@ -123,7 +124,7 @@ fun IconCircle(
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
             androidx.compose.ui.unit.LayoutDirection.Rtl
         Icon(
-            icon, null,
+            icon, contentDescription,
             tint = tint ?: c.textPrimary,
             modifier = Modifier.size(size * 0.55f)
                 .then(if (mirrorInRtl && rtl) Modifier.scale(-1f, 1f) else Modifier),

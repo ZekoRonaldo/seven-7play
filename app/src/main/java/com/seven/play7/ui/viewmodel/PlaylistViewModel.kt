@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.seven.play7.data.db.FavoriteDao
 import com.seven.play7.data.db.PlaylistDao
 import com.seven.play7.data.db.PlaylistEntity
+import com.seven.play7.data.db.PlaylistEntry
 import com.seven.play7.data.db.PlaylistWithCount
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,13 +26,26 @@ class PlaylistViewModel @Inject constructor(
     val favoriteCount: StateFlow<Int> = favorites.observeCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    fun trackIds(playlistId: Long): StateFlow<List<Long>> = dao.observeTrackIds(playlistId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    // One flow per playlist, kept. A composable calls these on every recomposition,
+    // and a fresh flow each time restarts at the empty initial value: the playlist
+    // screen flashed empty and never settled. The map is the fix.
+    private val trackIdFlows = mutableMapOf<Long, StateFlow<List<Long>>>()
+    private val entryFlows = mutableMapOf<Long, StateFlow<List<PlaylistEntry>>>()
+
+    fun trackIds(playlistId: Long): StateFlow<List<Long>> = synchronized(trackIdFlows) {
+        trackIdFlows.getOrPut(playlistId) {
+            dao.observeTrackIds(playlistId)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        }
+    }
 
     /** The playlist's rows with their positions, so a song in the list twice stays two rows. */
-    fun entries(playlistId: Long): StateFlow<List<com.seven.play7.data.db.PlaylistEntry>> =
-        dao.observeEntries(playlistId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun entries(playlistId: Long): StateFlow<List<PlaylistEntry>> = synchronized(entryFlows) {
+        entryFlows.getOrPut(playlistId) {
+            dao.observeEntries(playlistId)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        }
+    }
 
     fun removeEntry(playlistId: Long, position: Int) = viewModelScope.launch {
         dao.deleteEntry(playlistId, position)
