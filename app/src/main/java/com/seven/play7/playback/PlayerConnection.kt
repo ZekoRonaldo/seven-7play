@@ -16,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -43,10 +44,14 @@ data class PlayerUiState(
 @Singleton
 class PlayerConnection @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val settings: com.seven.play7.data.SettingsRepository,
+    private val library: com.seven.play7.data.MediaLibraryRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var controller: MediaController? = null
     private var ticker: Job? = null
+    private var saver: Job? = null
+    private var restored = false
 
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
@@ -67,10 +72,61 @@ class PlayerConnection @Inject constructor(
                 _state.value = _state.value.copy(connected = true)
                 publish(controller!!)
                 startTicker()
+                restoreLastSession()
+                startSessionSaver()
             }.onFailure { e ->
                 _state.value = _state.value.copy(connected = false, error = e.message)
             }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    /**
+     * Puts back the queue, the track and the position from the last run, prepared
+     * but paused, so reopening the app finds what was playing rather than silence.
+     */
+    private fun restoreLastSession() {
+        if (restored) return
+        restored = true
+        scope.launch {
+            val prefs = settings.settings.first()
+            if (prefs.lastQueue.isEmpty()) return@launch
+            val c = controller() ?: return@launch
+            if (c.mediaItemCount > 0) return@launch
+            // The library may still be scanning on a cold start.
+            val tracks = kotlinx.coroutines.withTimeoutOrNull(10_000) {
+                library.tracks.first { it.isNotEmpty() }
+            } ?: return@launch
+            val byId = tracks.associateBy { it.id }
+            val queue = prefs.lastQueue.mapNotNull { byId[it] }
+            if (queue.isEmpty()) return@launch
+            val start = queue.indexOfFirst { it.id == prefs.lastTrackId }.coerceAtLeast(0)
+            c.setMediaItems(queue.map { it.toMediaItem() }, start, prefs.lastPositionMs.coerceAtLeast(0L))
+            c.shuffleModeEnabled = prefs.shuffle
+            c.repeatMode = prefs.repeatMode
+            c.prepare()
+        }
+    }
+
+    /** Remembers where playback was, every few seconds, so a restart can pick it up. */
+    private fun startSessionSaver() {
+        if (saver != null) return
+        saver = scope.launch {
+            while (true) {
+                delay(5_000)
+                val c = controller() ?: continue
+                if (c.mediaItemCount == 0) continue
+                val queue = (0 until c.mediaItemCount).mapNotNull { c.getMediaItemAt(it).mediaId.toLongOrNull() }
+                runCatching {
+                    settings.saveSession(
+                        trackId = c.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L,
+                        positionMs = c.currentPosition.coerceAtLeast(0L),
+                        queue = queue,
+                        shuffle = c.shuffleModeEnabled,
+                        repeatMode = c.repeatMode,
+                    )
+                }
+            }
+        }
     }
 
     private fun startTicker() {

@@ -72,6 +72,10 @@ class LibraryViewModel @Inject constructor(
         .map { list -> list.map { it.trackId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    private val playCounts: StateFlow<Map<Long, Int>> = history.observeMostPlayed()
+        .map { list -> list.associate { it.trackId to it.playCount } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     val state: StateFlow<LibraryUiState> = combine(
         library.tracks,
         library.scanning,
@@ -79,6 +83,7 @@ class LibraryViewModel @Inject constructor(
         query,
         settings.settings,
         sortOverride,
+        playCounts,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val tracks = values[0] as List<Track>
@@ -87,8 +92,9 @@ class LibraryViewModel @Inject constructor(
         val q = values[3] as String
         val prefs = values[4] as com.seven.play7.data.AppSettings
         val override = values[5] as SortOrder?
+        val counts = values[6] as Map<Long, Int>
         val order = override ?: prefs.sortOrder
-        val filtered = tracks.search(q).sortedBy(order)
+        val filtered = tracks.search(q).sortedBy(order, counts)
         LibraryUiState(
             tracks = filtered,
             albums = filtered.toAlbums(),

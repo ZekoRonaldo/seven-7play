@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -59,6 +60,11 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        vm.refresh()
+        onPauseOrDispose { }
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val playlistVm: com.seven.play7.ui.viewmodel.PlaylistViewModel = hiltViewModel()
     val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
     var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
@@ -82,6 +88,15 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onAddToQueue = { playerVm.addToQueue(it) },
             onToggleFavorite = { vm.toggleFavorite(it.id) },
             onAddToPlaylist = { addToPlaylist = it },
+            onOpenSettings = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(android.net.Uri.parse("package:${context.packageName}"))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            },
             onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onAlbum = { id -> nav.navigate(Routes.album(id)) },
             onArtist = { name -> nav.navigate(Routes.artist(name)) },
@@ -118,6 +133,7 @@ fun LibraryContent(
     onGenre: (String) -> Unit,
     onFolder: (String) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
 ) {
     val c = AuroraTheme.colors
     var tab by remember { mutableStateOf(LibraryTab.SONGS) }
@@ -134,8 +150,12 @@ fun LibraryContent(
             IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
         }
         if (showSort) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SortOrder.entries.take(4).forEach { order ->
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SortOrder.entries.forEach { order ->
                     PillButton(
                         text = order.label,
                         selected = order == state.sortOrder,
@@ -152,6 +172,15 @@ fun LibraryContent(
             }
         }
         Spacer(Modifier.height(8.dp))
+        if (state.permissionDenied && state.tracks.isEmpty()) {
+            EmptyState(
+                title = "No access to your music",
+                subtitle = "Android is blocking audio access. Allow it in Settings and the library fills itself.",
+                action = "Open settings",
+                onAction = onOpenSettings,
+            )
+            return@Column
+        }
         when (tab) {
             LibraryTab.SONGS -> TrackList(
                 tracks = state.tracks,

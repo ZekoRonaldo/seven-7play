@@ -71,6 +71,8 @@ fun SleepTimerContent(
 ) {
     val c = AuroraTheme.colors
     var selected by remember { mutableStateOf(30) }
+    var custom by remember { mutableStateOf(false) }
+    var customMinutes by remember { mutableStateOf(20f) }
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
@@ -86,7 +88,7 @@ fun SleepTimerContent(
                 Text("Stop playback in:", color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 listOf(15, 30, 45, 60, 90).forEach { minutes ->
-                    val isSelected = minutes == selected
+                    val isSelected = !custom && minutes == selected
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -96,7 +98,7 @@ fun SleepTimerContent(
                                 if (isSelected) Brush.horizontalGradient(listOf(c.gradientStart, c.gradientEnd))
                                 else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
                             )
-                            .clickable { selected = minutes },
+                            .clickable { custom = false; selected = minutes },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -105,6 +107,24 @@ fun SleepTimerContent(
                             style = MaterialTheme.typography.titleLarge,
                         )
                     }
+                }
+                // A custom time, not just the five presets.
+                Row(
+                    Modifier.fillMaxWidth().height(52.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (custom) "${customMinutes.toInt()} min" else "Custom",
+                        color = if (custom) c.accent else c.textPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.clickable { custom = true },
+                    )
+                    com.seven.play7.ui.components.AuroraSlider(
+                        value = customMinutes,
+                        onValueChange = { customMinutes = it; custom = true },
+                        range = 5f..180f,
+                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 PillButton("End of current track", selected = false, onClick = onEndOfTrack)
@@ -118,7 +138,11 @@ fun SleepTimerContent(
                     Spacer(Modifier.height(8.dp))
                     PillButton("Cancel timer", selected = false, onClick = onCancel)
                 } else {
-                    GradientButton(text = "Start", height = 56.dp, onClick = { onStart(selected) })
+                    GradientButton(
+                        text = "Start",
+                        height = 56.dp,
+                        onClick = { onStart(if (custom) customMinutes.toInt() else selected) },
+                    )
                 }
                 Spacer(Modifier.height(16.dp))
                 WaveField(
