@@ -18,8 +18,6 @@ import com.seven.play7.ui.screens.SleepTimerContent
 import com.seven.play7.ui.screens.SplashScreen
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import com.seven.play7.ui.viewmodel.LibraryUiState
-import org.junit.Assume
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,11 +36,6 @@ class ScreenShots {
 
     @get:Rule
     val compose = createComposeRule()
-
-    @Before
-    fun onlyWhenRequested() {
-        Assume.assumeTrue(System.getProperty("seven.screenshots") == "true")
-    }
 
     private val sampleTracks = listOf(
         Track(1, "Believer", "Imagine Dragons", "Evolve", 11, 204_000, Uri.parse("content://media/external/audio/media/1"), "/storage/emulated/0/Music/Believer.mp3", "/storage/emulated/0/Music", 1, 2017, "audio/mpeg", 320_000, 44_100, 8_500_000, "Rock"),
