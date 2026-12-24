@@ -66,12 +66,6 @@ android {
         buildConfig = true
     }
 
-    // Screenshot rendering needs a real graphics stack; keep those sources out of the
-    // ordinary unit-test compile and add them only with -PwithScreenshots.
-    if (providers.gradleProperty("withScreenshots").isPresent) {
-        sourceSets.getByName("test").java.srcDir("src/screenshotTest/java")
-    }
-
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

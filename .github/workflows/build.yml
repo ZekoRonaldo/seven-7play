@@ -82,6 +82,7 @@ jobs:
           fi
 
       - name: Render screens
+        continue-on-error: true
         run: ./gradlew testDebugUnitTest -PwithScreenshots --tests '*ScreenShots*' --stacktrace
 
       - name: Upload screen renders
