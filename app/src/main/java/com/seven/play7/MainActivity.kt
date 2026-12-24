@@ -14,6 +14,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.seven.play7.data.AppSettings
 import com.seven.play7.nav.SevenNavHost
+import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import com.seven.play7.ui.theme.Tokens
 import com.seven.play7.ui.viewmodel.SettingsViewModel
@@ -39,7 +40,11 @@ class MainActivity : ComponentActivity() {
                 roundedCorners = settings.roundedCorners,
                 blurEnabled = settings.blurEffect,
             ) {
-                SevenNavHost()
+                // The gradient lives behind the navigation host, not inside each
+                // destination, so swapping screens never shows a bare frame first.
+                AuroraBackground {
+                    SevenNavHost()
+                }
             }
         }
     }

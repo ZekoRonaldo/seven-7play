@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.R
 
 @Composable
 fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
@@ -66,8 +68,7 @@ fun MoreContent(
     val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Text(
-                "More",
+            Text(stringResource(R.string.more),
                 color = c.textPrimary,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,

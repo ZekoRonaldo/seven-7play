@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import android.widget.Toast
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlaylistViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import com.seven.play7.R
 
 @Composable
 fun QueueScreen(nav: NavHostController) {
@@ -113,7 +115,7 @@ fun QueueContent(
     if (showSave) {
         AlertDialog(
             onDismissRequest = { showSave = false },
-            title = { Text("Save queue as playlist") },
+            title = { Text(stringResource(R.string.save_queue_as_playlist)) },
             text = {
                 androidx.compose.foundation.text.BasicTextField(
                     value = saveName,
@@ -126,9 +128,9 @@ fun QueueContent(
                 TextButton(onClick = {
                     onSave(saveName.trim().ifBlank { "Saved queue" })
                     showSave = false
-                }) { Text("Save") }
+                }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { showSave = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showSave = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     AuroraBackground {

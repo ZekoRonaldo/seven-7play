@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.theme.AuroraThemeName
 import com.seven.play7.ui.theme.Tokens
 import com.seven.play7.ui.viewmodel.SettingsViewModel
+import com.seven.play7.R
 
 @Composable
 fun AppearanceScreen(nav: NavHostController) {
@@ -161,14 +163,14 @@ fun AppearanceContent(
                 Spacer(Modifier.height(18.dp))
                 SectionHeader("Font Size")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("A", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.a), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(
                         value = settings.fontScale,
                         onValueChange = onFontScale,
                         range = 0.85f..1.3f,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                     )
-                    Text("A", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.a), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
                 }
                 Spacer(Modifier.height(30.dp))
             }

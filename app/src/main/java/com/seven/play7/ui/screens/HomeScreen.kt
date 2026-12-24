@@ -25,11 +25,13 @@ import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +57,7 @@ import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import java.util.Calendar
+import com.seven.play7.R
 
 @Composable
 fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
@@ -88,6 +91,7 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onSettings = { nav.navigate(Routes.SETTINGS) },
             onLibrary = { nav.navigate(Routes.LIBRARY) },
             onFolders = { nav.navigate(Routes.FOLDERS) },
+            onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onScan = { libraryVm.refresh() },
             onOpenSettings = {
                 runCatching {
@@ -117,6 +121,7 @@ fun HomeContent(
     onSettings: () -> Unit,
     onLibrary: () -> Unit,
     onFolders: () -> Unit,
+    onPlaylists: () -> Unit = {},
     onScan: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onPlayTrack: (Int) -> Unit,
@@ -154,8 +159,7 @@ fun HomeContent(
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
-                        "Let's play something great!",
+                    Text(stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -181,7 +185,7 @@ fun HomeContent(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Your Music", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     }
                     IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp)
@@ -194,7 +198,7 @@ fun HomeContent(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 QuickTile(Icons.Rounded.Person, "Artists", onLibrary)
                 QuickTile(Icons.Rounded.Album, "Albums", onLibrary)
-                QuickTile(Icons.Rounded.GraphicEq, "Genres", onLibrary)
+                QuickTile(Icons.Rounded.PlaylistPlay, "Playlists", onPlaylists)
                 QuickTile(Icons.Rounded.Folder, "Folders", onFolders)
             }
         }

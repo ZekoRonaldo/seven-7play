@@ -49,6 +49,9 @@ fun NavHostController.openPlayer() {
  * destinations sit directly above Home, so back from any of them returns Home.
  */
 fun NavHostController.toTab(route: String) {
+    // Already here: do nothing. Re-navigating would pop and rebuild the screen,
+    // which is the white flash you get when you tap Home while on Home.
+    if (currentDestination?.route == route) return
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true

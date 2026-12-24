@@ -24,6 +24,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.EffectsViewModel
+import com.seven.play7.R
 
 @Composable
 fun EqualizerScreen(nav: NavHostController) {
@@ -133,7 +135,7 @@ fun EqualizerContent(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Preamp", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(80.dp))
+                    Text(stringResource(R.string.preamp), color = c.textPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(80.dp))
                     AuroraSlider(
                         value = state.preamp.toFloat(),
                         onValueChange = { onPreamp(it.toInt()) },

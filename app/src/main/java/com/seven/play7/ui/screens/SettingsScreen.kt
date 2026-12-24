@@ -29,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.viewmodel.SettingsViewModel
+import com.seven.play7.R
 
 @Composable
 fun SettingsScreen(nav: NavHostController) {
@@ -91,11 +93,11 @@ fun SettingsScreen(nav: NavHostController) {
     if (showFolders) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showFolders = false },
-            title = { Text("Excluded folders") },
+            title = { Text(stringResource(R.string.excluded_folders)) },
             text = {
                 Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                     if (allFolders.isEmpty()) {
-                        Text("No folders found yet. Scan your library first.")
+                        Text(stringResource(R.string.no_folders_found_yet_scan_your_library_f))
                     }
                     allFolders.forEach { folder ->
                         val excluded = folder.path in settings.ignoredFolders
@@ -119,7 +121,7 @@ fun SettingsScreen(nav: NavHostController) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showFolders = false }) { Text("Done") }
+                TextButton(onClick = { showFolders = false }) { Text(stringResource(R.string.done)) }
             },
         )
     }
@@ -127,7 +129,7 @@ fun SettingsScreen(nav: NavHostController) {
     if (showSpeed) {
         AlertDialog(
             onDismissRequest = { showSpeed = false },
-            title = { Text("Playback speed") },
+            title = { Text(stringResource(R.string.playback_speed)) },
             text = {
                 Column {
                     listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
@@ -143,7 +145,7 @@ fun SettingsScreen(nav: NavHostController) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }

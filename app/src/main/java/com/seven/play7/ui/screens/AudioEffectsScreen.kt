@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.EffectsViewModel
+import com.seven.play7.R
 
 @Composable
 fun AudioEffectsScreen(nav: NavHostController) {
@@ -82,7 +84,7 @@ fun AudioEffectsContent(
                     )) {
                         Column(Modifier.fillMaxSize().padding(18.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("3D Surround", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.s_3d_surround), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.weight(1f))
                                 if (state.virtualizerOn) OnBadge("ON") else OnBadge("OFF")
                             }
@@ -99,7 +101,7 @@ fun AudioEffectsContent(
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Column(Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Bass Boost", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.bass_boost), color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.weight(1f))
                             Text("+${state.bassBoost / 100} dB", color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -110,14 +112,14 @@ fun AudioEffectsContent(
                             enabled = state.bassSupported,
                         )
                         if (!state.bassSupported) {
-                            Text("Bass boost is not supported on this device.", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.bass_boost_is_not_supported_on_this_devi), color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Virtualizer", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.virtualizer), color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.weight(1f))
                         AuroraSwitch(state.virtualizerOn, onVirtualizer, enabled = state.virtualizerSupported)
                     }
@@ -125,7 +127,7 @@ fun AudioEffectsContent(
                 Spacer(Modifier.height(10.dp))
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Loudness Enhancer", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.loudness_enhancer), color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.weight(1f))
                         AuroraSwitch(state.loudnessOn, onLoudness, enabled = state.loudnessSupported)
                     }
@@ -133,14 +135,14 @@ fun AudioEffectsContent(
                 Spacer(Modifier.height(14.dp))
                 SectionHeader("Volume Balance")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("L", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.l), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(
                         value = state.balance,
                         onValueChange = onBalance,
                         range = -1f..1f,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                     )
-                    Text("R", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.r), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(Modifier.height(10.dp))
                 WaveField(

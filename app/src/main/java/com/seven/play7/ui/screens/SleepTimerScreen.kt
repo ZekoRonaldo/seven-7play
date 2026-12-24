@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import com.seven.play7.R
 
 @Composable
 fun SleepTimerScreen(nav: NavHostController) {
@@ -85,7 +87,7 @@ fun SleepTimerContent(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("Stop playback in:", color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.stop_playback_in), color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 listOf(15, 30, 45, 60, 90).forEach { minutes ->
                     val isSelected = !custom && minutes == selected
