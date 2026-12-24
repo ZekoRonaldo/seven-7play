@@ -166,6 +166,36 @@ jobs:
           echo "--- version"; "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
           echo "--- signing certificate"; "$APKSIGNER" verify --print-certs "$APK" | grep -iE "SHA-256 digest|DN:"
 
+      - name: Check the published APK's own manifest
+        run: |
+          set -euo pipefail
+          cd /tmp/pub
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          AAPT="$(find "$SDK/build-tools" -name aapt2 -type f | sort -V | tail -1)"
+          "$AAPT" dump xmltree app-debug.apk --file AndroidManifest.xml > manifest.txt
+          cat manifest.txt
+          fail=0
+          for needle in \
+            "com.seven.play7.playback.PlaybackService" \
+            "androidx.media3.session.MediaSessionService" \
+            "foregroundServiceType" \
+            "android.permission.READ_MEDIA_AUDIO" \
+            "android.permission.FOREGROUND_SERVICE" \
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \
+            "android.permission.POST_NOTIFICATIONS" ; do
+            if grep -q "$needle" manifest.txt; then
+              echo "ok: $needle"
+            else
+              echo "::error::the published APK's manifest is missing $needle"
+              fail=1
+            fi
+          done
+          if grep -q "android.permission.INTERNET" manifest.txt; then
+            echo "::error::the published APK requests INTERNET; the spec forbids a network permission"
+            fail=1
+          fi
+          exit $fail
+
       - name: Build a second time and compare signing certificates
         run: |
           set -euo pipefail
