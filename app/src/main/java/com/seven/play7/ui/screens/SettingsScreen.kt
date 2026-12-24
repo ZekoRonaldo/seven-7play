@@ -102,6 +102,14 @@ fun SettingsScreen(nav: NavHostController) {
     }
 }
 
+/** One row per card, the way the design sets them out. */
+@Composable
+fun SettingCard(content: @Composable () -> Unit) {
+    GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), radius = 22.dp) {
+        Column { content() }
+    }
+}
+
 @Composable
 fun SettingsContent(
     settings: AppSettings,
@@ -126,34 +134,24 @@ fun SettingsContent(
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 SectionHeader("General")
-                GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                    Column {
-                        SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance)
-                        SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behaviour", onClick = onPlayback)
-                        SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio)
-                    }
-                }
+                SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance) }
+                SettingCard { SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behavior", onClick = onPlayback) }
+                SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader("Advanced")
-                GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                    Column {
-                        SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Equalizer, Gapless", onClick = onEngine)
-                        SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions)
-                        SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer)
-                    }
-                }
+                SettingCard { SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Hi-Res, Gain", onClick = onEngine) }
+                SettingCard { SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions) }
+                SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader("About")
-                GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                    Column {
-                        SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout)
-                        SettingRow(
-                            Icons.Rounded.Speed,
-                            "Gapless playback",
-                            if (settings.gapless) "On" else "Off",
-                            trailing = { AuroraSwitch(settings.gapless, onGapless) },
-                        )
-                    }
+                SettingCard { SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout) }
+                SettingCard {
+                    SettingRow(
+                        Icons.Rounded.Speed,
+                        "Gapless playback",
+                        if (settings.gapless) "On" else "Off",
+                        trailing = { AuroraSwitch(settings.gapless, onGapless) },
+                    )
                 }
                 Spacer(Modifier.height(24.dp))
             }

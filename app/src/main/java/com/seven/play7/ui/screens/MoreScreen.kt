@@ -73,30 +73,18 @@ fun MoreContent(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(vertical = 16.dp),
             )
-            GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                Column {
-                    SettingRow(Icons.Rounded.Settings, "Settings", "Theme, scanning, playback", onClick = onSettings)
-                    SettingRow(Icons.Rounded.PlaylistPlay, "Playlists", "Create and manage", onClick = onPlaylists)
-                    SettingRow(Icons.Rounded.QueueMusic, "Queue", "Up next", onClick = onQueue)
-                    SettingRow(Icons.Rounded.Folder, "Folders", "Browse by folder", onClick = onFolders)
-                }
-            }
+            SettingCard { SettingRow(Icons.Rounded.Settings, "Settings", "Theme, scanning, playback", onClick = onSettings) }
+            SettingCard { SettingRow(Icons.Rounded.PlaylistPlay, "Playlists", "Create and manage", onClick = onPlaylists) }
+            SettingCard { SettingRow(Icons.Rounded.QueueMusic, "Queue", "Up next", onClick = onQueue) }
+            SettingCard { SettingRow(Icons.Rounded.Folder, "Folders", "Browse by folder", onClick = onFolders) }
             Spacer(Modifier.height(14.dp))
-            GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                Column {
-                    SettingRow(Icons.Rounded.Equalizer, "Equalizer", "Presets and bands", onClick = onEqualizer)
-                    SettingRow(Icons.Rounded.GraphicEq, "Audio Effects", "Surround, bass, balance", onClick = onEffects)
-                    SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer)
-                    SettingRow(Icons.Rounded.Palette, "Appearance", "Themes and accents", onClick = onAppearance)
-                }
-            }
+            SettingCard { SettingRow(Icons.Rounded.Equalizer, "Equalizer", "Presets and bands", onClick = onEqualizer) }
+            SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio Effects", "Surround, bass, balance", onClick = onEffects) }
+            SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
+            SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Themes and accents", onClick = onAppearance) }
             Spacer(Modifier.height(14.dp))
-            GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                Column {
-                    SettingRow(Icons.Rounded.Info, "About", "SEVEN 7PLAY", onClick = onAbout)
-                    SettingRow(Icons.Rounded.LibraryMusic, "Library", "Songs, albums, artists", onClick = onLibrary)
-                }
-            }
+            SettingCard { SettingRow(Icons.Rounded.Info, "About", "SEVEN 7PLAY", onClick = onAbout) }
+            SettingCard { SettingRow(Icons.Rounded.LibraryMusic, "Library", "Songs, albums, artists", onClick = onLibrary) }
             Spacer(Modifier.height(20.dp))
         }
     }

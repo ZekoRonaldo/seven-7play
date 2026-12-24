@@ -15,6 +15,7 @@ import com.seven.play7.data.LyricLine
 import com.seven.play7.data.Lyrics
 import com.seven.play7.data.db.PlaylistWithCount
 import com.seven.play7.playback.EffectsController
+import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.screens.AppearanceContent
 import com.seven.play7.ui.screens.AudioEffectsContent
 import com.seven.play7.ui.screens.EqualizerContent
@@ -121,6 +122,7 @@ class ScreenShots {
     fun playlists() {
         compose.setContent {
             Seven7PlayTheme {
+              AuroraBackground {
                 PlaylistsContent(
                     playlists = listOf(
                         PlaylistWithCount(2, "Chill Vibes", 96),
@@ -132,6 +134,7 @@ class ScreenShots {
                     favoriteCount = 248,
                     onCreate = {}, onOpen = {}, onDelete = {}, onMore = {}, onFavorites = {},
                 )
+              }
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/06_playlists.png")
