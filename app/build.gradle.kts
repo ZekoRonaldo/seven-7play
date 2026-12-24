@@ -75,7 +75,10 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            all { it.systemProperty("robolectric.graphicsMode", "NATIVE") }
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                it.systemProperty("seven.screenshots", providers.gradleProperty("withScreenshots").isPresent.toString())
+            }
         }
     }
 
