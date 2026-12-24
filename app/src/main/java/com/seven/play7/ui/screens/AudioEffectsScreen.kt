@@ -90,7 +90,7 @@ fun AudioEffectsContent(
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
-                                if (state.virtualizerSupported) "Virtualizer widens the stereo image." else "Not supported on this device.",
+                                stringResource(if (state.virtualizerSupported) R.string.virtualizer_supported else R.string.not_supported_on_device),
                                 color = Color.White.copy(alpha = 0.8f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )

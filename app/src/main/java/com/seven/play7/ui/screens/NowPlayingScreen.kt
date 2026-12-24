@@ -52,6 +52,8 @@ import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
+import androidx.compose.ui.res.stringResource
+import com.seven.play7.R
 
 @Composable
 fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
@@ -125,7 +127,7 @@ fun NowPlayingContent(
             }
             Spacer(Modifier.weight(1f))
             Text(
-                track?.title ?: player.title.ifBlank { "Nothing playing" },
+                track?.title ?: player.title.ifBlank { stringResource(R.string.nothing_playing) },
                 color = Color.White,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,

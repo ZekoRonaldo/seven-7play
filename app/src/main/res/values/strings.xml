@@ -134,4 +134,19 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+
+    <string name="added_to_playlist">Added to %1$s</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="share_track">Share track</string>
+    <string name="virtualizer_supported">Virtualizer widens the stereo image.</string>
+    <string name="not_supported_on_device">Not supported on this device.</string>
+    <string name="none_excluded">None excluded</string>
+    <string name="n_excluded">%1$d excluded</string>
+    <string name="gapless_playback">Gapless playback</string>
+    <string name="about_app">About App</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="saved_to_playlists">Saved to playlists</string>
+    <string name="saved_queue">Saved queue</string>
+    <string name="end_of_track">End of track</string>
 </resources>

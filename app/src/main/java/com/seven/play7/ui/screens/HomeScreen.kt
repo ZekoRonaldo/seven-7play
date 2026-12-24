@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -193,7 +194,7 @@ fun HomeContent(
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.song_count_plain, state.tracks.size, state.tracks.size), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     }
                     IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp, mirrorInRtl = true)
                 }
