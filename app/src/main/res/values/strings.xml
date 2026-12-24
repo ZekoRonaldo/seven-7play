@@ -101,4 +101,25 @@
     <string name="this_file_is_no_longer_in_your_library">This file is no longer in your library.</string>
     <string name="track_not_found">Track not found</string>
     <string name="volume_balance">Volume Balance</string>
+    <string name="audio">Audio</string>
+    <string name="audio_engine">Audio Engine</string>
+    <string name="browse_by_folder">Browse by folder</string>
+    <string name="controls_behavior">Controls, Behavior</string>
+    <string name="create_and_manage">Create and manage</string>
+    <string name="effects_output">Effects, Output</string>
+    <string name="hi_res_gain">Hi-Res, Gain</string>
+    <string name="ignore_short_clips">Ignore short clips</string>
+    <string name="permissions">Permissions</string>
+    <string name="playback">Playback</string>
+    <string name="presets_and_bands">Presets and bands</string>
+    <string name="queue">Queue</string>
+    <string name="skip_anything_under_30_seconds">Skip anything under 30 seconds</string>
+    <string name="songs_albums_artists">Songs, albums, artists</string>
+    <string name="stop_playback_later">Stop playback later</string>
+    <string name="storage_notifications">Storage, Notifications</string>
+    <string name="surround_bass_balance">Surround, bass, balance</string>
+    <string name="theme_scanning_playback">Theme, scanning, playback</string>
+    <string name="theme_style_ui">Theme, Style, UI</string>
+    <string name="themes_and_accents">Themes and accents</string>
+    <string name="up_next">Up next</string>
 </resources>

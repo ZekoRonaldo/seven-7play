@@ -184,21 +184,18 @@ fun SettingsContent(
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 SectionHeader(stringResource(R.string.general))
-                SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance) }
-                SettingCard { SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behavior", onClick = onPlayback) }
-                SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio) }
+                SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.theme_style_ui), onClick = onAppearance) }
+                SettingCard { SettingRow(Icons.Rounded.PlayCircle, stringResource(R.string.playback), stringResource(R.string.controls_behavior), onClick = onPlayback) }
+                SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio), stringResource(R.string.effects_output), onClick = onAudio) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.advanced))
-                SettingCard { SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Hi-Res, Gain", onClick = onEngine) }
-                SettingCard { SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions) }
-                SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
+                SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine) }
+                SettingCard { SettingRow(Icons.Rounded.Security, stringResource(R.string.permissions), stringResource(R.string.storage_notifications), onClick = onPermissions) }
+                SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.scanning))
                 SettingCard {
-                    SettingRow(
-                        Icons.Rounded.FolderOff,
-                        "Ignore short clips",
-                        "Skip anything under 30 seconds",
+                    SettingRow(Icons.Rounded.FolderOff, stringResource(R.string.ignore_short_clips), stringResource(R.string.skip_anything_under_30_seconds),
                         trailing = { AuroraSwitch(settings.ignoreShortClips, onIgnoreShortClips) },
                     )
                 }
