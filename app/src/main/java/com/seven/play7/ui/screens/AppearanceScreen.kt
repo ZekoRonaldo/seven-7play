@@ -53,33 +53,62 @@ import com.seven.play7.ui.viewmodel.SettingsViewModel
 
 @Composable
 fun AppearanceScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val vm: SettingsViewModel = hiltViewModel()
     val settings by vm.settings.collectAsStateWithLifecycle()
     var tab by remember { mutableStateOf(0) }
 
+    AppearanceContent(
+        settings = settings,
+        tab = tab,
+        onTabChange = { tab = it },
+        onBack = { nav.popBackStack() },
+        onTheme = { vm.setTheme(it) },
+        onAccent = { vm.setAccent(it) },
+        onBlur = { vm.setBlur(it) },
+        onDynamicColor = { vm.setDynamicColor(it) },
+        onShowAlbumArt = { vm.setShowAlbumArt(it) },
+        onRoundedCorners = { vm.setRoundedCorners(it) },
+        onFontScale = { vm.setFontScale(it) },
+    )
+}
+
+@Composable
+fun AppearanceContent(
+    settings: com.seven.play7.data.AppSettings,
+    tab: Int,
+    onTabChange: (Int) -> Unit,
+    onBack: () -> Unit,
+    onTheme: (AuroraThemeName) -> Unit,
+    onAccent: (Int) -> Unit,
+    onBlur: (Boolean) -> Unit,
+    onDynamicColor: (Boolean) -> Unit,
+    onShowAlbumArt: (Boolean) -> Unit,
+    onRoundedCorners: (Boolean) -> Unit,
+    onFontScale: (Float) -> Unit,
+) {
+    val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Appearance",
-                onBack = { nav.popBackStack() },
+                onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton("Themes", selected = tab == 0, modifier = Modifier.weight(1f), onClick = { tab = 0 })
-                PillButton("Customization", selected = tab == 1, modifier = Modifier.weight(1f), onClick = { tab = 1 })
+                PillButton("Themes", selected = tab == 0, modifier = Modifier.weight(1f), onClick = { onTabChange(0) })
+                PillButton("Customization", selected = tab == 1, modifier = Modifier.weight(1f), onClick = { onTabChange(1) })
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
                 if (tab == 0) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         ThemeCard("Aurora", listOf(Color(0xFF8FC7FF), Color(0xFFB48CFF), Color(0xFFFF8FD0)), settings.theme == AuroraThemeName.AURORA, Modifier.weight(1f)) {
-                            vm.setTheme(AuroraThemeName.AURORA)
+                            onTheme(AuroraThemeName.AURORA)
                         }
                         ThemeCard("Dark Neon", listOf(Color(0xFF1B0B3A), Color(0xFF7B2BFF), Color(0xFF00E5FF)), settings.theme == AuroraThemeName.DARK_NEON, Modifier.weight(1f)) {
-                            vm.setTheme(AuroraThemeName.DARK_NEON)
+                            onTheme(AuroraThemeName.DARK_NEON)
                         }
                         ThemeCard("Sunset", listOf(Color(0xFFFF8A5B), Color(0xFFFF5F6D), Color(0xFF7A2E5C)), settings.theme == AuroraThemeName.SUNSET, Modifier.weight(1f)) {
-                            vm.setTheme(AuroraThemeName.SUNSET)
+                            onTheme(AuroraThemeName.SUNSET)
                         }
                     }
                     Spacer(Modifier.height(18.dp))
@@ -87,7 +116,7 @@ fun AppearanceScreen(nav: NavHostController) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Tokens.accentSwatches.forEachIndexed { index, color ->
                             Box(
-                                Modifier.size(44.dp).clip(CircleShape).background(color).clickable { vm.setAccent(index) },
+                                Modifier.size(44.dp).clip(CircleShape).background(color).clickable { onAccent(index) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (settings.accentIndex == index) {
@@ -100,10 +129,10 @@ fun AppearanceScreen(nav: NavHostController) {
                 Spacer(Modifier.height(18.dp))
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        ToggleRow("Blur Effect", settings.blurEffect) { vm.setBlur(it) }
-                        ToggleRow("Dynamic Color", settings.dynamicColor) { vm.setDynamicColor(it) }
-                        ToggleRow("Show Album Art", settings.showAlbumArt) { vm.setShowAlbumArt(it) }
-                        ToggleRow("Rounded Corners", settings.roundedCorners) { vm.setRoundedCorners(it) }
+                        ToggleRow("Blur Effect", settings.blurEffect, onBlur)
+                        ToggleRow("Dynamic Color", settings.dynamicColor, onDynamicColor)
+                        ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
+                        ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -112,7 +141,7 @@ fun AppearanceScreen(nav: NavHostController) {
                     Text("A", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(
                         value = settings.fontScale,
-                        onValueChange = { vm.setFontScale(it) },
+                        onValueChange = onFontScale,
                         range = 0.85f..1.3f,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                     )

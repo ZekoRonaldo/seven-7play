@@ -46,7 +46,6 @@ import javax.inject.Inject
 
 @Composable
 fun LyricsScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val playerVm: PlayerViewModel = hiltViewModel()
     val libraryVm: LibraryViewModel = hiltViewModel()
     val player by playerVm.state.collectAsStateWithLifecycle()
@@ -56,13 +55,37 @@ fun LyricsScreen(nav: NavHostController) {
     val loader = remember { LyricsLoader() }
     val lyrics = remember(track?.id) { track?.let { loader.load(it) } }
 
+    LyricsContent(
+        track = track,
+        lyrics = lyrics,
+        positionMs = player.positionMs,
+        durationMs = player.durationMs,
+        onBack = { nav.popBackStack() },
+        onQueue = { nav.navigate(com.seven.play7.nav.Routes.QUEUE) },
+        onShare = { track?.let { com.seven.play7.ui.components.shareTrack(context, it) } },
+        onSeek = { playerVm.seekTo(it) },
+    )
+}
+
+@Composable
+fun LyricsContent(
+    track: com.seven.play7.data.Track?,
+    lyrics: com.seven.play7.data.Lyrics?,
+    positionMs: Long,
+    durationMs: Long,
+    onBack: () -> Unit,
+    onQueue: () -> Unit,
+    onShare: () -> Unit,
+    onSeek: (Long) -> Unit,
+) {
+    val c = AuroraTheme.colors
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(c.bgTop, Color(0xFFB9A6F2), c.playerBottom))
         )
     ) {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "Lyrics", onBack = { nav.popBackStack() })
+            AuroraTopBar(title = "Lyrics", onBack = onBack)
             if (track == null) {
                 EmptyState("Nothing playing", "Start a song to see its lyrics.")
                 return@Column
@@ -81,7 +104,7 @@ fun LyricsScreen(nav: NavHostController) {
                 )
             } else {
                 val currentIndex = if (lyrics.synced) {
-                    lyrics.lines.indexOfLast { it.timeMs <= player.positionMs }.coerceAtLeast(0)
+                    lyrics.lines.indexOfLast { it.timeMs <= positionMs }.coerceAtLeast(0)
                 } else -1
                 val listState = rememberLazyListState()
                 LaunchedEffect(currentIndex) {
@@ -108,22 +131,22 @@ fun LyricsScreen(nav: NavHostController) {
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                 AuroraSlider(
-                    value = player.positionMs.toFloat().coerceIn(0f, (player.durationMs.coerceAtLeast(1)).toFloat()),
-                    onValueChange = { playerVm.seekTo(it.toLong()) },
-                    range = 0f..player.durationMs.coerceAtLeast(1).toFloat(),
+                    value = positionMs.toFloat().coerceIn(0f, durationMs.coerceAtLeast(1).toFloat()),
+                    onValueChange = { onSeek(it.toLong()) },
+                    range = 0f..durationMs.coerceAtLeast(1).toFloat(),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(formatDuration(player.positionMs), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
-                    Text(formatDuration(player.durationMs), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
+                    Text(formatDuration(positionMs), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
+                    Text(formatDuration(durationMs), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    IconCircle(Icons.Rounded.QueueMusic, tint = Color.White, background = Color.White.copy(alpha = 0.14f), onClick = { nav.navigate(com.seven.play7.nav.Routes.QUEUE) })
+                    IconCircle(Icons.Rounded.QueueMusic, tint = Color.White, background = Color.White.copy(alpha = 0.14f), onClick = onQueue)
                     IconCircle(
                         Icons.Rounded.Share,
                         tint = Color.White,
                         background = Color.White.copy(alpha = 0.14f),
-                        onClick = { track?.let { com.seven.play7.ui.components.shareTrack(context, it) } },
+                        onClick = onShare,
                     )
                 }
                 Spacer(Modifier.height(16.dp))

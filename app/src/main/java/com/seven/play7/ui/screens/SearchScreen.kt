@@ -31,20 +31,43 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.IconCircle
-import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 
 @Composable
 fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
-    val c = AuroraTheme.colors
     val vm: LibraryViewModel = hiltViewModel()
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
 
-    AuroraScaffold(nav = nav, selectedTab = NavTab.SEARCH, miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) }) {
+    SearchContent(
+        query = state.query,
+        tracks = state.tracks,
+        onQueryChange = vm::setQuery,
+        onClear = { vm.setQuery("") },
+        onPlay = { index ->
+            vm.recordPlayed(state.tracks[index].id)
+            playerVm.playQueue(state.tracks, index)
+            onOpenPlayer()
+        },
+        onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+    )
+}
+
+@Composable
+fun SearchContent(
+    query: String,
+    tracks: List<com.seven.play7.data.Track>,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onPlay: (Int) -> Unit,
+    onMenu: (com.seven.play7.data.Track) -> Unit,
+) {
+    val c = AuroraTheme.colors
+    AuroraBackground {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Search", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
         }
@@ -56,12 +79,12 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             Icon(Icons.Rounded.Search, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.size(10.dp))
             Box(Modifier.weight(1f)) {
-                if (state.query.isEmpty()) {
+                if (query.isEmpty()) {
                     Text("Songs, artists, albums", color = c.textTertiary, style = MaterialTheme.typography.bodyLarge)
                 }
                 BasicTextField(
-                    value = state.query,
-                    onValueChange = vm::setQuery,
+                    value = query,
+                    onValueChange = onQueryChange,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
                     cursorBrush = SolidColor(c.accent),
@@ -69,19 +92,15 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (state.query.isNotEmpty()) {
-                IconCircle(Icons.Rounded.Close, size = 30.dp, onClick = { vm.setQuery("") })
+            if (query.isNotEmpty()) {
+                IconCircle(Icons.Rounded.Close, size = 30.dp, onClick = onClear)
             }
         }
         Spacer(Modifier.height(10.dp))
         TrackList(
-            tracks = state.tracks,
-            onPlay = { index ->
-                vm.recordPlayed(state.tracks[index].id)
-                playerVm.playQueue(state.tracks, index)
-                onOpenPlayer()
-            },
-            onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+            tracks = tracks,
+            onPlay = onPlay,
+            onMenu = onMenu,
         )
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.seven.play7.nav.Routes
+import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.GlassCard
 import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.components.SettingRow
@@ -35,8 +36,35 @@ import com.seven.play7.ui.theme.AuroraTheme
 
 @Composable
 fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
+    MoreContent(
+        onSettings = { nav.navigate(Routes.SETTINGS) },
+        onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
+        onQueue = { nav.navigate(Routes.QUEUE) },
+        onFolders = { nav.navigate(Routes.FOLDERS) },
+        onEqualizer = { nav.navigate(Routes.EQUALIZER) },
+        onEffects = { nav.navigate(Routes.EFFECTS) },
+        onSleepTimer = { nav.navigate(Routes.SLEEP_TIMER) },
+        onAppearance = { nav.navigate(Routes.APPEARANCE) },
+        onAbout = { nav.navigate(Routes.ABOUT) },
+        onLibrary = { nav.navigate(Routes.LIBRARY) },
+    )
+}
+
+@Composable
+fun MoreContent(
+    onSettings: () -> Unit,
+    onPlaylists: () -> Unit,
+    onQueue: () -> Unit,
+    onFolders: () -> Unit,
+    onEqualizer: () -> Unit,
+    onEffects: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onAppearance: () -> Unit,
+    onAbout: () -> Unit,
+    onLibrary: () -> Unit,
+) {
     val c = AuroraTheme.colors
-    AuroraScaffold(nav = nav, selectedTab = NavTab.MORE, miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) }) {
+    AuroraBackground {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text(
                 "More",
@@ -47,26 +75,26 @@ fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             )
             GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                 Column {
-                    SettingRow(Icons.Rounded.Settings, "Settings", "Theme, scanning, playback") { nav.navigate(Routes.SETTINGS) }
-                    SettingRow(Icons.Rounded.PlaylistPlay, "Playlists", "Create and manage") { nav.navigate(Routes.PLAYLISTS) }
-                    SettingRow(Icons.Rounded.QueueMusic, "Queue", "Up next") { nav.navigate(Routes.QUEUE) }
-                    SettingRow(Icons.Rounded.Folder, "Folders", "Browse by folder") { nav.navigate(Routes.FOLDERS) }
+                    SettingRow(Icons.Rounded.Settings, "Settings", "Theme, scanning, playback", onClick = onSettings)
+                    SettingRow(Icons.Rounded.PlaylistPlay, "Playlists", "Create and manage", onClick = onPlaylists)
+                    SettingRow(Icons.Rounded.QueueMusic, "Queue", "Up next", onClick = onQueue)
+                    SettingRow(Icons.Rounded.Folder, "Folders", "Browse by folder", onClick = onFolders)
                 }
             }
             Spacer(Modifier.height(14.dp))
             GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                 Column {
-                    SettingRow(Icons.Rounded.Equalizer, "Equalizer", "Presets and bands") { nav.navigate(Routes.EQUALIZER) }
-                    SettingRow(Icons.Rounded.GraphicEq, "Audio Effects", "Surround, bass, balance") { nav.navigate(Routes.EFFECTS) }
-                    SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later") { nav.navigate(Routes.SLEEP_TIMER) }
-                    SettingRow(Icons.Rounded.Palette, "Appearance", "Themes and accents") { nav.navigate(Routes.APPEARANCE) }
+                    SettingRow(Icons.Rounded.Equalizer, "Equalizer", "Presets and bands", onClick = onEqualizer)
+                    SettingRow(Icons.Rounded.GraphicEq, "Audio Effects", "Surround, bass, balance", onClick = onEffects)
+                    SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer)
+                    SettingRow(Icons.Rounded.Palette, "Appearance", "Themes and accents", onClick = onAppearance)
                 }
             }
             Spacer(Modifier.height(14.dp))
             GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                 Column {
-                    SettingRow(Icons.Rounded.Info, "About", "SEVEN 7PLAY") { nav.navigate(Routes.ABOUT) }
-                    SettingRow(Icons.Rounded.LibraryMusic, "Library", "Songs, albums, artists") { nav.navigate(Routes.LIBRARY) }
+                    SettingRow(Icons.Rounded.Info, "About", "SEVEN 7PLAY", onClick = onAbout)
+                    SettingRow(Icons.Rounded.LibraryMusic, "Library", "Songs, albums, artists", onClick = onLibrary)
                 }
             }
             Spacer(Modifier.height(20.dp))

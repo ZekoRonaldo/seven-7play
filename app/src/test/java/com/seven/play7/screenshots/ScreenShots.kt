@@ -9,7 +9,21 @@ import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.screens.AboutContent
 import com.seven.play7.ui.screens.AudioInfoContent
 import com.seven.play7.ui.screens.HomeContent
-import com.seven.play7.data.db.PlaylistEntity
+import com.seven.play7.data.AppSettings
+import com.seven.play7.data.Folder
+import com.seven.play7.data.LyricLine
+import com.seven.play7.data.Lyrics
+import com.seven.play7.data.db.PlaylistWithCount
+import com.seven.play7.playback.EffectsController
+import com.seven.play7.ui.screens.AppearanceContent
+import com.seven.play7.ui.screens.AudioEffectsContent
+import com.seven.play7.ui.screens.EqualizerContent
+import com.seven.play7.ui.screens.FoldersContent
+import com.seven.play7.ui.screens.LyricsContent
+import com.seven.play7.ui.screens.MoreContent
+import com.seven.play7.ui.screens.SearchContent
+import com.seven.play7.ui.screens.SettingsContent
+import com.seven.play7.ui.screens.TrackListContent
 import com.seven.play7.ui.screens.NowPlayingContent
 import com.seven.play7.ui.screens.LibraryContent
 import com.seven.play7.ui.screens.PlaylistsContent
@@ -109,13 +123,13 @@ class ScreenShots {
             Seven7PlayTheme {
                 PlaylistsContent(
                     playlists = listOf(
-                        PlaylistEntity(1, "My Favorites"),
-                        PlaylistEntity(2, "Chill Vibes"),
-                        PlaylistEntity(3, "Workout"),
-                        PlaylistEntity(4, "Road Trip"),
-                        PlaylistEntity(5, "Party Hits"),
-                        PlaylistEntity(6, "Relaxing"),
+                        PlaylistWithCount(2, "Chill Vibes", 96),
+                        PlaylistWithCount(3, "Workout", 72),
+                        PlaylistWithCount(4, "Road Trip", 120),
+                        PlaylistWithCount(5, "Party Hits", 180),
+                        PlaylistWithCount(6, "Relaxing", 97),
                     ),
+                    favoriteCount = 248,
                     onCreate = {}, onOpen = {}, onDelete = {}, onMore = {}, onFavorites = {},
                 )
             }
@@ -158,5 +172,179 @@ class ScreenShots {
     fun splash() {
         compose.setContent { Seven7PlayTheme { SplashScreen(onDone = {}) } }
         compose.onRoot().captureRoboImage("build/screenshots/01_splash.png")
+    }
+
+    @Test
+    fun settings() {
+        compose.setContent {
+            Seven7PlayTheme {
+                SettingsContent(
+                    settings = AppSettings(),
+                    versionName = "1.0.1-debug",
+                    onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
+                    onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+                    onAbout = {}, onGapless = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/07_settings.png")
+    }
+
+    @Test
+    fun appearance() {
+        compose.setContent {
+            Seven7PlayTheme {
+                AppearanceContent(
+                    settings = AppSettings(),
+                    tab = 0,
+                    onTabChange = {}, onBack = {}, onTheme = {}, onAccent = {},
+                    onBlur = {}, onDynamicColor = {}, onShowAlbumArt = {},
+                    onRoundedCorners = {}, onFontScale = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/08_appearance.png")
+    }
+
+    @Test
+    fun folders() {
+        compose.setContent {
+            Seven7PlayTheme {
+                FoldersContent(
+                    folders = listOf(
+                        Folder("/storage/emulated/0/Music", "Music", 214),
+                        Folder("/storage/emulated/0/Music/Rock", "Rock", 46),
+                        Folder("/storage/emulated/0/Music/R&B", "R&B", 38),
+                        Folder("/storage/emulated/0/Download", "Download", 22),
+                        Folder("/storage/emulated/0/WhatsApp Audio", "WhatsApp Audio", 12),
+                    ),
+                    onBack = {}, onSearch = {}, onOpen = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/10_folders.png")
+    }
+
+    @Test
+    fun equalizer() {
+        compose.setContent {
+            Seven7PlayTheme {
+                EqualizerContent(
+                    state = EffectsController.State(
+                        attached = true,
+                        enabled = true,
+                        preset = "Rock",
+                        bands = listOf(
+                            EffectsController.Band(0, 60, -1500, 1500),
+                            EffectsController.Band(1, 230, -1500, 1500),
+                            EffectsController.Band(2, 910, -1500, 1500),
+                            EffectsController.Band(3, 3600, -1500, 1500),
+                            EffectsController.Band(4, 14000, -1500, 1500),
+                        ),
+                        levels = listOf(600, 350, -100, 250, 500),
+                        preamp = 2,
+                        presets = listOf("Custom", "Flat", "Rock", "Pop", "Jazz"),
+                    ),
+                    menuOpen = false,
+                    onMenuOpen = {}, onBack = {}, onEnabled = {}, onPreset = {},
+                    onBand = { _, _ -> }, onPreamp = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/04_equalizer.png")
+    }
+
+    @Test
+    fun audioEffects() {
+        compose.setContent {
+            Seven7PlayTheme {
+                AudioEffectsContent(
+                    state = EffectsController.State(
+                        attached = true,
+                        enabled = true,
+                        preset = "Pop",
+                        bassBoost = 400,
+                        bassSupported = true,
+                        virtualizerSupported = true,
+                        virtualizerOn = true,
+                        loudnessSupported = true,
+                        loudnessOn = false,
+                        balance = -0.2f,
+                    ),
+                    onBack = {}, onEnabled = {}, onBass = {}, onVirtualizer = {},
+                    onLoudness = {}, onBalance = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/05_audio_effects.png")
+    }
+
+    @Test
+    fun lyrics() {
+        val track = sampleTracks.first()
+        compose.setContent {
+            Seven7PlayTheme {
+                LyricsContent(
+                    track = track,
+                    lyrics = Lyrics(
+                        lines = listOf(
+                            LyricLine(0, "First things first"),
+                            LyricLine(4_000, "I'ma say all the words inside my head"),
+                            LyricLine(8_000, "I'm fired up and tired of the way"),
+                            LyricLine(12_000, "that things have been, oh ooh"),
+                            LyricLine(16_000, "The way that things have been, oh ooh"),
+                        ),
+                        synced = true,
+                        source = "lrc",
+                    ),
+                    positionMs = 9_000,
+                    durationMs = 204_000,
+                    onBack = {}, onQueue = {}, onShare = {}, onSeek = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/13_lyrics.png")
+    }
+
+    @Test
+    fun search() {
+        compose.setContent {
+            Seven7PlayTheme {
+                SearchContent(
+                    query = "bel",
+                    tracks = sampleTracks,
+                    onQueryChange = {}, onClear = {}, onPlay = {}, onMenu = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/search.png")
+    }
+
+    @Test
+    fun more() {
+        compose.setContent {
+            Seven7PlayTheme {
+                MoreContent(
+                    onSettings = {}, onPlaylists = {}, onQueue = {}, onFolders = {},
+                    onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
+                    onAbout = {}, onLibrary = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/more.png")
+    }
+
+    @Test
+    fun trackList() {
+        compose.setContent {
+            Seven7PlayTheme {
+                TrackListContent(
+                    title = "Favorites",
+                    tracks = sampleTracks,
+                    onBack = {}, onPlay = {}, onMenu = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/track_list.png")
     }
 }

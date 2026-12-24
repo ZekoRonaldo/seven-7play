@@ -2,8 +2,10 @@ package com.seven.play7.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.seven.play7.data.db.FavoriteDao
 import com.seven.play7.data.db.PlaylistDao
 import com.seven.play7.data.db.PlaylistEntity
+import com.seven.play7.data.db.PlaylistWithCount
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,10 +16,14 @@ import javax.inject.Inject
 @HiltViewModel
 class PlaylistViewModel @Inject constructor(
     private val dao: PlaylistDao,
+    private val favorites: FavoriteDao,
 ) : ViewModel() {
 
-    val playlists: StateFlow<List<PlaylistEntity>> = dao.observeAll()
+    val playlists: StateFlow<List<PlaylistWithCount>> = dao.observeAllWithCounts()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val favoriteCount: StateFlow<Int> = favorites.observeCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     fun trackIds(playlistId: Long): StateFlow<List<Long>> = dao.observeTrackIds(playlistId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

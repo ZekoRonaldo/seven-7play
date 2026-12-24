@@ -11,6 +11,13 @@ data class PlaylistEntity(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+/** A playlist with the number of songs in it, for the list on the Playlists screen. */
+data class PlaylistWithCount(
+    val id: Long,
+    val name: String,
+    val songCount: Int,
+)
+
 @Entity(
     tableName = "playlist_tracks",
     primaryKeys = ["playlistId", "position"],

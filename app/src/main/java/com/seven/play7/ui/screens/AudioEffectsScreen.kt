@@ -40,16 +40,37 @@ import com.seven.play7.ui.viewmodel.EffectsViewModel
 
 @Composable
 fun AudioEffectsScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val vm: EffectsViewModel = hiltViewModel()
     val state by vm.effects.state.collectAsStateWithLifecycle()
 
+    AudioEffectsContent(
+        state = state,
+        onBack = { nav.popBackStack() },
+        onEnabled = { vm.effects.setEnabled(it) },
+        onBass = { vm.effects.setBass(it) },
+        onVirtualizer = { vm.effects.setVirtualizer(it) },
+        onLoudness = { vm.effects.setLoudness(it) },
+        onBalance = { vm.effects.setBalance(it) },
+    )
+}
+
+@Composable
+fun AudioEffectsContent(
+    state: com.seven.play7.playback.EffectsController.State,
+    onBack: () -> Unit,
+    onEnabled: (Boolean) -> Unit,
+    onBass: (Int) -> Unit,
+    onVirtualizer: (Boolean) -> Unit,
+    onLoudness: (Boolean) -> Unit,
+    onBalance: (Float) -> Unit,
+) {
+    val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Audio Effects",
-                onBack = { nav.popBackStack() },
-                trailing = { AuroraSwitch(state.enabled, { vm.effects.setEnabled(it) }) },
+                onBack = onBack,
+                trailing = { AuroraSwitch(state.enabled, onEnabled) },
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 Text("Preset: ${state.preset}", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
@@ -84,7 +105,7 @@ fun AudioEffectsScreen(nav: NavHostController) {
                         }
                         AuroraSlider(
                             value = state.bassBoost.toFloat(),
-                            onValueChange = { vm.effects.setBass(it.toInt()) },
+                            onValueChange = { onBass(it.toInt()) },
                             range = 0f..1000f,
                             enabled = state.bassSupported,
                         )
@@ -98,7 +119,7 @@ fun AudioEffectsScreen(nav: NavHostController) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Virtualizer", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.weight(1f))
-                        AuroraSwitch(state.virtualizerOn, { vm.effects.setVirtualizer(it) }, enabled = state.virtualizerSupported)
+                        AuroraSwitch(state.virtualizerOn, onVirtualizer, enabled = state.virtualizerSupported)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -106,7 +127,7 @@ fun AudioEffectsScreen(nav: NavHostController) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Loudness Enhancer", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.weight(1f))
-                        AuroraSwitch(state.loudnessOn, { vm.effects.setLoudness(it) }, enabled = state.loudnessSupported)
+                        AuroraSwitch(state.loudnessOn, onLoudness, enabled = state.loudnessSupported)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -115,7 +136,7 @@ fun AudioEffectsScreen(nav: NavHostController) {
                     Text("L", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(
                         value = state.balance,
-                        onValueChange = { vm.effects.setBalance(it) },
+                        onValueChange = onBalance,
                         range = -1f..1f,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                     )

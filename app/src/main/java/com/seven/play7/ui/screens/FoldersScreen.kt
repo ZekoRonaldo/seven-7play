@@ -44,23 +44,38 @@ import com.seven.play7.ui.viewmodel.LibraryViewModel
 
 @Composable
 fun FoldersScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val vm: LibraryViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
 
+    FoldersContent(
+        folders = state.folders,
+        onBack = { nav.popBackStack() },
+        onSearch = { nav.navigate(Routes.SEARCH) },
+        onOpen = { path -> nav.navigate(Routes.folder(path)) },
+    )
+}
+
+@Composable
+fun FoldersContent(
+    folders: List<com.seven.play7.data.Folder>,
+    onBack: () -> Unit,
+    onSearch: () -> Unit,
+    onOpen: (String) -> Unit,
+) {
+    val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Folders",
-                onBack = { nav.popBackStack() },
-                trailing = { IconCircle(Icons.Rounded.Search, onClick = { nav.navigate(Routes.SEARCH) }) },
+                onBack = onBack,
+                trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
-                items(state.folders, key = { it.path }) { folder ->
+                items(folders, key = { it.path }) { folder ->
                     GlassCard(
                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
                         radius = 20.dp,
-                        onClick = { nav.navigate(Routes.folder(folder.path)) },
+                        onClick = { onOpen(folder.path) },
                     ) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Folder, null, tint = Tokens.FolderYellow, modifier = Modifier.size(30.dp))
@@ -69,7 +84,7 @@ fun FoldersScreen(nav: NavHostController) {
                                 Text(folder.name, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                                 Text("(${folder.trackCount} songs)", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                             }
-                            IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { nav.navigate(Routes.folder(folder.path)) })
+                            IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { onOpen(folder.path) })
                         }
                     }
                 }

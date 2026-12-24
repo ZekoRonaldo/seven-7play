@@ -35,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.seven.play7.BuildConfig
+import com.seven.play7.data.AppSettings
 import com.seven.play7.nav.Routes
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraSwitch
@@ -53,77 +54,109 @@ fun SettingsScreen(nav: NavHostController) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     var showSpeed by remember { mutableStateOf(false) }
 
+    SettingsContent(
+        settings = settings,
+        versionName = BuildConfig.VERSION_NAME,
+        onBack = { nav.popBackStack() },
+        onSearch = { nav.navigate(Routes.SEARCH) },
+        onAppearance = { nav.navigate(Routes.APPEARANCE) },
+        onPlayback = { showSpeed = true },
+        onAudio = { nav.navigate(Routes.EFFECTS) },
+        onEngine = { nav.navigate(Routes.EQUALIZER) },
+        onPermissions = {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.parse("package:${context.packageName}")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+            }
+        },
+        onSleepTimer = { nav.navigate(Routes.SLEEP_TIMER) },
+        onAbout = { nav.navigate(Routes.ABOUT) },
+        onGapless = { vm.setGapless(it) },
+    )
+
+    if (showSpeed) {
+        AlertDialog(
+            onDismissRequest = { showSpeed = false },
+            title = { Text("Playback speed") },
+            text = {
+                Column {
+                    listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
+                        PillButton(
+                            text = "${speed}x",
+                            selected = settings.playbackSpeed == speed,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            onClick = {
+                                vm.setPlaybackSpeed(speed)
+                                showSpeed = false
+                            },
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Close") } },
+        )
+    }
+}
+
+@Composable
+fun SettingsContent(
+    settings: AppSettings,
+    versionName: String,
+    onBack: () -> Unit,
+    onSearch: () -> Unit,
+    onAppearance: () -> Unit,
+    onPlayback: () -> Unit,
+    onAudio: () -> Unit,
+    onEngine: () -> Unit,
+    onPermissions: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onAbout: () -> Unit,
+    onGapless: (Boolean) -> Unit,
+) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Settings",
-                onBack = { nav.popBackStack() },
-                trailing = { IconCircle(Icons.Rounded.Search, onClick = { nav.navigate(Routes.SEARCH) }) },
+                onBack = onBack,
+                trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 SectionHeader("General")
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Column {
-                        SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI") { nav.navigate(Routes.APPEARANCE) }
-                        SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behaviour") { showSpeed = true }
-                        SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output") { nav.navigate(Routes.EFFECTS) }
+                        SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance)
+                        SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behaviour", onClick = onPlayback)
+                        SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader("Advanced")
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Column {
-                        SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Equalizer, Gapless") { nav.navigate(Routes.EQUALIZER) }
-                        SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications") {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                        data = android.net.Uri.parse("package:${context.packageName}")
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    }
-                                )
-                            }
-                        }
-                        SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later") { nav.navigate(Routes.SLEEP_TIMER) }
+                        SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Equalizer, Gapless", onClick = onEngine)
+                        SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions)
+                        SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader("About")
                 GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
                     Column {
-                        SettingRow(Icons.Rounded.Info, "About App", "Version ${BuildConfig.VERSION_NAME}") { nav.navigate(Routes.ABOUT) }
+                        SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout)
                         SettingRow(
                             Icons.Rounded.Speed,
                             "Gapless playback",
                             if (settings.gapless) "On" else "Off",
-                            trailing = { AuroraSwitch(settings.gapless, { vm.setGapless(it) }) },
+                            trailing = { AuroraSwitch(settings.gapless, onGapless) },
                         )
                     }
                 }
                 Spacer(Modifier.height(24.dp))
             }
-        }
-        if (showSpeed) {
-            AlertDialog(
-                onDismissRequest = { showSpeed = false },
-                title = { Text("Playback speed") },
-                text = {
-                    Column {
-                        listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
-                            PillButton(
-                                text = "${speed}x",
-                                selected = settings.playbackSpeed == speed,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                onClick = {
-                                    vm.setPlaybackSpeed(speed)
-                                    showSpeed = false
-                                },
-                            )
-                        }
-                    }
-                },
-                confirmButton = { TextButton(onClick = { showSpeed = false }) { Text("Close") } },
-            )
         }
     }
 }

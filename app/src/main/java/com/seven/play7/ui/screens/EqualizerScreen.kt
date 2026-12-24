@@ -52,34 +52,57 @@ import com.seven.play7.ui.viewmodel.EffectsViewModel
 
 @Composable
 fun EqualizerScreen(nav: NavHostController) {
-    val c = AuroraTheme.colors
     val vm: EffectsViewModel = hiltViewModel()
     val state by vm.effects.state.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
 
+    EqualizerContent(
+        state = state,
+        menuOpen = menuOpen,
+        onMenuOpen = { menuOpen = it },
+        onBack = { nav.popBackStack() },
+        onEnabled = { vm.effects.setEnabled(it) },
+        onPreset = { vm.effects.applyPreset(it) },
+        onBand = { index, value -> vm.effects.setBand(index, value) },
+        onPreamp = { vm.effects.setPreamp(it) },
+    )
+}
+
+@Composable
+fun EqualizerContent(
+    state: com.seven.play7.playback.EffectsController.State,
+    menuOpen: Boolean,
+    onMenuOpen: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onEnabled: (Boolean) -> Unit,
+    onPreset: (String) -> Unit,
+    onBand: (Int, Int) -> Unit,
+    onPreamp: (Int) -> Unit,
+) {
+    val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
                 title = "Equalizer",
-                onBack = { nav.popBackStack() },
-                trailing = { AuroraSwitch(state.enabled, { vm.effects.setEnabled(it) }) },
+                onBack = onBack,
+                trailing = { AuroraSwitch(state.enabled, onEnabled) },
             )
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                 Box {
-                    GlassCard(Modifier.fillMaxWidth().height(56.dp), radius = 18.dp, onClick = { menuOpen = true }) {
+                    GlassCard(Modifier.fillMaxWidth().height(56.dp), radius = 18.dp, onClick = { onMenuOpen(true) }) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(state.preset, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.weight(1f))
                             androidx.compose.material3.Icon(Icons.Rounded.KeyboardArrowDown, null, tint = c.textPrimary)
                         }
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { onMenuOpen(false) }) {
                         (state.presets.ifEmpty { listOf("Custom", "Flat") }).forEach { preset ->
                             DropdownMenuItem(
                                 text = { Text(preset) },
                                 onClick = {
-                                    vm.effects.applyPreset(preset)
-                                    menuOpen = false
+                                    onPreset(preset)
+                                    onMenuOpen(false)
                                 },
                             )
                         }
@@ -100,7 +123,7 @@ fun EqualizerScreen(nav: NavHostController) {
                                     min = band.minLevel.toInt(),
                                     max = band.maxLevel.toInt(),
                                     enabled = state.enabled,
-                                    onChange = { vm.effects.setBand(index, it) },
+                                    onChange = { onBand(index, it) },
                                     label = if (band.centerHz >= 1000) "${band.centerHz / 1000}k" else "${band.centerHz}",
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
                                 )
@@ -113,7 +136,7 @@ fun EqualizerScreen(nav: NavHostController) {
                     Text("Preamp", color = c.textPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(80.dp))
                     AuroraSlider(
                         value = state.preamp.toFloat(),
-                        onValueChange = { vm.effects.setPreamp(it.toInt()) },
+                        onValueChange = { onPreamp(it.toInt()) },
                         range = -12f..12f,
                         enabled = state.enabled,
                         modifier = Modifier.weight(1f),
@@ -127,7 +150,7 @@ fun EqualizerScreen(nav: NavHostController) {
                             text = preset,
                             selected = state.preset.equals(preset, true),
                             modifier = Modifier.weight(1f),
-                            onClick = { vm.effects.applyPreset(preset) },
+                            onClick = { onPreset(preset) },
                         )
                     }
                 }

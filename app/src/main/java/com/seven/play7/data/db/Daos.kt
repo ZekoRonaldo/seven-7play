@@ -12,6 +12,13 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlists ORDER BY createdAt ASC")
     fun observeAll(): Flow<List<PlaylistEntity>>
 
+    @Query(
+        """SELECT p.id AS id, p.name AS name, COUNT(pt.trackId) AS songCount
+           FROM playlists p LEFT JOIN playlist_tracks pt ON pt.playlistId = p.id
+           GROUP BY p.id, p.name ORDER BY p.createdAt ASC"""
+    )
+    fun observeAllWithCounts(): Flow<List<PlaylistWithCount>>
+
     @Query("SELECT * FROM playlists WHERE id = :id")
     suspend fun byId(id: Long): PlaylistEntity?
 
@@ -59,6 +66,9 @@ interface PlaylistDao {
 interface FavoriteDao {
     @Query("SELECT trackId FROM favorites ORDER BY addedAt DESC")
     fun observeIds(): Flow<List<Long>>
+
+    @Query("SELECT COUNT(*) FROM favorites")
+    fun observeCount(): Flow<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun add(favorite: FavoriteEntity)

@@ -38,18 +38,31 @@ fun TrackListScreen(
         else -> library.tracks
     }.sortedWith(compareBy(nullsLast()) { it.trackNumber })
 
+    TrackListContent(
+        title = title,
+        tracks = tracks,
+        onBack = { nav.popBackStack() },
+        onPlay = { index ->
+            libraryVm.recordPlayed(tracks[index].id)
+            playerVm.playQueue(tracks, index)
+            nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING)
+        },
+        onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+    )
+}
+
+@Composable
+fun TrackListContent(
+    title: String,
+    tracks: List<com.seven.play7.data.Track>,
+    onBack: () -> Unit,
+    onPlay: (Int) -> Unit,
+    onMenu: (com.seven.play7.data.Track) -> Unit,
+) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = title, onBack = { nav.popBackStack() })
-            TrackList(
-                tracks = tracks,
-                onPlay = { index ->
-                    libraryVm.recordPlayed(tracks[index].id)
-                    playerVm.playQueue(tracks, index)
-                    nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING)
-                },
-                onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
-            )
+            AuroraTopBar(title = title, onBack = onBack)
+            TrackList(tracks = tracks, onPlay = onPlay, onMenu = onMenu)
         }
     }
 }
