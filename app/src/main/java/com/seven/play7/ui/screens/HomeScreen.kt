@@ -152,16 +152,23 @@ fun HomeContent(
                     height = 150.dp,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
-                Column(Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
+                    // Wraps instead of running off the card on a small phone or a
+                    // large system font, and the subtitle gets its second line.
                     Text(
                         greeting(),
                         color = c.textPrimary,
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
-                    Text(stringResource(R.string.let_s_play_something_great),
+                    Text(
+                        stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }

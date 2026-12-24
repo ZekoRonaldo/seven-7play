@@ -57,16 +57,25 @@ fun AuroraScaffold(
 }
 
 @Composable
-fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit) {
+fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = AuroraTheme.colors
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         GlassCard(modifier = Modifier.size(64.dp), radius = 20.dp, onClick = onClick) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = c.accent, modifier = Modifier.size(28.dp))
             }
         }
         Box(Modifier.size(6.dp))
-        Text(label, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
+        // One line inside the tile's own width: with a large system font these
+        // labels used to run into each other.
+        Text(
+            label,
+            color = c.textPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
 }
 

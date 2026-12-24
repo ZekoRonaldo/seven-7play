@@ -108,6 +108,9 @@ fun SectionHeader(
             color = c.textPrimary,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         Box(Modifier.weight(1f))
         if (action != null && onAction != null) {
