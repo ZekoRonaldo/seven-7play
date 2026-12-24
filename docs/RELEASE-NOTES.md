@@ -39,6 +39,18 @@ Written for the person installing the build, not for a changelog reader.
 20. Sleep timer: a preset, a custom time, end of current track, cancel.
 21. Playback speed from the Settings Playback dialog.
 
+## This build (1.0.7)
+22. Playlists: playing a song from inside a playlist no longer crashes when the
+    same song appears twice. Delete one copy and the other stays.
+23. A large system font (Settings > Display > Font size, largest) keeps Home
+    readable: the greeting wraps, the section titles show in full, and the four
+    Quick Access labels keep a gap between them instead of running together.
+    At that size three of those labels shorten with an ellipsis, which is the
+    one thing the large font costs.
+24. Arabic or any right-to-left language: the layout mirrors and the arrows
+    point the way you navigate.
+25. A small phone (320dp wide) lays out without clipping.
+
 ## Not yet done, so do not look for it
 - Casting (out of this phase by the spec).
 - Any screen that is not in the design set.
