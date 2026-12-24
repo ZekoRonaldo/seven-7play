@@ -63,7 +63,7 @@ fun AuroraBottomNav(
                 SevenIconTile(
                     icon = tab.icon,
                     size = 32.dp,
-                    modifier = Modifier.alpha(if (active) 1f else 0.6f),
+                    modifier = Modifier.alpha(if (active) 1f else 0.72f),
                     contentDescription = tab.label,
                 )
                 Box(Modifier.height(4.dp))

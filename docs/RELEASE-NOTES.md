@@ -68,6 +68,23 @@ Written for the person installing the build, not for a changelog reader.
 - A playlist can be reordered by dragging a row with the handle on its right,
   which the spec asked for and the app did not have.
 
+## This build (1.0.9)
+27. Open More: every row now has its own coloured icon, and no two rows share a
+    colour. Home's four Quick Access tiles are the loudest place in the app.
+28. Look at the same icon twice: the tab bar's Home icon and a Quick Access tile
+    are the same shape, the same colours and the same highlight, only bigger.
+29. The tab you are on still reads as the tab you are on: its icon is fully lit,
+    sits on a lit pill and its name takes the icon's colour. The other three
+    tabs keep their colour, dimmed.
+- The icons are now a colourised set. Each icon is its own illustration with its
+  own two-colour gradient and its own shape, and one shared overlay holds the set
+  together: the same rounded tile, the same corner radius, the same wash of light
+  across the top, the same hairline edge and the same white glyph, at every size.
+- Settings and More stay the two quietest tiles on purpose, so a list of nine
+  coloured rows still has somewhere to rest.
+- One component draws every icon, so a row icon, a Quick Access tile and a tab
+  icon cannot drift apart from each other.
+
 ## Not yet done, so do not look for it
 - Casting (out of this phase by the spec).
 - Any screen that is not in the design set.
