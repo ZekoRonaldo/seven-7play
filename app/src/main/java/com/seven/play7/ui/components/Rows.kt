@@ -102,6 +102,7 @@ fun SectionHeader(
     Row(
         modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text,
@@ -112,7 +113,6 @@ fun SectionHeader(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        Box(Modifier.weight(1f))
         if (action != null && onAction != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onAction)) {
                 Text(action, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)

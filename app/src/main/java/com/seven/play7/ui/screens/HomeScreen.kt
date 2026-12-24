@@ -203,11 +203,11 @@ fun HomeContent(
         item { Spacer(Modifier.height(18.dp)) }
         item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary)
-                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary)
-                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists)
-                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
@@ -247,9 +247,9 @@ fun HomeContent(
 private fun greeting(): String {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when (hour) {
-        in 5..11 -> "Good Morning \uD83D\uDC4B"
-        in 12..16 -> "Good Afternoon \uD83D\uDC4B"
-        in 17..21 -> "Good Evening \uD83D\uDC4B"
-        else -> "Good Night \uD83C\uDF19"
+        in 5..11 -> "Good Morning\u00A0\uD83D\uDC4B"
+        in 12..16 -> "Good Afternoon\u00A0\uD83D\uDC4B"
+        in 17..21 -> "Good Evening\u00A0\uD83D\uDC4B"
+        else -> "Good Night\u00A0\uD83C\uDF19"
     }
 }
