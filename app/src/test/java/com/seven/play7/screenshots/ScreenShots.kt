@@ -439,9 +439,14 @@ class IconSystemScreenShots {
         Track(3, "Fix You", "Coldplay", "X&Y", 13, 295_000, Uri.parse("content://media/external/audio/media/3"), "/storage/emulated/0/Music/Fix You.mp3", "/storage/emulated/0/Music", 3, 2005, "audio/mpeg", 320_000, 44_100, 11_200_000, "Rock"),
     )
 
-    private fun shoot(style: com.seven.play7.ui.theme.IconStyle, screen: String, content: @Composable () -> Unit) {
+    private fun shoot(
+        style: com.seven.play7.ui.theme.IconStyle,
+        screen: String,
+        content: @Composable () -> Unit,
+        theme: com.seven.play7.ui.theme.AuroraThemeName = com.seven.play7.ui.theme.AuroraThemeName.AURORA,
+    ) {
         compose.setContent {
-            Seven7PlayTheme {
+            Seven7PlayTheme(theme = theme) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.seven.play7.ui.theme.LocalIconStyle provides style
                 ) {
@@ -450,7 +455,9 @@ class IconSystemScreenShots {
             }
         }
         val name = style.name.lowercase()
-        compose.onRoot().captureRoboImage("build/screenshots/icons_${name}_$screen.png")
+        val dark = theme == com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON
+        val prefix = if (dark) "icons_dark" else "icons"
+        compose.onRoot().captureRoboImage("build/screenshots/${prefix}_${name}_$screen.png")
     }
 
     private fun more() = @Composable {
@@ -511,4 +518,22 @@ class IconSystemScreenShots {
     @Test fun quietHome() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "home", home())
     @Test fun quietLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "library", library())
     @Test fun quietSettings() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "settings", settings())
+
+    // The app he actually runs: dark. Same four screens, same three systems.
+    private val dark = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON
+
+    @Test fun darkAreaMore() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "more", more(), dark)
+    @Test fun darkAreaHome() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "home", home(), dark)
+    @Test fun darkAreaLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "library", library(), dark)
+    @Test fun darkAreaSettings() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "settings", settings(), dark)
+
+    @Test fun darkRampMore() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "more", more(), dark)
+    @Test fun darkRampHome() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "home", home(), dark)
+    @Test fun darkRampLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "library", library(), dark)
+    @Test fun darkRampSettings() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "settings", settings(), dark)
+
+    @Test fun darkQuietMore() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "more", more(), dark)
+    @Test fun darkQuietHome() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "home", home(), dark)
+    @Test fun darkQuietLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "library", library(), dark)
+    @Test fun darkQuietSettings() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "settings", settings(), dark)
 }
