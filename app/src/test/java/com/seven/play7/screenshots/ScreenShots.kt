@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -556,4 +558,32 @@ class SevenIconSetScreenShots {
     @Test fun iconHomeDark() = shoot("home", home())
     @Test fun iconLibraryDark() = shoot("library", library())
     @Test fun iconSettingsDark() = shoot("settings", settings())
+
+    @Test
+    fun iconNavStripDark() {
+        compose.setContent {
+            Seven7PlayTheme(theme = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON) {
+                AuroraBackground {
+                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                        com.seven.play7.ui.components.AuroraBottomNav(
+                            selected = com.seven.play7.ui.components.NavTab.HOME,
+                            onSelect = {},
+                            modifier = Modifier.testTag("sevenNav"),
+                        )
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("sevenNav").captureRoboImage("build/screenshots/sevenicons_nav.png")
+    }
+
+    /** The nav bar on a small phone: 320dp wide, where four 32dp tiles have to fit. */
+    @Test
+    @Config(sdk = [34], qualifiers = "w320dp-h640dp-xhdpi")
+    fun iconHomeSmallDark() = shoot("home_small", home())
+
+    /** The same set at 3x density, so a tile that is soft or clipped shows up. */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
+    fun iconMoreXxDensity() = shoot("more_xxhdpi", more())
 }
