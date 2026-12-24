@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,9 +95,34 @@ fun AppearanceContent(
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton("Themes", selected = tab == 0, modifier = Modifier.weight(1f), onClick = { onTabChange(0) })
-                PillButton("Customization", selected = tab == 1, modifier = Modifier.weight(1f), onClick = { onTabChange(1) })
+            // One segmented control, the way the design draws it, not two loose pills.
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                    .clip(RoundedCornerShape(26.dp)).background(c.cardFill).padding(4.dp),
+            ) {
+                listOf("Themes", "Customization").forEachIndexed { index, label ->
+                    val selected = tab == index
+                    Column(
+                        Modifier.weight(1f)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(if (selected) Color.White.copy(alpha = 0.85f) else Color.Transparent)
+                            .clickable { onTabChange(index) }
+                            .padding(vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            label,
+                            color = if (selected) c.textPrimary else c.textSecondary,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Box(
+                            Modifier.height(2.dp).width(30.dp)
+                                .background(if (selected) c.accent else Color.Transparent, RoundedCornerShape(1.dp)),
+                        )
+                    }
+                }
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
                 if (tab == 0) {
@@ -127,14 +153,11 @@ fun AppearanceContent(
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                GlassCard(Modifier.fillMaxWidth(), radius = 22.dp) {
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        ToggleRow("Blur Effect", settings.blurEffect, onBlur)
-                        ToggleRow("Dynamic Color", settings.dynamicColor, onDynamicColor)
-                        ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
-                        ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
-                    }
-                }
+                // The design sets these straight on the background, without a card around them.
+                ToggleRow("Blur Effect", settings.blurEffect, onBlur)
+                ToggleRow("Dynamic Color", settings.dynamicColor, onDynamicColor)
+                ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
+                ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
                 Spacer(Modifier.height(18.dp))
                 SectionHeader("Font Size")
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,6 +1,7 @@
 package com.seven.play7.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,20 +73,20 @@ fun FoldersContent(
             )
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
                 items(folders, key = { it.path }) { folder ->
-                    GlassCard(
-                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        radius = 20.dp,
-                        onClick = { onOpen(folder.path) },
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { onOpen(folder.path) }
+                            .padding(horizontal = 8.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Folder, null, tint = Tokens.FolderYellow, modifier = Modifier.size(30.dp))
-                            Spacer(Modifier.size(14.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(folder.name, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                                Text("(${folder.trackCount} songs)", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { onOpen(folder.path) })
+                        Icon(Icons.Rounded.Folder, null, tint = Tokens.FolderYellow, modifier = Modifier.size(42.dp))
+                        Spacer(Modifier.size(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(folder.name, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                            Text("(${folder.trackCount} songs)", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                         }
+                        IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { onOpen(folder.path) })
                     }
                 }
             }

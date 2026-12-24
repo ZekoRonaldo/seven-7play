@@ -62,12 +62,14 @@ class ScreenShots {
     fun home() {
         compose.setContent {
             Seven7PlayTheme {
+              AuroraBackground {
                 HomeContent(
                     state = LibraryUiState(tracks = sampleTracks),
                     recent = sampleTracks,
                     onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
                     onFolders = {}, onScan = {}, onPlayTrack = {},
                 )
+              }
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/02_home.png")
@@ -144,12 +146,14 @@ class ScreenShots {
     fun library() {
         compose.setContent {
             Seven7PlayTheme {
+              AuroraBackground {
                 LibraryContent(
                     state = LibraryUiState(tracks = sampleTracks),
                     favoriteIds = listOf(1L),
                     onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
                     onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
                 )
+              }
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/library.png")
