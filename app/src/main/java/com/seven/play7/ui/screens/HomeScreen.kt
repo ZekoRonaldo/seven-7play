@@ -155,16 +155,28 @@ fun HomeContent(
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
                 Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
-                    // Wraps instead of running off the card on a small phone or a
-                    // large system font, and the subtitle gets its second line.
-                    Text(
-                        greeting(),
-                        color = c.textPrimary,
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
+                    // The words and the emoji are separate text. Inside one string the
+                    // emoji's glyph is wider than its advance and drew over the last
+                    // letter ("Good Night" + moon) on a narrow phone. Two boxes cannot
+                    // overlap, at any width or font scale.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(greetingWords()),
+                            color = c.textPrimary,
+                            style = MaterialTheme.typography.displayMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Box(Modifier.width(6.dp))
+                        Text(
+                            stringResource(greetingEmoji()),
+                            style = MaterialTheme.typography.displayMedium,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Clip
+                        )
+                    }
                     Text(
                         stringResource(R.string.let_s_play_something_great),
                         color = c.textSecondary,
@@ -245,12 +257,18 @@ fun HomeContent(
     }
 }
 
-private fun greeting(): String {
+private fun greetingWords(): Int {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when (hour) {
-        in 5..11 -> "Good Morning\u00A0\uD83D\uDC4B"
-        in 12..16 -> "Good Afternoon\u00A0\uD83D\uDC4B"
-        in 17..21 -> "Good Evening\u00A0\uD83D\uDC4B"
-        else -> "Good Night\u00A0\uD83C\uDF19"
+        in 5..11 -> R.string.greeting_morning
+        in 12..16 -> R.string.greeting_afternoon
+        in 17..21 -> R.string.greeting_evening
+        else -> R.string.greeting_night
     }
+}
+
+/** The wave emoji by day, the moon at night, as its own text so it cannot touch the words. */
+private fun greetingEmoji(): Int {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return if (hour in 5..21) R.string.greeting_wave else R.string.greeting_moon
 }

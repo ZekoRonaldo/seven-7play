@@ -64,7 +64,6 @@ fun AuroraBottomNav(
                     icon = tab.icon,
                     size = 32.dp,
                     modifier = Modifier.alpha(if (active) 1f else 0.72f),
-                    contentDescription = tab.label,
                 )
                 Box(Modifier.height(4.dp))
                 Text(

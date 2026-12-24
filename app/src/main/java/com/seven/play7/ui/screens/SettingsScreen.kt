@@ -223,7 +223,7 @@ fun SettingsContent(
                     SettingRow(
                         SevenIcons.Gapless,
                         stringResource(R.string.gapless_playback),
-                        if (settings.gapless) "On" else "Off",
+                        stringResource(if (settings.gapless) R.string.on else R.string.off),
                         trailing = { AuroraSwitch(settings.gapless, onGapless) }
                     )
                 }

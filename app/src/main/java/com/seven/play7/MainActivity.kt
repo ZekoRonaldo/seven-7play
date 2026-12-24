@@ -62,8 +62,26 @@ class MainActivity : ComponentActivity() {
         } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
         }
+        val granted = checkSelfPermission(audio) == PackageManager.PERMISSION_GRANTED
+        val prefs = getSharedPreferences(PERMISSION_PREFS, MODE_PRIVATE)
+        val askedBefore = prefs.getBoolean(KEY_ASKED_AUDIO, false)
+
+        // A permanent denial cannot be asked again: the system shows no dialog and
+        // the request silently does nothing. The screens offer Open settings for
+        // that case, so asking here would only be noise.
+        if (!shouldAskForAudioPermission(
+                isRecreation = savedInstanceState != null,
+                granted = granted,
+                askedBefore = askedBefore,
+                canAskAgain = shouldShowRequestPermissionRationale(audio),
+            )
+        ) {
+            return
+        }
+
+        prefs.edit().putBoolean(KEY_ASKED_AUDIO, true).apply()
         val wanted = buildList {
-            if (checkSelfPermission(audio) != PackageManager.PERMISSION_GRANTED) add(audio)
+            if (!granted) add(audio)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) {
@@ -72,4 +90,29 @@ class MainActivity : ComponentActivity() {
         }
         if (wanted.isNotEmpty()) requestPermissions.launch(wanted.toTypedArray())
     }
+
+    private companion object {
+        const val PERMISSION_PREFS = "permissions"
+        const val KEY_ASKED_AUDIO = "asked_audio"
+    }
+}
+
+/**
+ * When to show the system permission dialog.
+ *
+ * Rotating the phone re-runs onCreate, and asking again there would put the dialog
+ * back over a screen the person has already answered. Once the system will not show
+ * a dialog any more (a permanent denial), asking is pointless: the screens point at
+ * Settings instead.
+ */
+internal fun shouldAskForAudioPermission(
+    isRecreation: Boolean,
+    granted: Boolean,
+    askedBefore: Boolean,
+    canAskAgain: Boolean,
+): Boolean {
+    if (isRecreation) return false
+    if (granted) return false
+    if (askedBefore && !canAskAgain) return false
+    return true
 }

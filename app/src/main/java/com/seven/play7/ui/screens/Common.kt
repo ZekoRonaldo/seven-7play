@@ -89,7 +89,6 @@ fun QuickTile(
             icon = icon,
             size = 64.dp,
             modifier = Modifier.clickable(onClick = onClick),
-            contentDescription = label,
         )
         Box(Modifier.size(6.dp))
         // One line inside the tile's own width: with a large system font these

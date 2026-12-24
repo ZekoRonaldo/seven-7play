@@ -139,7 +139,7 @@ fun SevenIconTile(
         )
         Icon(
             imageVector = icon.glyph,
-            contentDescription = contentDescription ?: icon.name,
+            contentDescription = contentDescription,
             tint = Color.White,
             modifier = Modifier.size(size * glyphRatio),
         )
