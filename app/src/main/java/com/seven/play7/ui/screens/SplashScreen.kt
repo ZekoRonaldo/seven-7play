@@ -50,9 +50,9 @@ fun SplashScreen(onDone: () -> Unit) {
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(c.bgTop, c.bgBottom, c.playerBottom),
+                        listOf(c.bgTop, c.bgBottom, c.playerTop, c.playerBottom),
                         startY = 0f,
-                        endY = 2200f,
+                        endY = 1900f,
                     )
                 )
         )

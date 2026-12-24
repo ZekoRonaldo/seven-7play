@@ -16,7 +16,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material3.Icon
@@ -181,7 +181,7 @@ fun QueueContent(
                                     )
                                 }
                                 IconCircle(
-                                    Icons.Rounded.DragHandle,
+                                    Icons.Rounded.Menu,
                                     size = 34.dp,
                                     modifier = Modifier.pointerInput(index, queue.size) {
                                         detectDragGesturesAfterLongPress(

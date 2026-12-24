@@ -113,16 +113,6 @@ fun PlaylistsContent(
                     }
                 }
             }
-            item {
-                Spacer(Modifier.height(10.dp))
-                GlassCard(Modifier.fillMaxWidth(), radius = 20.dp, onClick = onFavorites) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Favorite, null, tint = Color(0xFFFF3B6B), modifier = Modifier.size(28.dp))
-                        Spacer(Modifier.size(14.dp))
-                        Text("My Favorites", color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
         }
     }
     if (showCreate) {

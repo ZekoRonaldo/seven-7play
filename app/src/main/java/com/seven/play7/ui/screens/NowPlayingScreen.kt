@@ -181,13 +181,6 @@ fun NowPlayingContent(
                     onClick = onRepeat,
                 )
             }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextLink("Queue", onQueue)
-                TextLink("Lyrics", onLyrics)
-                TextLink("Audio Info", onInfo)
-                TextLink("Equalizer", onEqualizer)
-            }
             Spacer(Modifier.weight(1f))
             WaveField(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
