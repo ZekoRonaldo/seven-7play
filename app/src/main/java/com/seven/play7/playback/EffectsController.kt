@@ -4,6 +4,7 @@ import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
+import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,7 @@ import javax.inject.Singleton
  * Owns the device audio effects for the player's audio session. Created and driven from the
  * playback service so the effects live exactly as long as playback does.
  */
-@UnstableApi
+@OptIn(UnstableApi::class)
 @Singleton
 class EffectsController @Inject constructor() {
 
