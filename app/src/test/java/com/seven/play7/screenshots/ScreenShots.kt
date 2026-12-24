@@ -1,7 +1,11 @@
 package com.seven.play7.screenshots
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -458,12 +462,20 @@ class IconSystemScreenShots {
     }
 
     private fun home() = @Composable {
+        Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
         HomeContent(
             state = LibraryUiState(tracks = sampleTracks),
             recent = sampleTracks,
             onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
             onFolders = {}, onScan = {}, onPlayTrack = {},
         )
+        }
+        com.seven.play7.ui.components.AuroraBottomNav(
+            selected = com.seven.play7.ui.components.NavTab.HOME,
+            onSelect = {},
+        )
+        }
     }
 
     private fun library() = @Composable {
