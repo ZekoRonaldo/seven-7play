@@ -3,10 +3,13 @@ package com.seven.play7.ui.screens
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
@@ -53,6 +58,9 @@ fun SettingsScreen(nav: NavHostController) {
     val vm: SettingsViewModel = hiltViewModel()
     val settings by vm.settings.collectAsStateWithLifecycle()
     var showSpeed by remember { mutableStateOf(false) }
+    var showFolders by remember { mutableStateOf(false) }
+    val libraryVm: com.seven.play7.ui.viewmodel.LibraryViewModel = hiltViewModel()
+    val allFolders by libraryVm.allFolders.collectAsStateWithLifecycle()
 
     SettingsContent(
         settings = settings,
@@ -76,7 +84,45 @@ fun SettingsScreen(nav: NavHostController) {
         onSleepTimer = { nav.navigate(Routes.SLEEP_TIMER) },
         onAbout = { nav.navigate(Routes.ABOUT) },
         onGapless = { vm.setGapless(it) },
+        onIgnoreShortClips = { vm.setIgnoreShortClips(it) },
+        onExcludedFolders = { showFolders = true },
     )
+
+    if (showFolders) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showFolders = false },
+            title = { Text("Excluded folders") },
+            text = {
+                Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+                    if (allFolders.isEmpty()) {
+                        Text("No folders found yet. Scan your library first.")
+                    }
+                    allFolders.forEach { folder ->
+                        val excluded = folder.path in settings.ignoredFolders
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(folder.name, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "${folder.trackCount} songs",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            AuroraSwitch(
+                                checked = excluded,
+                                onCheckedChange = { libraryVm.setFolderExcluded(folder.path, it) },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showFolders = false }) { Text("Done") }
+            },
+        )
+    }
 
     if (showSpeed) {
         AlertDialog(
@@ -124,6 +170,8 @@ fun SettingsContent(
     onSleepTimer: () -> Unit,
     onAbout: () -> Unit,
     onGapless: (Boolean) -> Unit,
+    onIgnoreShortClips: (Boolean) -> Unit,
+    onExcludedFolders: () -> Unit,
 ) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
@@ -142,6 +190,24 @@ fun SettingsContent(
                 SettingCard { SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Hi-Res, Gain", onClick = onEngine) }
                 SettingCard { SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions) }
                 SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
+                Spacer(Modifier.height(12.dp))
+                SectionHeader("Scanning")
+                SettingCard {
+                    SettingRow(
+                        Icons.Rounded.FolderOff,
+                        "Ignore short clips",
+                        "Skip anything under 30 seconds",
+                        trailing = { AuroraSwitch(settings.ignoreShortClips, onIgnoreShortClips) },
+                    )
+                }
+                SettingCard {
+                    SettingRow(
+                        Icons.Rounded.Folder,
+                        "Excluded folders",
+                        if (settings.ignoredFolders.isEmpty()) "None excluded" else "${settings.ignoredFolders.size} excluded",
+                        onClick = onExcludedFolders,
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader("About")
                 SettingCard { SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout) }

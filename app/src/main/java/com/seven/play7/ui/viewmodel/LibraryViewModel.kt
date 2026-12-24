@@ -28,6 +28,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -116,12 +117,26 @@ class LibraryViewModel @Inject constructor(
                 library.markPermissionDenied()
                 return@launch
             }
-            val prefs = settings.settings
+            val prefs = settings.settings.first()
             library.scan(
-                ignoreShortClips = true,
-                ignoredFolders = emptySet(),
+                ignoreShortClips = prefs.ignoreShortClips,
+                ignoredFolders = prefs.ignoredFolders,
             )
         }
+    }
+
+    /** Every folder on the device, so an excluded one can be turned back on. */
+    val allFolders: StateFlow<List<com.seven.play7.data.Folder>> = library.allFolders
+
+    fun setIgnoreShortClips(value: Boolean) = viewModelScope.launch {
+        settings.setIgnoreShortClips(value)
+        refresh()
+    }
+
+    fun setFolderExcluded(path: String, excluded: Boolean) = viewModelScope.launch {
+        val current = settings.settings.first().ignoredFolders
+        settings.setIgnoredFolders(if (excluded) current + path else current - path)
+        refresh()
     }
 
     fun setQuery(value: String) {

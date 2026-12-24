@@ -14,6 +14,8 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.seven.play7.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @OptIn(UnstableApi::class)
@@ -21,8 +23,12 @@ import javax.inject.Inject
 class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var effects: EffectsController
+    @Inject lateinit var settings: com.seven.play7.data.SettingsRepository
 
     private var mediaSession: MediaSession? = null
+    private val serviceScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate,
+    )
     private val balanceProcessor = BalanceAudioProcessor()
 
     override fun onCreate() {
@@ -49,8 +55,17 @@ class PlaybackService : MediaSessionService() {
                 true,
             )
             .setHandleAudioBecomingNoisy(true)
+            // Gapless: ExoPlayer joins tracks seamlessly unless it is told to pause at
+            // the end of each item, so the setting maps onto exactly that. Start from
+            // the setting's default and let the collector below apply the user's choice.
+            .setPauseAtEndOfMediaItems(false)
             .build()
         effects.attach(player.audioSessionId)
+        serviceScope.launch {
+            settings.settings.collect { prefs ->
+                player.setPauseAtEndOfMediaItems(!prefs.gapless)
+            }
+        }
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(
                 PendingIntent.getActivity(
@@ -73,6 +88,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        serviceScope.cancel()
         mediaSession?.run {
             player.release()
             release()

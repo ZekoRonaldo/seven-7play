@@ -25,15 +25,19 @@ class MediaLibraryRepository @Inject constructor(
     private val _scanning = MutableStateFlow(false)
     val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
 
+    /** Every folder on the device, including the ones the user has excluded. */
+    private val _allFolders = MutableStateFlow<List<Folder>>(emptyList())
+    val allFolders: StateFlow<List<Folder>> = _allFolders.asStateFlow()
+
     private val _permissionDenied = MutableStateFlow(false)
     val permissionDenied: StateFlow<Boolean> = _permissionDenied.asStateFlow()
 
     suspend fun scan(ignoreShortClips: Boolean, ignoredFolders: Set<String>) = withContext(Dispatchers.IO) {
         _scanning.value = true
         try {
-            val found = queryMediaStore()
-                .filter { !ignoreShortClips || it.durationMs >= MIN_CLIP_MS }
-                .filter { track -> ignoredFolders.none { track.folder == it || track.folder.startsWith("$it/") } }
+            val raw = queryMediaStore()
+            _allFolders.value = raw.toFolders()
+            val found = raw.filterTracks(ignoreShortClips, ignoredFolders)
             _tracks.value = found.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
             _permissionDenied.value = false
         } finally {
@@ -118,6 +122,11 @@ class MediaLibraryRepository @Inject constructor(
         const val MIN_CLIP_MS = 30_000L
     }
 }
+
+/** The scanning rules: short clips and excluded folders, applied the same way everywhere. */
+fun List<Track>.filterTracks(ignoreShortClips: Boolean, ignoredFolders: Set<String>): List<Track> =
+    filter { !ignoreShortClips || it.durationMs >= MediaLibraryRepository.MIN_CLIP_MS }
+        .filter { track -> ignoredFolders.none { track.folder == it || track.folder.startsWith("$it/") } }
 
 fun List<Track>.toAlbums(): List<Album> = groupBy { it.albumId }
     .map { (id, list) ->
