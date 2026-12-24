@@ -235,7 +235,7 @@ fun PlaylistsContent(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(stringResource(R.string.delete_playlist)) },
-            text = { Text("\u201c${playlist.name}\u201d and its list are removed. Your songs stay on the phone.") },
+            text = { Text(stringResource(R.string.delete_playlist_body, playlist.name)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     onDelete(playlist.id)

@@ -79,7 +79,7 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
                 AuroraLogo(size = 130.dp)
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.seven_7play), color = c.textPrimary, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                Text("Version ${BuildConfig.VERSION_NAME}", color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.version_number, BuildConfig.VERSION_NAME), color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.a_powerful_and_beautiful_music_player_fo),
                     color = c.textPrimary,

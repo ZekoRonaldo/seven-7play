@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -86,7 +87,7 @@ fun FoldersContent(
                         Spacer(Modifier.size(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(folder.name, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                            Text("(${folder.trackCount} songs)", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+                            Text(pluralStringResource(R.plurals.song_count_short, folder.trackCount, folder.trackCount), color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                         }
                         IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { onOpen(folder.path) })
                     }

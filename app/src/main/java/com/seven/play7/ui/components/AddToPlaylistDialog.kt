@@ -90,7 +90,11 @@ fun AddToPlaylistDialog(
                                     fontWeight = FontWeight.Medium,
                                 )
                                 Text(
-                                    if (playlist.songCount == 1) "1 song" else "${playlist.songCount} songs",
+                                    androidx.compose.ui.res.pluralStringResource(
+                                        com.seven.play7.R.plurals.song_count_plain,
+                                        playlist.songCount,
+                                        playlist.songCount,
+                                    ),
                                     color = c.textSecondary,
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
