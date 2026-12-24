@@ -14,7 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,23 @@ fun AuroraScaffold(
             }
         }
     }
+}
+
+/** A "go forward" chevron. Mirrors itself in RTL, where forward is leftwards. */
+@Composable
+fun ForwardChevron(
+    tint: androidx.compose.ui.graphics.Color,
+    size: androidx.compose.ui.unit.Dp = 22.dp,
+    modifier: Modifier = Modifier,
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+        androidx.compose.ui.unit.LayoutDirection.Rtl
+    Icon(
+        Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.size(size).then(if (rtl) Modifier.scale(-1f, 1f) else Modifier),
+    )
 }
 
 @Composable

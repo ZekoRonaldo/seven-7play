@@ -102,7 +102,7 @@ fun FoldersContent(
                     Spacer(Modifier.size(12.dp))
                     Text(stringResource(R.string.storage_emulated_0), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary)
+                    ForwardChevron(tint = c.textTertiary)
                 }
             }
         }

@@ -86,7 +86,7 @@ fun SettingRow(
         if (trailing != null) {
             trailing()
         } else if (onClick != null) {
-            Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary, modifier = Modifier.size(22.dp))
+            com.seven.play7.ui.screens.ForwardChevron(tint = c.textTertiary, size = 22.dp)
         }
     }
 }
@@ -116,7 +116,7 @@ fun SectionHeader(
         if (action != null && onAction != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onAction)) {
                 Text(action, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
-                Icon(Icons.Rounded.ChevronRight, null, tint = c.textPrimary, modifier = Modifier.size(18.dp))
+                com.seven.play7.ui.screens.ForwardChevron(tint = c.textPrimary, size = 18.dp)
             }
         }
     }

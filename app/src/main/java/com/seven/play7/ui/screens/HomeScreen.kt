@@ -195,7 +195,7 @@ fun HomeContent(
                         Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     }
-                    IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp)
+                    IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp, mirrorInRtl = true)
                 }
             }
         }
