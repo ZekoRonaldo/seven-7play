@@ -153,7 +153,7 @@ class ScreenShots {
                     queue = sampleTracks,
                     current = sampleTracks.first(),
                     player = PlayerUiState(trackId = 1, isPlaying = true, positionMs = 102_000, durationMs = 204_000),
-                    onBack = {}, onMore = {}, onClear = {}, onPlayIndex = {}, onRemove = {}, onMove = {},
+                    onBack = {}, onMore = {}, onClear = {}, onPlayIndex = {}, onRemove = {}, onMove = { _, _ -> },
                     onOpenPlayer = {}, onToggle = {}, onSave = {},
                 )
             }
