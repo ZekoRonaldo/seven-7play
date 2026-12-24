@@ -71,17 +71,26 @@ fun MoreContent(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(vertical = 16.dp),
             )
-            SettingCard { SettingRow(Icons.Rounded.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
-            SettingCard { SettingRow(Icons.Rounded.QueueMusic, stringResource(R.string.queue), stringResource(R.string.up_next), onClick = onQueue) }
-            SettingCard { SettingRow(Icons.Rounded.Folder, stringResource(R.string.folders), stringResource(R.string.browse_by_folder), onClick = onFolders) }
+            SettingCard { SettingRow(Icons.Rounded.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings,
+                area = com.seven.play7.ui.theme.IconArea.APP, index = 0, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.QueueMusic, stringResource(R.string.queue), stringResource(R.string.up_next), onClick = onQueue,
+                area = com.seven.play7.ui.theme.IconArea.PLAYBACK, index = 1, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.Folder, stringResource(R.string.folders), stringResource(R.string.browse_by_folder), onClick = onFolders,
+                area = com.seven.play7.ui.theme.IconArea.LIBRARY, index = 2, total = 9) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.presets_and_bands), onClick = onEqualizer) }
-            SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio_effects), stringResource(R.string.surround_bass_balance), onClick = onEffects) }
-            SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
-            SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.themes_and_accents), onClick = onAppearance) }
+            SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.presets_and_bands), onClick = onEqualizer,
+                area = com.seven.play7.ui.theme.IconArea.AUDIO, index = 3, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio_effects), stringResource(R.string.surround_bass_balance), onClick = onEffects,
+                area = com.seven.play7.ui.theme.IconArea.AUDIO, index = 4, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer,
+                area = com.seven.play7.ui.theme.IconArea.PLAYBACK, index = 5, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.themes_and_accents), onClick = onAppearance,
+                area = com.seven.play7.ui.theme.IconArea.APP, index = 6, total = 9) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.seven_7play), onClick = onAbout) }
-            SettingCard { SettingRow(Icons.Rounded.LibraryMusic, stringResource(R.string.library), stringResource(R.string.songs_albums_artists), onClick = onLibrary) }
+            SettingCard { SettingRow(Icons.Rounded.Info, stringResource(R.string.about), stringResource(R.string.seven_7play), onClick = onAbout,
+                area = com.seven.play7.ui.theme.IconArea.APP, index = 7, total = 9) }
+            SettingCard { SettingRow(Icons.Rounded.LibraryMusic, stringResource(R.string.library), stringResource(R.string.songs_albums_artists), onClick = onLibrary,
+                area = com.seven.play7.ui.theme.IconArea.LIBRARY, index = 8, total = 9) }
             Spacer(Modifier.height(20.dp))
         }
     }

@@ -184,19 +184,26 @@ fun SettingsContent(
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 SectionHeader(stringResource(R.string.general))
-                SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.theme_style_ui), onClick = onAppearance) }
-                SettingCard { SettingRow(Icons.Rounded.PlayCircle, stringResource(R.string.playback), stringResource(R.string.controls_behavior), onClick = onPlayback) }
-                SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio), stringResource(R.string.effects_output), onClick = onAudio) }
+                SettingCard { SettingRow(Icons.Rounded.Palette, stringResource(R.string.appearance), stringResource(R.string.theme_style_ui), onClick = onAppearance,
+                    area = com.seven.play7.ui.theme.IconArea.APP, index = 0, total = 9) }
+                SettingCard { SettingRow(Icons.Rounded.PlayCircle, stringResource(R.string.playback), stringResource(R.string.controls_behavior), onClick = onPlayback,
+                    area = com.seven.play7.ui.theme.IconArea.PLAYBACK, index = 1, total = 9) }
+                SettingCard { SettingRow(Icons.Rounded.GraphicEq, stringResource(R.string.audio), stringResource(R.string.effects_output), onClick = onAudio,
+                    area = com.seven.play7.ui.theme.IconArea.AUDIO, index = 2, total = 9) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.advanced))
-                SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine) }
-                SettingCard { SettingRow(Icons.Rounded.Security, stringResource(R.string.permissions), stringResource(R.string.storage_notifications), onClick = onPermissions) }
-                SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
+                SettingCard { SettingRow(Icons.Rounded.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine,
+                    area = com.seven.play7.ui.theme.IconArea.AUDIO, index = 3, total = 9) }
+                SettingCard { SettingRow(Icons.Rounded.Security, stringResource(R.string.permissions), stringResource(R.string.storage_notifications), onClick = onPermissions,
+                    area = com.seven.play7.ui.theme.IconArea.APP, index = 4, total = 9) }
+                SettingCard { SettingRow(Icons.Rounded.Bedtime, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer,
+                    area = com.seven.play7.ui.theme.IconArea.PLAYBACK, index = 5, total = 9) }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.scanning))
                 SettingCard {
                     SettingRow(Icons.Rounded.FolderOff, stringResource(R.string.ignore_short_clips), stringResource(R.string.skip_anything_under_30_seconds),
                         trailing = { AuroraSwitch(settings.ignoreShortClips, onIgnoreShortClips) },
+                        area = com.seven.play7.ui.theme.IconArea.LIBRARY, index = 6, total = 10,
                     )
                 }
                 SettingCard {
@@ -206,6 +213,7 @@ fun SettingsContent(
                         if (settings.ignoredFolders.isEmpty()) stringResource(R.string.none_excluded)
                         else stringResource(R.string.n_excluded, settings.ignoredFolders.size),
                         onClick = onExcludedFolders,
+                        area = com.seven.play7.ui.theme.IconArea.LIBRARY, index = 7, total = 10,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -216,6 +224,7 @@ fun SettingsContent(
                         stringResource(R.string.about_app),
                         stringResource(R.string.version_label, versionName),
                         onClick = onAbout,
+                        area = com.seven.play7.ui.theme.IconArea.APP, index = 8, total = 10,
                     )
                 }
                 SettingCard {
@@ -224,6 +233,7 @@ fun SettingsContent(
                         stringResource(R.string.gapless_playback),
                         if (settings.gapless) "On" else "Off",
                         trailing = { AuroraSwitch(settings.gapless, onGapless) },
+                        area = com.seven.play7.ui.theme.IconArea.PLAYBACK, index = 9, total = 10,
                     )
                 }
                 Spacer(Modifier.height(24.dp))

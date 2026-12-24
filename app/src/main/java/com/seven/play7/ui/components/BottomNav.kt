@@ -55,12 +55,19 @@ fun AuroraBottomNav(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavTab.entries.forEach { tab ->
+        NavTab.entries.forEachIndexed { position, tab ->
             val active = tab == selected
+            val area = when (tab) {
+                NavTab.HOME -> com.seven.play7.ui.theme.IconArea.PLAYBACK
+                NavTab.SEARCH -> com.seven.play7.ui.theme.IconArea.LIBRARY
+                NavTab.LIBRARY -> com.seven.play7.ui.theme.IconArea.LIBRARY
+                NavTab.MORE -> com.seven.play7.ui.theme.IconArea.APP
+            }
+            val paint = com.seven.play7.ui.theme.iconPaint(area, position, NavTab.entries.size, primary = active)
             Column(
                 Modifier
                     .clip(RoundedCornerShape(18.dp))
-                    .background(if (active) c.accent.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .background(if (active) paint.tint.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
                     .clickable { onSelect(tab) }
                     .padding(horizontal = 18.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -68,13 +75,13 @@ fun AuroraBottomNav(
                 Icon(
                     if (active) tab.filled else tab.outlined,
                     contentDescription = tab.label,
-                    tint = if (active) c.accent else c.textSecondary,
+                    tint = if (active) paint.tint else c.textSecondary,
                     modifier = Modifier.size(24.dp),
                 )
                 Box(Modifier.height(2.dp))
                 Text(
                     tab.label,
-                    color = if (active) c.accent else c.textSecondary,
+                    color = if (active) paint.tint else c.textSecondary,
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

@@ -76,12 +76,21 @@ fun ForwardChevron(
 }
 
 @Composable
-fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuickTile(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    area: com.seven.play7.ui.theme.IconArea = com.seven.play7.ui.theme.IconArea.LIBRARY,
+    index: Int = 0,
+    total: Int = 4,
+) {
     val c = AuroraTheme.colors
+    val paint = com.seven.play7.ui.theme.iconPaint(area, index, total)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         GlassCard(modifier = Modifier.size(64.dp), radius = 20.dp, onClick = onClick) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = c.accent, modifier = Modifier.size(28.dp))
+                Icon(icon, null, tint = paint.tint, modifier = Modifier.size(28.dp))
             }
         }
         Box(Modifier.size(6.dp))

@@ -43,7 +43,12 @@ fun SettingRow(
     tint: Color? = null,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    area: com.seven.play7.ui.theme.IconArea = com.seven.play7.ui.theme.IconArea.APP,
+    index: Int = 0,
+    total: Int = 1,
+    primary: Boolean = false,
 ) {
+    val paint = com.seven.play7.ui.theme.iconPaint(area, index, total, primary)
     val c = AuroraTheme.colors
     val rounded = LocalRoundedCorners.current
     Row(
@@ -58,10 +63,10 @@ fun SettingRow(
             Modifier
                 .size(38.dp)
                 .clip(RoundedCornerShape(if (rounded) 12.dp else 4.dp))
-                .background(c.textPrimary.copy(alpha = 0.06f)),
+                .background(paint.tile),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = tint ?: c.textPrimary, modifier = Modifier.size(21.dp))
+            Icon(icon, null, tint = tint ?: paint.tint, modifier = Modifier.size(21.dp))
         }
         Box(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

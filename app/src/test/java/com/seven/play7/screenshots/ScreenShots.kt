@@ -1,6 +1,7 @@
 package com.seven.play7.screenshots
 
 import android.net.Uri
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -413,4 +414,89 @@ class ScreenShots {
         }
         compose.onRoot().captureRoboImage("build/screenshots/checks/home_rtl_arabic.png")
     }
+}
+
+/**
+ * The three icon colour systems, each rendered through the same four real screens
+ * so they can be compared like for like. Nothing here is a mockup: these are the
+ * app's own Content composables with the palette swapped.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
+class IconSystemShots {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val sampleTracks = listOf(
+        Track(1, "Believer", "Imagine Dragons", "Evolve", 11, 204_000, Uri.parse("content://media/external/audio/media/1"), "/storage/emulated/0/Music/Believer.mp3", "/storage/emulated/0/Music", 1, 2017, "audio/mpeg", 320_000, 44_100, 8_500_000, "Rock"),
+        Track(2, "Starboy", "The Weeknd", "Starboy", 12, 230_000, Uri.parse("content://media/external/audio/media/2"), "/storage/emulated/0/Music/Starboy.mp3", "/storage/emulated/0/Music", 2, 2016, "audio/mpeg", 320_000, 44_100, 9_100_000, "R&B"),
+        Track(3, "Fix You", "Coldplay", "X&Y", 13, 295_000, Uri.parse("content://media/external/audio/media/3"), "/storage/emulated/0/Music/Fix You.mp3", "/storage/emulated/0/Music", 3, 2005, "audio/mpeg", 320_000, 44_100, 11_200_000, "Rock"),
+    )
+
+    private fun shoot(style: com.seven.play7.ui.theme.IconStyle, screen: String, content: @Composable () -> Unit) {
+        compose.setContent {
+            Seven7PlayTheme {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.seven.play7.ui.theme.LocalIconStyle provides style
+                ) {
+                    AuroraBackground { content() }
+                }
+            }
+        }
+        val name = style.name.lowercase()
+        compose.onRoot().captureRoboImage("build/screenshots/icons_${name}_$screen.png")
+    }
+
+    private fun more() = @Composable {
+        MoreContent(
+            onSettings = {}, onQueue = {}, onFolders = {},
+            onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
+            onAbout = {}, onLibrary = {},
+        )
+    }
+
+    private fun home() = @Composable {
+        HomeContent(
+            state = LibraryUiState(tracks = sampleTracks),
+            recent = sampleTracks,
+            onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+            onFolders = {}, onScan = {}, onPlayTrack = {},
+        )
+    }
+
+    private fun library() = @Composable {
+        LibraryContent(
+            state = LibraryUiState(tracks = sampleTracks),
+            favoriteIds = listOf(1L),
+            onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
+            onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
+        )
+    }
+
+    private fun settings() = @Composable {
+        SettingsContent(
+            settings = AppSettings(),
+            versionName = com.seven.play7.BuildConfig.VERSION_NAME,
+            onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
+            onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+            onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},
+        )
+    }
+
+    @Test fun areaMore() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "more", more())
+    @Test fun areaHome() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "home", home())
+    @Test fun areaLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "library", library())
+    @Test fun areaSettings() = shoot(com.seven.play7.ui.theme.IconStyle.AREA, "settings", settings())
+
+    @Test fun rampMore() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "more", more())
+    @Test fun rampHome() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "home", home())
+    @Test fun rampLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "library", library())
+    @Test fun rampSettings() = shoot(com.seven.play7.ui.theme.IconStyle.RAMP, "settings", settings())
+
+    @Test fun quietMore() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "more", more())
+    @Test fun quietHome() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "home", home())
+    @Test fun quietLibrary() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "library", library())
+    @Test fun quietSettings() = shoot(com.seven.play7.ui.theme.IconStyle.QUIET, "settings", settings())
 }

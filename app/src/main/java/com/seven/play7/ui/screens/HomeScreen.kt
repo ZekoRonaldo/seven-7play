@@ -204,10 +204,10 @@ fun HomeContent(
         item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
-                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
-                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f))
-                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
+                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary, Modifier.weight(1f), index = 0)
+                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary, Modifier.weight(1f), index = 1)
+                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f), index = 2)
+                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders, Modifier.weight(1f), index = 3)
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
