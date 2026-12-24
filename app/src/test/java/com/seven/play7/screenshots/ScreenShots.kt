@@ -332,7 +332,7 @@ class ScreenShots {
         compose.setContent {
             Seven7PlayTheme {
                 MoreContent(
-                    onSettings = {}, onPlaylists = {}, onQueue = {}, onFolders = {},
+                    onSettings = {}, onQueue = {}, onFolders = {},
                     onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
                     onAbout = {}, onLibrary = {},
                 )

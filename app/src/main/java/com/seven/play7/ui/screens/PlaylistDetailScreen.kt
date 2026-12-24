@@ -24,9 +24,12 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
     val playerVm: PlayerViewModel = hiltViewModel()
     val library by libraryVm.state.collectAsStateWithLifecycle()
     val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
-    val trackIds by playlistVm.trackIds(playlistId).collectAsStateWithLifecycle()
+    val entries by playlistVm.entries(playlistId).collectAsStateWithLifecycle()
     val playlist = playlists.firstOrNull { it.id == playlistId }
-    val tracks = trackIds.mapNotNull { id -> library.tracks.firstOrNull { it.id == id } }
+    // One row per playlist entry, so the same song twice is two rows, keyed by its position.
+    val byId = library.tracks.associateBy { it.id }
+    val rows = entries.mapNotNull { entry -> byId[entry.trackId]?.let { entry to it } }
+    val tracks = rows.map { it.second }
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
@@ -37,7 +40,12 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
                     playerVm.playQueue(tracks, index)
                     nav.openPlayer()
                 },
-                onMenu = { track -> playlistVm.removeTrack(playlistId, track.id) },
+                onMenu = { track ->
+                    rows.firstOrNull { it.second.id == track.id }?.let { (entry, _) ->
+                        playlistVm.removeEntry(playlistId, entry.position)
+                    }
+                },
+                keyFor = { index -> rows[index].first.position },
             )
         }
     }

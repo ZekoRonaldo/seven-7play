@@ -28,6 +28,12 @@ interface PlaylistDao {
     @Query("SELECT trackId FROM playlist_tracks WHERE playlistId = :id ORDER BY position ASC")
     fun observeTrackIds(id: Long): Flow<List<Long>>
 
+    @Query("SELECT position, trackId FROM playlist_tracks WHERE playlistId = :id ORDER BY position ASC")
+    fun observeEntries(id: Long): Flow<List<PlaylistEntry>>
+
+    @Query("DELETE FROM playlist_tracks WHERE playlistId = :playlistId AND position = :position")
+    suspend fun deleteEntry(playlistId: Long, position: Int)
+
     @Insert
     suspend fun insert(playlist: PlaylistEntity): Long
 
