@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Equalizer
@@ -19,8 +21,6 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
@@ -69,8 +69,8 @@ object SevenIcons {
     val Library = SevenIcon("Library", Icons.Rounded.LibraryMusic, Color(0xFF5B9CFF), Color(0xFF1F6FD0))
     val Artists = SevenIcon("Artists", Icons.Rounded.Person, Color(0xFFFFA57A), Color(0xFFE04A38))
     val Albums = SevenIcon("Albums", Icons.Rounded.Album, Color(0xFFB07BFF), Color(0xFF4B57E8))
-    val Playlists = SevenIcon("Playlists", Icons.Rounded.PlaylistPlay, Color(0xFF9BE86B), Color(0xFF2FA85A))
-    val Queue = SevenIcon("Queue", Icons.Rounded.QueueMusic, Color(0xFFB06BFF), Color(0xFF7322C8))
+    val Playlists = SevenIcon("Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay, Color(0xFF9BE86B), Color(0xFF2FA85A))
+    val Queue = SevenIcon("Queue", Icons.AutoMirrored.Rounded.QueueMusic, Color(0xFFB06BFF), Color(0xFF7322C8))
     val Folders = SevenIcon("Folders", Icons.Rounded.Folder, Color(0xFFFFC24B), Color(0xFFE0761A))
 
     // Playback tools
