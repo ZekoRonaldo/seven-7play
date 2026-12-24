@@ -1,0 +1,87 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.NavTab
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.ui.viewmodel.PlayerViewModel
+
+@Composable
+fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
+    val c = AuroraTheme.colors
+    val vm: LibraryViewModel = hiltViewModel()
+    val playerVm: PlayerViewModel = hiltViewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
+
+    AuroraScaffold(nav = nav, selectedTab = NavTab.SEARCH, miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) }) {
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Search", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(52.dp)
+                .clip(RoundedCornerShape(18.dp)).background(c.cardFill).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.size(10.dp))
+            Box(Modifier.weight(1f)) {
+                if (state.query.isEmpty()) {
+                    Text("Songs, artists, albums", color = c.textTertiary, style = MaterialTheme.typography.bodyLarge)
+                }
+                BasicTextField(
+                    value = state.query,
+                    onValueChange = vm::setQuery,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (state.query.isNotEmpty()) {
+                IconCircle(Icons.Rounded.Close, size = 30.dp, onClick = { vm.setQuery("") })
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        TrackList(
+            tracks = state.tracks,
+            onPlay = { index ->
+                vm.recordPlayed(state.tracks[index].id)
+                playerVm.playQueue(state.tracks, index)
+                onOpenPlayer()
+            },
+            onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+        )
+    }
+}

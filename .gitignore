@@ -1,0 +1,20 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+*.hprof
+
+# Signing material must never be committed. CI supplies it from a repository secret.
+*.keystore
+*.jks
+keystore.properties
+secrets/
+
+# Design references are Zeko's, not project assets.
+docs/design/
+*.zip

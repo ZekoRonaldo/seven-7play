@@ -1,0 +1,138 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.seven.play7.ui.components.AuroraBackground
+import com.seven.play7.ui.components.AuroraTopBar
+import com.seven.play7.ui.components.GlassCard
+import com.seven.play7.ui.components.GradientButton
+import com.seven.play7.ui.components.PillButton
+import com.seven.play7.ui.components.WaveField
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.viewmodel.PlayerViewModel
+
+@Composable
+fun SleepTimerScreen(nav: NavHostController) {
+    val c = AuroraTheme.colors
+    val vm: PlayerViewModel = hiltViewModel()
+    val remaining by vm.sleepRemainingMs.collectAsStateWithLifecycle()
+    val label by vm.sleepLabel.collectAsStateWithLifecycle()
+    SleepTimerContent(
+        remainingMs = remaining,
+        label = label,
+        onBack = { nav.popBackStack() },
+        onStart = { minutes -> vm.startSleepTimer(minutes) },
+        onEndOfTrack = { vm.startSleepTimer(0, endOfTrack = true) },
+        onCancel = { vm.cancelSleepTimer() },
+    )
+}
+
+/** Stateless Sleep Timer body. */
+@Composable
+fun SleepTimerContent(
+    remainingMs: Long,
+    label: String?,
+    onBack: () -> Unit,
+    onStart: (Int) -> Unit,
+    onEndOfTrack: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val c = AuroraTheme.colors
+    var selected by remember { mutableStateOf(30) }
+
+    AuroraBackground {
+        Column(Modifier.fillMaxSize()) {
+            AuroraTopBar(title = "Sleep Timer", onBack = onBack)
+            Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(10.dp))
+                GlassCard(Modifier.size(150.dp), radius = 75.dp) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Bedtime, null, tint = c.accent, modifier = Modifier.size(64.dp))
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Text("Stop playback in:", color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(12.dp))
+                listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                    val isSelected = minutes == selected
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(
+                                if (isSelected) Brush.horizontalGradient(listOf(c.gradientStart, c.gradientEnd))
+                                else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+                            )
+                            .clickable { selected = minutes },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "$minutes min",
+                            color = if (isSelected) Color.White else c.textPrimary,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                PillButton("End of current track", selected = false, onClick = onEndOfTrack)
+                Spacer(Modifier.weight(1f))
+                if (label != null) {
+                    Text(
+                        if (remainingMs > 0) "$label - ${format(remainingMs)} left" else label!!,
+                        color = c.textPrimary,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    PillButton("Cancel timer", selected = false, onClick = onCancel)
+                } else {
+                    GradientButton(text = "Start", height = 56.dp, onClick = { onStart(selected) })
+                }
+                Spacer(Modifier.height(16.dp))
+                WaveField(
+                    colors = listOf(c.accent, Color(0xFFFF9AC4), Color(0xFFFFC27A)),
+                    lineCount = 14,
+                    height = 110.dp,
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+private fun format(ms: Long): String {
+    val total = ms / 1000
+    return "%d:%02d".format(total / 60, total % 60)
+}

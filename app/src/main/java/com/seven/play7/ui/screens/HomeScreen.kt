@@ -1,0 +1,218 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.seven.play7.data.formatDuration
+import com.seven.play7.nav.Routes
+import com.seven.play7.ui.components.GradientCard
+import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.NavTab
+import com.seven.play7.ui.components.SectionHeader
+import com.seven.play7.ui.components.SongRow
+import com.seven.play7.ui.components.WaveField
+import com.seven.play7.ui.viewmodel.LibraryUiState
+import com.seven.play7.data.Track
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.ui.viewmodel.PlayerViewModel
+import java.util.Calendar
+
+@Composable
+fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
+    val libraryVm: LibraryViewModel = hiltViewModel()
+    val playerVm: PlayerViewModel = hiltViewModel()
+    val state by libraryVm.state.collectAsStateWithLifecycle()
+    val recentIds by libraryVm.recentIds.collectAsStateWithLifecycle()
+
+    val recent = if (recentIds.isNotEmpty()) {
+        recentIds.mapNotNull { id -> state.tracks.firstOrNull { it.id == id } }.take(4)
+    } else {
+        state.tracks.take(3)
+    }
+
+    AuroraScaffold(
+        nav = nav,
+        selectedTab = NavTab.HOME,
+        miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) },
+    ) {
+        HomeContent(
+            state = state,
+            recent = recent,
+            onMenu = { nav.navigate(Routes.MORE) },
+            onSearch = { nav.navigate(Routes.SEARCH) },
+            onSettings = { nav.navigate(Routes.SETTINGS) },
+            onLibrary = { nav.navigate(Routes.LIBRARY) },
+            onFolders = { nav.navigate(Routes.FOLDERS) },
+            onScan = { libraryVm.refresh() },
+            onPlayTrack = { index ->
+                libraryVm.recordPlayed(recent[index].id)
+                playerVm.playQueue(recent, index)
+                onOpenPlayer()
+            },
+        )
+    }
+}
+
+/** Stateless Home body: everything it shows arrives as arguments, so it can be rendered in tests. */
+@Composable
+fun HomeContent(
+    state: LibraryUiState,
+    recent: List<Track>,
+    onMenu: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
+    onLibrary: () -> Unit,
+    onFolders: () -> Unit,
+    onScan: () -> Unit,
+    onPlayTrack: (Int) -> Unit,
+) {
+    val c = AuroraTheme.colors
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(Icons.Rounded.Menu, onClick = onMenu)
+                Spacer(Modifier.weight(1f))
+                IconCircle(Icons.Rounded.Search, onClick = onSearch)
+                IconCircle(Icons.Rounded.MoreVert, onClick = onSettings)
+            }
+        }
+        item {
+            Box(Modifier.fillMaxWidth().height(150.dp)) {
+                Box(
+                    Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(
+                        Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x33A7C4FF), Color(0x55F2B8FF)))
+                    )
+                )
+                WaveField(
+                    colors = listOf(Color(0xFF7FB2FF), Color(0xFFB79BFF), Color(0xFFFFB0D0)),
+                    lineCount = 12,
+                    height = 150.dp,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+                Column(Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                    Text(
+                        greeting(),
+                        color = c.textPrimary,
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        "Let's play something great!",
+                        color = c.textSecondary,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
+        }
+        item { Spacer(Modifier.height(14.dp)) }
+        item {
+            GradientCard(
+                modifier = Modifier.fillMaxWidth().height(92.dp),
+                start = c.bannerStart,
+                end = c.bannerEnd,
+                radius = 22.dp,
+                onClick = onLibrary,
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF2E9BFF), Color(0xFF3ED2FF)))),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Your Music", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text("${state.tracks.size} Songs", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp)
+                }
+            }
+        }
+        item { Spacer(Modifier.height(18.dp)) }
+        item { SectionHeader("Quick Access") }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                QuickTile(Icons.Rounded.Person, "Artists", onLibrary)
+                QuickTile(Icons.Rounded.Album, "Albums", onLibrary)
+                QuickTile(Icons.Rounded.GraphicEq, "Genres", onLibrary)
+                QuickTile(Icons.Rounded.Folder, "Folders", onFolders)
+            }
+        }
+        item { Spacer(Modifier.height(14.dp)) }
+        item { SectionHeader("Recently Played", action = "See All", onAction = onLibrary) }
+        if (recent.isEmpty()) {
+            item {
+                EmptyState(
+                    title = "No music yet",
+                    subtitle = "Grant access to your audio files and SEVEN 7PLAY will find them.",
+                    action = "Scan now",
+                    onAction = onScan,
+                )
+            }
+        } else {
+            items(recent, key = { it.id }) { track ->
+                SongRow(
+                    title = track.title,
+                    artist = track.displayArtist,
+                    artwork = track.artworkUri,
+                    trailingText = formatDuration(track.durationMs),
+                    onClick = { onPlayTrack(recent.indexOf(track)) },
+                )
+            }
+        }
+    }
+}
+
+private fun greeting(): String {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 5..11 -> "Good Morning \uD83D\uDC4B"
+        in 12..16 -> "Good Afternoon \uD83D\uDC4B"
+        in 17..21 -> "Good Evening \uD83D\uDC4B"
+        else -> "Good Night \uD83C\uDF19"
+    }
+}

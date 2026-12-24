@@ -1,0 +1,238 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Sort
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.seven.play7.data.SortOrder
+import com.seven.play7.data.formatDuration
+import com.seven.play7.nav.Routes
+import com.seven.play7.ui.components.GlassCard
+import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.NavTab
+import com.seven.play7.ui.components.PillButton
+import com.seven.play7.ui.components.SongRow
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.viewmodel.LibraryUiState
+import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.ui.viewmodel.PlayerViewModel
+
+enum class LibraryTab(val label: String) { SONGS("Songs"), ALBUMS("Albums"), ARTISTS("Artists"), GENRES("Genres"), FOLDERS("Folders") }
+
+@Composable
+fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
+    val vm: LibraryViewModel = hiltViewModel()
+    val playerVm: PlayerViewModel = hiltViewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+
+    AuroraScaffold(
+        nav = nav,
+        selectedTab = NavTab.LIBRARY,
+        miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) },
+    ) {
+        LibraryContent(
+            state = state,
+            favoriteIds = favoriteIds,
+            onSort = { vm.setSortOrder(it) },
+            onPlay = { index ->
+                vm.recordPlayed(state.tracks[index].id)
+                playerVm.playQueue(state.tracks, index)
+                onOpenPlayer()
+            },
+            onMenu = { nav.navigate(Routes.audioInfo(it.id)) },
+            onPlayNext = { playerVm.playNext(it) },
+            onAddToQueue = { playerVm.addToQueue(it) },
+            onToggleFavorite = { vm.toggleFavorite(it.id) },
+            onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
+            onAlbum = { id -> nav.navigate(Routes.album(id)) },
+            onArtist = { name -> nav.navigate(Routes.artist(name)) },
+            onGenre = { name -> nav.navigate(Routes.genre(name)) },
+            onFolder = { path -> nav.navigate(Routes.folder(path)) },
+        )
+    }
+}
+
+/** Stateless Library body: tabs, sort row and the grouped lists. */
+@Composable
+fun LibraryContent(
+    state: LibraryUiState,
+    favoriteIds: List<Long>,
+    onSort: (SortOrder) -> Unit,
+    onPlay: (Int) -> Unit,
+    onMenu: (com.seven.play7.data.Track) -> Unit,
+    onPlayNext: (com.seven.play7.data.Track) -> Unit,
+    onAddToQueue: (com.seven.play7.data.Track) -> Unit,
+    onToggleFavorite: (com.seven.play7.data.Track) -> Unit,
+    onPlaylists: () -> Unit,
+    onAlbum: (Long) -> Unit,
+    onArtist: (String) -> Unit,
+    onGenre: (String) -> Unit,
+    onFolder: (String) -> Unit,
+) {
+    val c = AuroraTheme.colors
+    var tab by remember { mutableStateOf(LibraryTab.SONGS) }
+    var showSort by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Library", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            IconCircle(Icons.Rounded.Sort, onClick = { showSort = !showSort })
+            IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
+        }
+        if (showSort) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SortOrder.entries.take(4).forEach { order ->
+                    PillButton(
+                        text = order.label,
+                        selected = order == state.sortOrder,
+                        height = 34.dp,
+                        onClick = { onSort(order); showSort = false },
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LibraryTab.entries.forEach { entry ->
+                PillButton(text = entry.label, selected = entry == tab, height = 36.dp, onClick = { tab = entry })
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        when (tab) {
+            LibraryTab.SONGS -> TrackList(
+                tracks = state.tracks,
+                onPlay = onPlay,
+                trailingFor = { formatDuration(it.durationMs) },
+                onMenu = onMenu,
+                onPlayNext = onPlayNext,
+                onAddToQueue = onAddToQueue,
+                isFavorite = { it.id in favoriteIds },
+                onToggleFavorite = onToggleFavorite,
+            )
+            LibraryTab.ALBUMS -> GroupList(state.albums.map { it.name to "${it.artist} - ${it.trackCount} songs" }) { index ->
+                onAlbum(state.albums[index].id)
+            }
+            LibraryTab.ARTISTS -> GroupList(state.artists.map { it.name to "${it.trackCount} songs - ${it.albumCount} albums" }) { index ->
+                onArtist(state.artists[index].name)
+            }
+            LibraryTab.GENRES -> GroupList(state.genres.map { it.name to "${it.trackCount} songs" }) { index ->
+                onGenre(state.genres[index].name)
+            }
+            LibraryTab.FOLDERS -> GroupList(state.folders.map { it.name to "${it.trackCount} songs" }) { index ->
+                onFolder(state.folders[index].path)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupList(items: List<Pair<String, String>>, onOpen: (Int) -> Unit) {
+    val c = AuroraTheme.colors
+    if (items.isEmpty()) {
+        EmptyState("Nothing here yet", "Scan your library to fill this tab.")
+        return
+    }
+    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
+        items(items.indices.toList()) { index ->
+            val (title, subtitle) = items[index]
+            GlassCard(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                radius = 18.dp,
+                onClick = { onOpen(index) },
+            ) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(title, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Icon(Icons.Rounded.PlaylistPlay, null, tint = c.accent)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TrackList(
+    tracks: List<com.seven.play7.data.Track>,
+    onPlay: (Int) -> Unit,
+    onLongPress: (com.seven.play7.data.Track) -> Unit = {},
+    trailingFor: (com.seven.play7.data.Track) -> String? = { null },
+    onMenu: ((com.seven.play7.data.Track) -> Unit)? = null,
+    leadingFor: ((Int) -> String?)? = null,
+    onPlayNext: ((com.seven.play7.data.Track) -> Unit)? = null,
+    onAddToQueue: ((com.seven.play7.data.Track) -> Unit)? = null,
+    isFavorite: (com.seven.play7.data.Track) -> Boolean = { false },
+    onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
+) {
+    if (tracks.isEmpty()) {
+        EmptyState("No tracks", "Nothing matches here yet.")
+        return
+    }
+    LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {
+        items(tracks.indices.toList(), key = { tracks[it].id }) { index ->
+            val track = tracks[index]
+            SongRow(
+                title = track.title,
+                artist = track.displayArtist,
+                artwork = track.artworkUri,
+                trailingText = trailingFor(track),
+                onClick = { onPlay(index) },
+                leading = leadingFor?.let { fn ->
+                    { Text(fn(index) ?: "", color = AuroraTheme.colors.textSecondary, style = MaterialTheme.typography.bodyMedium) }
+                },
+                trailing = {
+                    com.seven.play7.ui.components.TrackMenu(
+                        track = track,
+                        isFavorite = isFavorite(track),
+                        onToggleFavorite = { onToggleFavorite?.invoke(track) },
+                        onPlayNext = { onPlayNext?.invoke(track) },
+                        onAddToQueue = { onAddToQueue?.invoke(track) },
+                        onInfo = { onMenu?.invoke(track) },
+                    ) { open ->
+                        IconCircle(Icons.Rounded.MoreVert, size = 32.dp, onClick = open)
+                    }
+                },
+            )
+        }
+    }
+}

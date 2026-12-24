@@ -1,0 +1,143 @@
+package com.seven.play7.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.seven.play7.ui.theme.AuroraThemeName
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("seven_settings")
+
+data class AppSettings(
+    val theme: AuroraThemeName = AuroraThemeName.AURORA,
+    val accentIndex: Int = 1,
+    val blurEffect: Boolean = true,
+    val dynamicColor: Boolean = false,
+    val showAlbumArt: Boolean = true,
+    val roundedCorners: Boolean = true,
+    val fontScale: Float = 1f,
+    val sortOrder: SortOrder = SortOrder.TITLE_ASC,
+    val ignoreShortClips: Boolean = true,
+    val ignoredFolders: Set<String> = emptySet(),
+    val playbackSpeed: Float = 1f,
+    val eqEnabled: Boolean = false,
+    val eqPreset: String = "Custom",
+    val eqBands: List<Int> = listOf(0, 0, 0, 0, 0),
+    val preamp: Int = 0,
+    val bassBoost: Int = 0,
+    val virtualizer: Boolean = false,
+    val loudnessEnhancer: Boolean = false,
+    val balance: Float = 0f,
+    val lastTrackId: Long = -1L,
+    val lastPositionMs: Long = 0L,
+    val lastQueue: List<Long> = emptyList(),
+    val shuffle: Boolean = false,
+    val repeatMode: Int = 0,
+    val gapless: Boolean = true,
+)
+
+@Singleton
+class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
+
+    private object Keys {
+        val theme = stringPreferencesKey("theme")
+        val accent = intPreferencesKey("accent")
+        val blur = booleanPreferencesKey("blur")
+        val dynamic = booleanPreferencesKey("dynamic_color")
+        val albumArt = booleanPreferencesKey("show_album_art")
+        val rounded = booleanPreferencesKey("rounded")
+        val fontScale = floatPreferencesKey("font_scale")
+        val sort = stringPreferencesKey("sort")
+        val ignoreShort = booleanPreferencesKey("ignore_short")
+        val ignoredFolders = stringPreferencesKey("ignored_folders")
+        val speed = floatPreferencesKey("speed")
+        val eqEnabled = booleanPreferencesKey("eq_enabled")
+        val eqPreset = stringPreferencesKey("eq_preset")
+        val eqBands = stringPreferencesKey("eq_bands")
+        val preamp = intPreferencesKey("preamp")
+        val bass = intPreferencesKey("bass")
+        val virtualizer = booleanPreferencesKey("virtualizer")
+        val loudness = booleanPreferencesKey("loudness")
+        val balance = floatPreferencesKey("balance")
+        val lastTrack = longPreferencesKey("last_track")
+        val lastPosition = longPreferencesKey("last_position")
+        val lastQueue = stringPreferencesKey("last_queue")
+        val shuffle = booleanPreferencesKey("shuffle")
+        val repeat = intPreferencesKey("repeat")
+        val gapless = booleanPreferencesKey("gapless")
+    }
+
+    val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
+        AppSettings(
+            theme = runCatching { AuroraThemeName.valueOf(p[Keys.theme] ?: "") }.getOrDefault(AuroraThemeName.AURORA),
+            accentIndex = p[Keys.accent] ?: 1,
+            blurEffect = p[Keys.blur] ?: true,
+            dynamicColor = p[Keys.dynamic] ?: false,
+            showAlbumArt = p[Keys.albumArt] ?: true,
+            roundedCorners = p[Keys.rounded] ?: true,
+            fontScale = p[Keys.fontScale] ?: 1f,
+            sortOrder = runCatching { SortOrder.valueOf(p[Keys.sort] ?: "") }.getOrDefault(SortOrder.TITLE_ASC),
+            ignoreShortClips = p[Keys.ignoreShort] ?: true,
+            ignoredFolders = p[Keys.ignoredFolders]?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet(),
+            playbackSpeed = p[Keys.speed] ?: 1f,
+            eqEnabled = p[Keys.eqEnabled] ?: false,
+            eqPreset = p[Keys.eqPreset] ?: "Custom",
+            eqBands = p[Keys.eqBands]?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 5 }
+                ?: listOf(0, 0, 0, 0, 0),
+            preamp = p[Keys.preamp] ?: 0,
+            bassBoost = p[Keys.bass] ?: 0,
+            virtualizer = p[Keys.virtualizer] ?: false,
+            loudnessEnhancer = p[Keys.loudness] ?: false,
+            balance = p[Keys.balance] ?: 0f,
+            lastTrackId = p[Keys.lastTrack] ?: -1L,
+            lastPositionMs = p[Keys.lastPosition] ?: 0L,
+            lastQueue = p[Keys.lastQueue]?.split(',')?.mapNotNull { it.toLongOrNull() } ?: emptyList(),
+            shuffle = p[Keys.shuffle] ?: false,
+            repeatMode = p[Keys.repeat] ?: 0,
+            gapless = p[Keys.gapless] ?: true,
+        )
+    }
+
+    suspend fun setTheme(value: AuroraThemeName) = edit { it[Keys.theme] = value.name }
+    suspend fun setAccent(value: Int) = edit { it[Keys.accent] = value }
+    suspend fun setBlur(value: Boolean) = edit { it[Keys.blur] = value }
+    suspend fun setDynamicColor(value: Boolean) = edit { it[Keys.dynamic] = value }
+    suspend fun setShowAlbumArt(value: Boolean) = edit { it[Keys.albumArt] = value }
+    suspend fun setRoundedCorners(value: Boolean) = edit { it[Keys.rounded] = value }
+    suspend fun setFontScale(value: Float) = edit { it[Keys.fontScale] = value }
+    suspend fun setSortOrder(value: SortOrder) = edit { it[Keys.sort] = value.name }
+    suspend fun setIgnoreShortClips(value: Boolean) = edit { it[Keys.ignoreShort] = value }
+    suspend fun setIgnoredFolders(value: Set<String>) = edit { it[Keys.ignoredFolders] = value.joinToString("\n") }
+    suspend fun setPlaybackSpeed(value: Float) = edit { it[Keys.speed] = value }
+    suspend fun setEqEnabled(value: Boolean) = edit { it[Keys.eqEnabled] = value }
+    suspend fun setEqPreset(value: String) = edit { it[Keys.eqPreset] = value }
+    suspend fun setEqBands(value: List<Int>) = edit { it[Keys.eqBands] = value.joinToString(",") }
+    suspend fun setPreamp(value: Int) = edit { it[Keys.preamp] = value }
+    suspend fun setBassBoost(value: Int) = edit { it[Keys.bass] = value }
+    suspend fun setVirtualizer(value: Boolean) = edit { it[Keys.virtualizer] = value }
+    suspend fun setLoudness(value: Boolean) = edit { it[Keys.loudness] = value }
+    suspend fun setBalance(value: Float) = edit { it[Keys.balance] = value }
+    suspend fun setGapless(value: Boolean) = edit { it[Keys.gapless] = value }
+    suspend fun saveSession(trackId: Long, positionMs: Long, queue: List<Long>, shuffle: Boolean, repeatMode: Int) = edit {
+        it[Keys.lastTrack] = trackId
+        it[Keys.lastPosition] = positionMs
+        it[Keys.lastQueue] = queue.joinToString(",")
+        it[Keys.shuffle] = shuffle
+        it[Keys.repeat] = repeatMode
+    }
+
+    private suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        context.dataStore.edit(block)
+    }
+}

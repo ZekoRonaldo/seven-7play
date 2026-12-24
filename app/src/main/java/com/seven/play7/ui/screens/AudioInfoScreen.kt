@@ -1,0 +1,121 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AudioFile
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SdStorage
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.compose.runtime.remember
+import com.seven.play7.data.AudioFileInfo
+import com.seven.play7.data.formatDuration
+import com.seven.play7.data.formatSampleRate
+import com.seven.play7.data.formatSize
+import com.seven.play7.ui.components.Artwork
+import com.seven.play7.ui.components.AuroraBackground
+import com.seven.play7.ui.components.AuroraTopBar
+import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.ui.viewmodel.LibraryViewModel
+
+@Composable
+fun AudioInfoScreen(nav: NavHostController, trackId: Long) {
+    val c = AuroraTheme.colors
+    val vm: LibraryViewModel = hiltViewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val track = state.tracks.firstOrNull { it.id == trackId }
+    AudioInfoContent(track = track, onBack = { nav.popBackStack() })
+}
+
+/** Stateless Audio Info body. */
+@Composable
+fun AudioInfoContent(track: com.seven.play7.data.Track?, onBack: () -> Unit) {
+    val c = AuroraTheme.colors
+    val fileInfo = remember(track?.id) { track?.let { AudioFileInfo.read(it.path, it.mimeType) } }
+
+    AuroraBackground {
+        Column(Modifier.fillMaxSize()) {
+            AuroraTopBar(
+                title = "Audio Info",
+                onBack = onBack,
+                trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
+            )
+            if (track == null) {
+                EmptyState("Track not found", "This file is no longer in your library.")
+            } else {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Artwork(track.artworkUri, size = 220.dp, radius = 18.dp)
+                    Spacer(Modifier.height(14.dp))
+                    Text(track.title, color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(track.displayArtist, color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(18.dp))
+                    InfoRow(Icons.Rounded.AudioFile, "File Name", track.path.substringAfterLast('/'))
+                    InfoRow(Icons.Rounded.SdStorage, "File Size", formatSize(track.sizeBytes))
+                    InfoRow(Icons.Rounded.Schedule, "Duration", formatDuration(track.durationMs))
+                    val bitrate = fileInfo?.bitrate?.takeIf { it > 0 } ?: track.bitrate
+                    InfoRow(Icons.Rounded.Speed, "Bitrate", if (bitrate > 0) "${bitrate / 1000} kbps" else "Unknown")
+                    InfoRow(Icons.Rounded.GraphicEq, "Sample Rate", formatSampleRate(fileInfo?.sampleRate ?: 0))
+                    InfoRow(
+                        Icons.Rounded.Waves,
+                        "Format",
+                        describeFormat(fileInfo?.mime.orEmpty().ifBlank { track.mimeType }, track.path),
+                    )
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
+    }
+}
+
+private fun describeFormat(mime: String, path: String): String = when {
+    mime.contains("mpeg", true) || path.endsWith(".mp3", true) -> "MPEG-1 Layer III"
+    mime.contains("mp4a", true) || path.endsWith(".m4a", true) || path.endsWith(".aac", true) -> "AAC"
+    mime.contains("flac", true) || path.endsWith(".flac", true) -> "FLAC"
+    mime.contains("ogg", true) || path.endsWith(".ogg", true) -> "Ogg Vorbis"
+    mime.contains("opus", true) || path.endsWith(".opus", true) -> "Opus"
+    mime.contains("wav", true) || path.endsWith(".wav", true) -> "WAV PCM"
+    mime.isNotBlank() -> mime
+    else -> path.substringAfterLast('.', "").uppercase().ifBlank { "Unknown" }
+}
+
+@Composable
+private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+    val c = AuroraTheme.colors
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.size(16.dp))
+        Column {
+            Text(label, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(value, color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

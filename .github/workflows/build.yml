@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['debug-*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform and build tools
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Materialise signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SEVEN_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SEVEN_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SEVEN_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEVEN_KEYSTORE_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::SEVEN_KEYSTORE_BASE64 is not set; refusing to build an APK with an unpinned key"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/seven7play.keystore"
+          {
+            echo "SEVEN_KEYSTORE_PATH=$RUNNER_TEMP/seven7play.keystore"
+            echo "SEVEN_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "SEVEN_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "SEVEN_KEYSTORE_ALIAS=${KEY_ALIAS:-seven7play}"
+          } >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Lint
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Signature check
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$SDK/build-tools/37.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 > /tmp/first.txt
+          cp "$APK" /tmp/first.apk
+          ./gradlew --rerun-tasks assembleDebug
+          "$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 > /tmp/second.txt
+          echo "first  build: $(cat /tmp/first.txt)"
+          echo "second build: $(cat /tmp/second.txt)"
+          if ! diff -q /tmp/first.txt /tmp/second.txt; then
+            echo "::error::The two builds are signed with different certificates; updates would not install over each other"
+            exit 1
+          fi
+
+      - name: Render screens
+        run: ./gradlew testDebugUnitTest -PwithScreenshots -Dseven.screenshots=true --tests '*ScreenShots*' --stacktrace
+
+      - name: Upload screen renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-7play-screens
+          path: app/build/screenshots/
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-7play-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish debug release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-${{ github.run_number }}
+          name: SEVEN 7PLAY debug-${{ github.run_number }}
+          body: |
+            Debug build from ${{ github.sha }}.
+            Install over the previous build; the signing key is pinned.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

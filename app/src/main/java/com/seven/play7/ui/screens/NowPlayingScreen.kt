@@ -1,0 +1,212 @@
+package com.seven.play7.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import coil3.compose.AsyncImage
+import com.seven.play7.data.formatDuration
+import com.seven.play7.nav.Routes
+import com.seven.play7.ui.components.AuroraSlider
+import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.WaveField
+import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.data.Track
+import com.seven.play7.playback.PlayerUiState
+import com.seven.play7.ui.viewmodel.LibraryViewModel
+import com.seven.play7.ui.viewmodel.PlayerViewModel
+
+@Composable
+fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
+    val playerVm: PlayerViewModel = hiltViewModel()
+    val libraryVm: LibraryViewModel = hiltViewModel()
+    val player by playerVm.state.collectAsStateWithLifecycle()
+    val library by libraryVm.state.collectAsStateWithLifecycle()
+    val track = library.tracks.firstOrNull { it.id == player.trackId }
+    NowPlayingContent(
+        player = player,
+        track = track,
+        onCollapse = onCollapse,
+        onQueue = { nav.navigate(Routes.QUEUE) },
+        onLyrics = { nav.navigate(Routes.LYRICS) },
+        onInfo = { track?.let { nav.navigate(Routes.audioInfo(it.id)) } },
+        onEqualizer = { nav.navigate(Routes.EQUALIZER) },
+        onToggle = { playerVm.toggle() },
+        onNext = { playerVm.next() },
+        onPrevious = { playerVm.previous() },
+        onSeek = { playerVm.seekTo(it) },
+        onShuffle = { playerVm.toggleShuffle() },
+        onRepeat = { playerVm.cycleRepeat() },
+    )
+}
+
+/** Stateless Now Playing body. */
+@Composable
+fun NowPlayingContent(
+    player: PlayerUiState,
+    track: Track?,
+    onCollapse: () -> Unit,
+    onQueue: () -> Unit,
+    onLyrics: () -> Unit,
+    onInfo: () -> Unit,
+    onEqualizer: () -> Unit,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+) {
+    val c = AuroraTheme.colors
+    val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
+        if (track != null) {
+            AsyncImage(
+                model = track.artworkUri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(430.dp),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(520.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, c.playerTop.copy(alpha = 0.65f), c.playerTop)
+                        )
+                    )
+            )
+        }
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(Icons.Rounded.KeyboardArrowDown, tint = Color.White, onClick = onCollapse)
+                Spacer(Modifier.weight(1f))
+                IconCircle(Icons.Rounded.MoreVert, tint = Color.White, onClick = onQueue)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                track?.title ?: player.title.ifBlank { "Nothing playing" },
+                color = Color.White,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                track?.displayArtist ?: player.artist,
+                color = Color.White.copy(alpha = 0.8f),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(22.dp))
+            AuroraSlider(
+                value = player.positionMs.toFloat().coerceIn(0f, duration.toFloat().coerceAtLeast(1f)),
+                onValueChange = { onSeek(it.toLong()) },
+                range = 0f..duration.toFloat().coerceAtLeast(1f),
+                colors = Color(0xFFA94FF6) to Color(0xFF7B5BFF),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatDuration(player.positionMs), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
+                Text(formatDuration(duration), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconCircle(
+                    Icons.Rounded.Shuffle,
+                    tint = if (player.shuffle) c.seekAccentColor() else Color.White,
+                    onClick = onShuffle,
+                )
+                IconCircle(Icons.Rounded.SkipPrevious, tint = Color.White, size = 48.dp, onClick = onPrevious)
+                Box(
+                    Modifier.size(78.dp).clip(CircleShape).background(Color.White).clickable { onToggle() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = if (player.isPlaying) "Pause" else "Play",
+                        tint = c.playerTop,
+                        modifier = Modifier.size(36.dp),
+                    )
+                }
+                IconCircle(Icons.Rounded.SkipNext, tint = Color.White, size = 48.dp, onClick = onNext)
+                IconCircle(
+                    if (player.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    tint = if (player.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) c.seekAccentColor() else Color.White,
+                    onClick = onRepeat,
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TextLink("Queue", onQueue)
+                TextLink("Lyrics", onLyrics)
+                TextLink("Audio Info", onInfo)
+                TextLink("Equalizer", onEqualizer)
+            }
+            Spacer(Modifier.weight(1f))
+            WaveField(
+                colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
+                lineCount = 18,
+                height = 130.dp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        color = Color.White.copy(alpha = 0.75f),
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.clickable(onClick = onClick).padding(6.dp),
+    )
+}
+
+@Composable
+private fun com.seven.play7.ui.theme.AuroraColors.seekAccentColor(): Color = com.seven.play7.ui.theme.Tokens.SeekAccent

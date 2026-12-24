@@ -1,0 +1,157 @@
+package com.seven.play7.ui.viewmodel
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.seven.play7.data.Album
+import com.seven.play7.data.Artist
+import com.seven.play7.data.Folder
+import com.seven.play7.data.Genre
+import com.seven.play7.data.MediaLibraryRepository
+import com.seven.play7.data.SettingsRepository
+import com.seven.play7.data.SortOrder
+import com.seven.play7.data.Track
+import com.seven.play7.data.db.FavoriteDao
+import com.seven.play7.data.db.FavoriteEntity
+import com.seven.play7.data.db.HistoryDao
+import com.seven.play7.data.db.HistoryEntity
+import com.seven.play7.data.search
+import com.seven.play7.data.sortedBy
+import com.seven.play7.data.toAlbums
+import com.seven.play7.data.toArtists
+import com.seven.play7.data.toFolders
+import com.seven.play7.data.toGenres
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class LibraryUiState(
+    val tracks: List<Track> = emptyList(),
+    val albums: List<Album> = emptyList(),
+    val artists: List<Artist> = emptyList(),
+    val genres: List<Genre> = emptyList(),
+    val folders: List<Folder> = emptyList(),
+    val scanning: Boolean = false,
+    val permissionDenied: Boolean = false,
+    val query: String = "",
+    val sortOrder: SortOrder = SortOrder.TITLE_ASC,
+)
+
+@HiltViewModel
+class LibraryViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val library: MediaLibraryRepository,
+    private val settings: SettingsRepository,
+    private val favorites: FavoriteDao,
+    private val history: HistoryDao,
+) : ViewModel() {
+
+    private val query = MutableStateFlow("")
+    private val sortOverride = MutableStateFlow<SortOrder?>(null)
+
+    val favoriteIds: StateFlow<List<Long>> = favorites.observeIds()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val recentIds: StateFlow<List<Long>> = history.observeAll()
+        .map { list -> list.map { it.trackId } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val mostPlayedIds: StateFlow<List<Long>> = history.observeMostPlayed()
+        .map { list -> list.map { it.trackId } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val state: StateFlow<LibraryUiState> = combine(
+        library.tracks,
+        library.scanning,
+        library.permissionDenied,
+        query,
+        settings.settings,
+        sortOverride,
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val tracks = values[0] as List<Track>
+        val scanning = values[1] as Boolean
+        val denied = values[2] as Boolean
+        val q = values[3] as String
+        val prefs = values[4] as com.seven.play7.data.AppSettings
+        val override = values[5] as SortOrder?
+        val order = override ?: prefs.sortOrder
+        val filtered = tracks.search(q).sortedBy(order)
+        LibraryUiState(
+            tracks = filtered,
+            albums = filtered.toAlbums(),
+            artists = filtered.toArtists(),
+            genres = filtered.toGenres(),
+            folders = filtered.toFolders(),
+            scanning = scanning,
+            permissionDenied = denied,
+            query = q,
+            sortOrder = order,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
+
+    fun hasAudioPermission(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            if (!hasAudioPermission()) {
+                library.markPermissionDenied()
+                return@launch
+            }
+            val prefs = settings.settings
+            library.scan(
+                ignoreShortClips = true,
+                ignoredFolders = emptySet(),
+            )
+        }
+    }
+
+    fun setQuery(value: String) {
+        query.value = value
+    }
+
+    fun setSortOrder(order: SortOrder) {
+        sortOverride.value = order
+        viewModelScope.launch { settings.setSortOrder(order) }
+    }
+
+    fun toggleFavorite(trackId: Long) {
+        viewModelScope.launch {
+            if (favorites.isFavorite(trackId)) favorites.remove(trackId)
+            else favorites.add(FavoriteEntity(trackId))
+        }
+    }
+
+    fun recordPlayed(trackId: Long) {
+        viewModelScope.launch {
+            val existing = history.byTrack(trackId)
+            history.upsert(
+                HistoryEntity(
+                    trackId = trackId,
+                    lastPlayedAt = System.currentTimeMillis(),
+                    playCount = (existing?.playCount ?: 0) + 1,
+                )
+            )
+        }
+    }
+
+    fun trackById(id: Long): Track? = state.value.tracks.firstOrNull { it.id == id }
+}
