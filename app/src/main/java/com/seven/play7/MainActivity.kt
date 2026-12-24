@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        maybeRequestPermissions()
+        maybeRequestPermissions(recreated = savedInstanceState != null)
         setContent {
             val settingsVm: SettingsViewModel = hiltViewModel()
             val settings by settingsVm.settings.collectAsStateWithLifecycle()
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun maybeRequestPermissions() {
+    private fun maybeRequestPermissions(recreated: Boolean) {
         val audio = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_AUDIO
         } else {
@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
         // the request silently does nothing. The screens offer Open settings for
         // that case, so asking here would only be noise.
         if (!shouldAskForAudioPermission(
-                isRecreation = savedInstanceState != null,
+                isRecreation = recreated,
                 granted = granted,
                 askedBefore = askedBefore,
                 canAskAgain = shouldShowRequestPermissionRationale(audio),
