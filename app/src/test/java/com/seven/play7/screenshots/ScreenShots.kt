@@ -523,12 +523,22 @@ class SevenIconSetScreenShots {
     }
 
     private fun library() = @Composable {
-        LibraryContent(
-            state = LibraryUiState(tracks = sampleTracks),
-            favoriteIds = listOf(1L),
-            onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
-            onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
-        )
+        // The nav bar is part of the frame: the list itself carries no row icons,
+        // so without it this frame would show none of the set.
+        Column(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                LibraryContent(
+                    state = LibraryUiState(tracks = sampleTracks),
+                    favoriteIds = listOf(1L),
+                    onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
+                    onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
+                )
+            }
+            com.seven.play7.ui.components.AuroraBottomNav(
+                selected = com.seven.play7.ui.components.NavTab.LIBRARY,
+                onSelect = {},
+            )
+        }
     }
 
     private fun settings() = @Composable {
