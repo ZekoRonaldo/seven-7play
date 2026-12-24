@@ -424,7 +424,7 @@ class ScreenShots {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
-class IconSystemShots {
+class IconSystemScreenShots {
 
     @get:Rule
     val compose = createComposeRule()
