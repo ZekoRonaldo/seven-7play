@@ -53,6 +53,7 @@ import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.viewmodel.SettingsViewModel
 import com.seven.play7.R
+import com.seven.play7.ui.theme.SevenIcons
 
 @Composable
 fun SettingsScreen(nav: NavHostController) {
