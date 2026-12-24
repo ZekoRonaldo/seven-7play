@@ -141,9 +141,8 @@ fun QueueContent(
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = onMore) },
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Clear", icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = onClear)
-                PillButton(
-                    "Save",
+                PillButton(stringResource(R.string.clear), icon = Icons.Rounded.DeleteSweep, modifier = Modifier.weight(1f), onClick = onClear)
+                PillButton(stringResource(R.string.save),
                     icon = Icons.Rounded.PlaylistAdd,
                     modifier = Modifier.weight(1f),
                     onClick = {
@@ -159,7 +158,7 @@ fun QueueContent(
             Spacer(Modifier.height(10.dp))
             Box(Modifier.weight(1f)) {
                 if (queue.isEmpty()) {
-                    EmptyState("Queue is empty", "Add songs from your library to see them here.")
+                    EmptyState(stringResource(R.string.queue_is_empty), stringResource(R.string.add_songs_from_your_library_to_see_them_))
                 } else {
                     LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                         itemsIndexed(queue, key = { index, track -> "${track.id}-$index" }) { index, track ->

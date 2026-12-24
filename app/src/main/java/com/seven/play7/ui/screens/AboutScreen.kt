@@ -65,7 +65,7 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
     val c = AuroraTheme.colors
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "About", onBack = onBack)
+            AuroraTopBar(title = stringResource(R.string.about), onBack = onBack)
             // The design sets the whole block on one large glass panel.
             GlassCard(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -87,13 +87,13 @@ fun AboutContent(onBack: () -> Unit, onCheckForUpdates: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(22.dp))
-                FeatureChip(Icons.Rounded.Code, "Open Source")
+                FeatureChip(Icons.Rounded.Code, stringResource(R.string.open_source))
                 Spacer(Modifier.height(10.dp))
-                FeatureChip(Icons.Rounded.Block, "No Ads")
+                FeatureChip(Icons.Rounded.Block, stringResource(R.string.no_ads))
                 Spacer(Modifier.height(10.dp))
-                FeatureChip(Icons.Rounded.Favorite, "Built with \u2764\uFE0F")
+                FeatureChip(Icons.Rounded.Favorite, stringResource(R.string.built_with_u2764_ufe0f))
                 Spacer(Modifier.height(22.dp))
-                GradientButton(text = "Check for Updates", height = 56.dp, onClick = onCheckForUpdates)
+                GradientButton(text = stringResource(R.string.check_for_updates), height = 56.dp, onClick = onCheckForUpdates)
                 Spacer(Modifier.height(24.dp))
               }
             }

@@ -69,7 +69,7 @@ fun FoldersContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Folders",
+                title = stringResource(R.string.folders),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )

@@ -93,7 +93,7 @@ fun AppearanceContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Appearance",
+                title = stringResource(R.string.appearance),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
@@ -140,7 +140,7 @@ fun AppearanceContent(
                         }
                     }
                     Spacer(Modifier.height(18.dp))
-                    SectionHeader("Accent Color")
+                    SectionHeader(stringResource(R.string.accent_color))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Tokens.accentSwatches.forEachIndexed { index, color ->
                             Box(
@@ -161,7 +161,7 @@ fun AppearanceContent(
                 ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
                 ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
                 Spacer(Modifier.height(18.dp))
-                SectionHeader("Font Size")
+                SectionHeader(stringResource(R.string.font_size))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.a), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(

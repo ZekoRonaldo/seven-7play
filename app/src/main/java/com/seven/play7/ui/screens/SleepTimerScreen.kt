@@ -78,7 +78,7 @@ fun SleepTimerContent(
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "Sleep Timer", onBack = onBack)
+            AuroraTopBar(title = stringResource(R.string.sleep_timer), onBack = onBack)
             Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(10.dp))
                 GlassCard(Modifier.size(150.dp), radius = 75.dp) {
@@ -129,7 +129,7 @@ fun SleepTimerContent(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                PillButton("End of current track", selected = false, onClick = onEndOfTrack)
+                PillButton(stringResource(R.string.end_of_current_track), selected = false, onClick = onEndOfTrack)
                 Spacer(Modifier.weight(1f))
                 if (label != null) {
                     Text(
@@ -138,10 +138,10 @@ fun SleepTimerContent(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Spacer(Modifier.height(8.dp))
-                    PillButton("Cancel timer", selected = false, onClick = onCancel)
+                    PillButton(stringResource(R.string.cancel_timer), selected = false, onClick = onCancel)
                 } else {
                     GradientButton(
-                        text = "Start",
+                        text = stringResource(R.string.start),
                         height = 56.dp,
                         onClick = { onStart(if (custom) customMinutes.toInt() else selected) },
                     )

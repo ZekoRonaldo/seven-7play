@@ -39,12 +39,12 @@ fun SplashScreen(onDone: () -> Unit) {
         delay(1_600)
         onDone()
     }
-    val transition = rememberInfiniteTransition(label = "waves")
+    val transition = rememberInfiniteTransition(label = stringResource(R.string.waves))
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = 6.28f,
         animationSpec = infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart),
-        label = "phase",
+        label = stringResource(R.string.phase),
     )
     Box(Modifier.fillMaxSize()) {
         Box(

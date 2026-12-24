@@ -193,31 +193,31 @@ fun HomeContent(
             }
         }
         item { Spacer(Modifier.height(18.dp)) }
-        item { SectionHeader("Quick Access") }
+        item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                QuickTile(Icons.Rounded.Person, "Artists", onLibrary)
-                QuickTile(Icons.Rounded.Album, "Albums", onLibrary)
-                QuickTile(Icons.Rounded.PlaylistPlay, "Playlists", onPlaylists)
-                QuickTile(Icons.Rounded.Folder, "Folders", onFolders)
+                QuickTile(Icons.Rounded.Person, stringResource(R.string.artists), onLibrary)
+                QuickTile(Icons.Rounded.Album, stringResource(R.string.albums), onLibrary)
+                QuickTile(Icons.Rounded.PlaylistPlay, stringResource(R.string.playlists), onPlaylists)
+                QuickTile(Icons.Rounded.Folder, stringResource(R.string.folders), onFolders)
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
-        item { SectionHeader("Recently Played", action = "See All", onAction = onLibrary) }
+        item { SectionHeader(stringResource(R.string.recently_played), action = stringResource(R.string.see_all), onAction = onLibrary) }
         if (recent.isEmpty()) {
             item {
                 if (state.permissionDenied) {
                     EmptyState(
-                        title = "No access to your music",
-                        subtitle = "Android is blocking audio access. Allow it in Settings and SEVEN 7PLAY will find your files.",
-                        action = "Open settings",
+                        title = stringResource(R.string.no_access_to_your_music),
+                        subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i),
+                        action = stringResource(R.string.open_settings),
                         onAction = onOpenSettings,
                     )
                 } else {
                     EmptyState(
-                        title = "No music yet",
-                        subtitle = "Grant access to your audio files and SEVEN 7PLAY will find them.",
-                        action = "Scan now",
+                        title = stringResource(R.string.no_music_yet),
+                        subtitle = stringResource(R.string.grant_access_to_your_audio_files_and_sev),
+                        action = stringResource(R.string.scan_now),
                         onAction = onScan,
                     )
                 }

@@ -176,9 +176,9 @@ fun LibraryContent(
         Spacer(Modifier.height(8.dp))
         if (state.permissionDenied && state.tracks.isEmpty()) {
             EmptyState(
-                title = "No access to your music",
-                subtitle = "Android is blocking audio access. Allow it in Settings and the library fills itself.",
-                action = "Open settings",
+                title = stringResource(R.string.no_access_to_your_music),
+                subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i_2),
+                action = stringResource(R.string.open_settings),
                 onAction = onOpenSettings,
             )
             return@Column
@@ -215,7 +215,7 @@ fun LibraryContent(
 private fun GroupList(items: List<Pair<String, String>>, onOpen: (Int) -> Unit) {
     val c = AuroraTheme.colors
     if (items.isEmpty()) {
-        EmptyState("Nothing here yet", "Scan your library to fill this tab.")
+        EmptyState(stringResource(R.string.nothing_here_yet), stringResource(R.string.scan_your_library_to_fill_this_tab))
         return
     }
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
@@ -253,7 +253,7 @@ fun TrackList(
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     if (tracks.isEmpty()) {
-        EmptyState("No tracks", "Nothing matches here yet.")
+        EmptyState(stringResource(R.string.no_tracks), stringResource(R.string.nothing_matches_here_yet))
         return
     }
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)) {

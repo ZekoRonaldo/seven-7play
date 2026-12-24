@@ -178,22 +178,22 @@ fun SettingsContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Settings",
+                title = stringResource(R.string.settings),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.Search, onClick = onSearch) },
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                SectionHeader("General")
+                SectionHeader(stringResource(R.string.general))
                 SettingCard { SettingRow(Icons.Rounded.Palette, "Appearance", "Theme, Style, UI", onClick = onAppearance) }
                 SettingCard { SettingRow(Icons.Rounded.PlayCircle, "Playback", "Controls, Behavior", onClick = onPlayback) }
                 SettingCard { SettingRow(Icons.Rounded.GraphicEq, "Audio", "Effects, Output", onClick = onAudio) }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("Advanced")
+                SectionHeader(stringResource(R.string.advanced))
                 SettingCard { SettingRow(Icons.Rounded.Equalizer, "Audio Engine", "Hi-Res, Gain", onClick = onEngine) }
                 SettingCard { SettingRow(Icons.Rounded.Security, "Permissions", "Storage, Notifications", onClick = onPermissions) }
                 SettingCard { SettingRow(Icons.Rounded.Bedtime, "Sleep Timer", "Stop playback later", onClick = onSleepTimer) }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("Scanning")
+                SectionHeader(stringResource(R.string.scanning))
                 SettingCard {
                     SettingRow(
                         Icons.Rounded.FolderOff,
@@ -211,7 +211,7 @@ fun SettingsContent(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                SectionHeader("About")
+                SectionHeader(stringResource(R.string.about))
                 SettingCard { SettingRow(Icons.Rounded.Info, "About App", "Version $versionName", onClick = onAbout) }
                 SettingCard {
                     SettingRow(

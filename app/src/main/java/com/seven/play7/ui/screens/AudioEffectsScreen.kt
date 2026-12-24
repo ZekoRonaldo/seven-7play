@@ -70,7 +70,7 @@ fun AudioEffectsContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Audio Effects",
+                title = stringResource(R.string.audio_effects),
                 onBack = onBack,
                 trailing = { AuroraSwitch(state.enabled, onEnabled) },
             )
@@ -133,7 +133,7 @@ fun AudioEffectsContent(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                SectionHeader("Volume Balance")
+                SectionHeader(stringResource(R.string.volume_balance))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.l), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     AuroraSlider(

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.theme.Tokens
+import com.seven.play7.R
 
 @Composable
 fun AuroraSwitch(
@@ -31,9 +33,9 @@ fun AuroraSwitch(
     val c = AuroraTheme.colors
     val track by animateColorAsState(
         if (checked) c.accent else c.textPrimary.copy(alpha = 0.18f),
-        label = "track",
+        label = stringResource(R.string.track),
     )
-    val offset by animateDpAsState(if (checked) 24.dp else 2.dp, label = "thumb")
+    val offset by animateDpAsState(if (checked) 24.dp else 2.dp, label = stringResource(R.string.thumb))
     Box(
         modifier
             .size(width = 52.dp, height = 30.dp)

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import javax.inject.Inject
+import com.seven.play7.R
 
 @Composable
 fun LyricsScreen(nav: NavHostController) {
@@ -85,9 +87,9 @@ fun LyricsContent(
         )
     ) {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = "Lyrics", onBack = onBack)
+            AuroraTopBar(title = stringResource(R.string.lyrics), onBack = onBack)
             if (track == null) {
-                EmptyState("Nothing playing", "Start a song to see its lyrics.")
+                EmptyState(stringResource(R.string.nothing_playing), stringResource(R.string.start_a_song_to_see_its_lyrics))
                 return@Column
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -99,8 +101,8 @@ fun LyricsContent(
             Spacer(Modifier.height(10.dp))
             if (lyrics == null || lyrics.lines.isEmpty()) {
                 EmptyState(
-                    title = "No lyrics found",
-                    subtitle = "Add a .lrc file beside the song, or embed lyrics in the file tags.",
+                    title = stringResource(R.string.no_lyrics_found),
+                    subtitle = stringResource(R.string.add_a_lrc_file_beside_the_song_or_embed_),
                 )
             } else {
                 val currentIndex = if (lyrics.synced) {

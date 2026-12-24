@@ -85,7 +85,7 @@ fun EqualizerContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Equalizer",
+                title = stringResource(R.string.equalizer),
                 onBack = onBack,
                 trailing = { AuroraSwitch(state.enabled, onEnabled) },
             )
@@ -112,7 +112,7 @@ fun EqualizerContent(
                 }
                 Spacer(Modifier.height(12.dp))
                 if (!state.attached) {
-                    EmptyState("Equalizer unavailable", "This device does not expose an equalizer for the player session.")
+                    EmptyState(stringResource(R.string.equalizer_unavailable), stringResource(R.string.this_device_does_not_expose_an_equalizer))
                 } else {
                     GlassCard(Modifier.fillMaxWidth().weight(1f), radius = 26.dp) {
                         Row(

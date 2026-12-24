@@ -138,7 +138,7 @@ fun PlaylistsContent(
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp)) {
             item {
                 com.seven.play7.ui.components.GradientButton(
-                    text = "New Playlist",
+                    text = stringResource(R.string.new_playlist_2),
                     icon = Icons.Rounded.Add,
                     height = 56.dp,
                     onClick = { newName = ""; showCreate = true },
