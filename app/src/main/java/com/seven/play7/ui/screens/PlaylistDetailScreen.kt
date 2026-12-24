@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.seven.play7.nav.openPlayer
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.viewmodel.LibraryViewModel
@@ -34,7 +35,7 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
                 tracks = tracks,
                 onPlay = { index ->
                     playerVm.playQueue(tracks, index)
-                    nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING)
+                    nav.openPlayer()
                 },
                 onMenu = { track -> playlistVm.removeTrack(playlistId, track.id) },
             )

@@ -25,6 +25,7 @@ import com.seven.play7.ui.screens.SettingsScreen
 import com.seven.play7.ui.screens.SleepTimerScreen
 import com.seven.play7.ui.screens.SplashScreen
 import com.seven.play7.ui.screens.TrackListScreen
+import com.seven.play7.nav.openPlayer
 
 @Composable
 fun SevenNavHost() {
@@ -36,11 +37,11 @@ fun SevenNavHost() {
             })
         }
         composable(Routes.HOME) {
-            HomeScreen(nav = nav, onOpenPlayer = { nav.navigate(Routes.NOW_PLAYING) })
+            HomeScreen(nav = nav, onOpenPlayer = { nav.openPlayer() })
         }
-        composable(Routes.SEARCH) { SearchScreen(nav = nav, onOpenPlayer = { nav.navigate(Routes.NOW_PLAYING) }) }
-        composable(Routes.LIBRARY) { LibraryScreen(nav = nav, onOpenPlayer = { nav.navigate(Routes.NOW_PLAYING) }) }
-        composable(Routes.MORE) { MoreScreen(nav = nav, onOpenPlayer = { nav.navigate(Routes.NOW_PLAYING) }) }
+        composable(Routes.SEARCH) { SearchScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
+        composable(Routes.LIBRARY) { LibraryScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
+        composable(Routes.MORE) { MoreScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
         composable(Routes.NOW_PLAYING) {
             NowPlayingScreen(nav = nav, onCollapse = { nav.popBackStack() })
         }

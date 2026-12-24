@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -33,6 +34,7 @@ fun TrackMenu(
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onInfo: () -> Unit,
+    onAddToPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     trigger: @Composable (open: () -> Unit) -> Unit,
 ) {
@@ -56,6 +58,13 @@ fun TrackMenu(
                 leadingIcon = { Icon(Icons.Rounded.Add, null) },
                 onClick = { onAddToQueue(); open = false },
             )
+            if (onAddToPlaylist != null) {
+                DropdownMenuItem(
+                    text = { Text("Add to playlist") },
+                    leadingIcon = { Icon(Icons.Rounded.QueueMusic, null) },
+                    onClick = { onAddToPlaylist(); open = false },
+                )
+            }
             DropdownMenuItem(
                 text = { Text("Share") },
                 leadingIcon = { Icon(Icons.Rounded.Share, null) },

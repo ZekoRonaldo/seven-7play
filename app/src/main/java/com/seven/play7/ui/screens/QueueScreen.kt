@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.seven.play7.nav.openPlayer
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.IconCircle
@@ -76,7 +77,7 @@ fun QueueScreen(nav: NavHostController) {
         onPlayIndex = { playerVm.seekToIndex(it) },
         onRemove = { playerVm.removeFromQueue(it) },
         onMove = { from, to -> playerVm.moveInQueue(from, to) },
-        onOpenPlayer = { nav.navigate(com.seven.play7.nav.Routes.NOW_PLAYING) },
+        onOpenPlayer = { nav.openPlayer() },
         onToggle = { playerVm.toggle() },
         onSave = { name ->
             playlistVm.create(name) { id -> queue.forEach { playlistVm.addTrack(id, it.id) } }

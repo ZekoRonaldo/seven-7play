@@ -34,7 +34,7 @@ class PlaylistViewModel @Inject constructor(
     }
 
     fun rename(id: Long, name: String) = viewModelScope.launch { dao.rename(id, name) }
-    fun delete(id: Long) = viewModelScope.launch { dao.delete(id) }
+    fun delete(id: Long) = viewModelScope.launch { dao.deleteWithTracks(id) }
     fun addTrack(playlistId: Long, trackId: Long) = viewModelScope.launch { dao.addTrack(playlistId, trackId) }
     fun removeTrack(playlistId: Long, trackId: Long) = viewModelScope.launch { dao.removeTrack(playlistId, trackId) }
     fun reorder(playlistId: Long, orderedIds: List<Long>) = viewModelScope.launch { dao.replaceOrder(playlistId, orderedIds) }

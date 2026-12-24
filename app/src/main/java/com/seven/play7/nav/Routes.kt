@@ -1,5 +1,8 @@
 package com.seven.play7.nav
 
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+
 object Routes {
     const val SPLASH = "splash"
     const val HOME = "home"
@@ -31,4 +34,24 @@ object Routes {
     fun album(id: Long) = "album/$id"
     fun artist(name: String) = "artist?name=${android.net.Uri.encode(name)}"
     fun genre(name: String) = "genre?name=${android.net.Uri.encode(name)}"
+}
+
+/**
+ * Opens the player without stacking a second copy of it, so back from Now Playing
+ * always returns to the screen it was opened from.
+ */
+fun NavHostController.openPlayer() {
+    navigate(Routes.NOW_PLAYING) { launchSingleTop = true }
+}
+
+/**
+ * Switches between the four main tabs without growing the back stack: the tab
+ * destinations sit directly above Home, so back from any of them returns Home.
+ */
+fun NavHostController.toTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }

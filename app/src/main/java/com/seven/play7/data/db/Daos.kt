@@ -37,6 +37,13 @@ interface PlaylistDao {
     @Query("DELETE FROM playlists WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Deleting a playlist must not leave its rows behind in playlist_tracks. */
+    @Transaction
+    suspend fun deleteWithTracks(id: Long) {
+        clearTracks(id)
+        delete(id)
+    }
+
     @Query("DELETE FROM playlist_tracks WHERE playlistId = :id")
     suspend fun clearTracks(id: Long)
 

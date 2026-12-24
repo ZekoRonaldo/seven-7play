@@ -21,6 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +46,9 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val vm: LibraryViewModel = hiltViewModel()
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
+    val playlistVm: com.seven.play7.ui.viewmodel.PlaylistViewModel = hiltViewModel()
+    val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
+    var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
 
     SearchContent(
         query = state.query,
@@ -54,7 +61,18 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onOpenPlayer()
         },
         onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+        onAddToPlaylist = { addToPlaylist = it },
     )
+
+    addToPlaylist?.let { track ->
+        com.seven.play7.ui.components.AddToPlaylistDialog(
+            track = track,
+            playlists = playlists,
+            onPick = { playlistId -> playlistVm.addTrack(playlistId, track.id) },
+            onCreate = { name -> playlistVm.create(name) { id -> playlistVm.addTrack(id, track.id) } },
+            onDismiss = { addToPlaylist = null },
+        )
+    }
 }
 
 @Composable
@@ -65,6 +83,7 @@ fun SearchContent(
     onClear: () -> Unit,
     onPlay: (Int) -> Unit,
     onMenu: (com.seven.play7.data.Track) -> Unit,
+    onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     val c = AuroraTheme.colors
     AuroraBackground {
@@ -101,6 +120,7 @@ fun SearchContent(
             tracks = tracks,
             onPlay = onPlay,
             onMenu = onMenu,
+            onAddToPlaylist = onAddToPlaylist,
         )
     }
 }

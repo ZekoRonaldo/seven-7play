@@ -59,6 +59,9 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    val playlistVm: com.seven.play7.ui.viewmodel.PlaylistViewModel = hiltViewModel()
+    val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
+    var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
 
     AuroraScaffold(
         nav = nav,
@@ -78,11 +81,22 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
             onPlayNext = { playerVm.playNext(it) },
             onAddToQueue = { playerVm.addToQueue(it) },
             onToggleFavorite = { vm.toggleFavorite(it.id) },
+            onAddToPlaylist = { addToPlaylist = it },
             onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onAlbum = { id -> nav.navigate(Routes.album(id)) },
             onArtist = { name -> nav.navigate(Routes.artist(name)) },
             onGenre = { name -> nav.navigate(Routes.genre(name)) },
             onFolder = { path -> nav.navigate(Routes.folder(path)) },
+        )
+    }
+
+    addToPlaylist?.let { track ->
+        com.seven.play7.ui.components.AddToPlaylistDialog(
+            track = track,
+            playlists = playlists,
+            onPick = { playlistId -> playlistVm.addTrack(playlistId, track.id) },
+            onCreate = { name -> playlistVm.create(name) { id -> playlistVm.addTrack(id, track.id) } },
+            onDismiss = { addToPlaylist = null },
         )
     }
 }
@@ -103,6 +117,7 @@ fun LibraryContent(
     onArtist: (String) -> Unit,
     onGenre: (String) -> Unit,
     onFolder: (String) -> Unit,
+    onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     val c = AuroraTheme.colors
     var tab by remember { mutableStateOf(LibraryTab.SONGS) }
@@ -147,6 +162,7 @@ fun LibraryContent(
                 onAddToQueue = onAddToQueue,
                 isFavorite = { it.id in favoriteIds },
                 onToggleFavorite = onToggleFavorite,
+                onAddToPlaylist = onAddToPlaylist,
             )
             LibraryTab.ALBUMS -> GroupList(state.albums.map { it.name to "${it.artist} - ${it.trackCount} songs" }) { index ->
                 onAlbum(state.albums[index].id)
@@ -203,6 +219,7 @@ fun TrackList(
     onAddToQueue: ((com.seven.play7.data.Track) -> Unit)? = null,
     isFavorite: (com.seven.play7.data.Track) -> Boolean = { false },
     onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
+    onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     if (tracks.isEmpty()) {
         EmptyState("No tracks", "Nothing matches here yet.")
@@ -228,6 +245,7 @@ fun TrackList(
                         onPlayNext = { onPlayNext?.invoke(track) },
                         onAddToQueue = { onAddToQueue?.invoke(track) },
                         onInfo = { onMenu?.invoke(track) },
+                        onAddToPlaylist = onAddToPlaylist?.let { fn -> { fn(track) } },
                     ) { open ->
                         IconCircle(Icons.Rounded.MoreVert, size = 32.dp, onClick = open)
                     }

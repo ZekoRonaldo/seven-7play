@@ -132,7 +132,7 @@ class ScreenShots {
                         PlaylistWithCount(6, "Relaxing", 97),
                     ),
                     favoriteCount = 248,
-                    onCreate = {}, onOpen = {}, onDelete = {}, onMore = {}, onFavorites = {},
+                    onCreate = {}, onOpen = {}, onRename = { _, _ -> }, onDelete = {}, onMore = {}, onFavorites = {},
                 )
               }
             }

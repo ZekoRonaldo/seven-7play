@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.seven.play7.nav.Routes
+import com.seven.play7.nav.toTab
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraBottomNav
 import com.seven.play7.ui.components.GlassCard
@@ -43,10 +44,10 @@ fun AuroraScaffold(
                     selected = selectedTab,
                     onSelect = { tab ->
                         when (tab) {
-                            NavTab.HOME -> nav.navigate(Routes.HOME) { launchSingleTop = true }
-                            NavTab.SEARCH -> nav.navigate(Routes.SEARCH) { launchSingleTop = true }
-                            NavTab.LIBRARY -> nav.navigate(Routes.LIBRARY) { launchSingleTop = true }
-                            NavTab.MORE -> nav.navigate(Routes.MORE) { launchSingleTop = true }
+                            NavTab.HOME -> nav.toTab(Routes.HOME)
+                            NavTab.SEARCH -> nav.toTab(Routes.SEARCH)
+                            NavTab.LIBRARY -> nav.toTab(Routes.LIBRARY)
+                            NavTab.MORE -> nav.toTab(Routes.MORE)
                         }
                     },
                 )

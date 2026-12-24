@@ -58,7 +58,8 @@ fun PlaylistsScreen(nav: NavHostController) {
         PlaylistsContent(
             playlists = playlists,
             favoriteCount = favoriteCount,
-            onCreate = { name -> vm.create(name) },
+            onCreate = { name -> vm.create(name) { id -> nav.navigate(Routes.playlist(id)) } },
+            onRename = { id, name -> vm.rename(id, name) },
             onOpen = { id -> nav.navigate(Routes.playlist(id)) },
             onDelete = { id -> vm.delete(id) },
             onMore = { nav.navigate(Routes.MORE) },
@@ -95,6 +96,13 @@ fun playlistGlyph(name: String): String {
     }
 }
 
+/**
+ * The name a new or renamed playlist gets, or null when the user has not typed
+ * one. Both dialogs disable their confirm button on null, so a playlist can
+ * never be created with an empty name and no tap can silently do nothing.
+ */
+fun cleanPlaylistName(raw: String): String? = raw.trim().ifEmpty { null }
+
 private fun songCountLabel(count: Int): String =
     if (count == 1) "(1 song)" else "($count songs)"
 
@@ -104,6 +112,7 @@ fun PlaylistsContent(
     favoriteCount: Int,
     onCreate: (String) -> Unit,
     onOpen: (Long) -> Unit,
+    onRename: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
     onMore: () -> Unit,
     onFavorites: () -> Unit,
@@ -111,13 +120,15 @@ fun PlaylistsContent(
     val c = AuroraTheme.colors
     var showCreate by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    var renaming by remember { mutableStateOf<PlaylistWithCount?>(null) }
+    var renamedTo by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Playlists", color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            IconCircle(Icons.Rounded.Add, onClick = { showCreate = true })
+            IconCircle(Icons.Rounded.Add, onClick = { newName = ""; showCreate = true })
             Spacer(Modifier.size(6.dp))
             IconCircle(Icons.Rounded.MoreVert, onClick = onMore)
         }
@@ -128,7 +139,7 @@ fun PlaylistsContent(
                     text = "New Playlist",
                     icon = Icons.Rounded.Add,
                     height = 56.dp,
-                    onClick = { showCreate = true },
+                    onClick = { newName = ""; showCreate = true },
                 )
                 Spacer(Modifier.height(12.dp))
             }
@@ -138,7 +149,9 @@ fun PlaylistsContent(
                     name = "My Favorites",
                     subtitle = songCountLabel(favoriteCount),
                     onClick = onFavorites,
-                    onMenu = null,
+                    onOpen = onFavorites,
+                    onRename = null,
+                    onDelete = null,
                 )
             }
             items(playlists, key = { it.id }) { playlist ->
@@ -147,11 +160,75 @@ fun PlaylistsContent(
                     name = playlist.name,
                     subtitle = songCountLabel(playlist.songCount),
                     onClick = { onOpen(playlist.id) },
-                    onMenu = { confirmDelete = playlist },
+                    onOpen = { onOpen(playlist.id) },
+                    onRename = {
+                        renamedTo = playlist.name
+                        renaming = playlist
+                    },
+                    onDelete = { confirmDelete = playlist },
                 )
             }
         }
     }
+
+    if (showCreate) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showCreate = false },
+            title = { Text("New playlist") },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    singleLine = true,
+                    label = { Text("Playlist name") },
+                    placeholder = { Text("Chill Vibes") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = cleanPlaylistName(newName) != null,
+                    onClick = {
+                        cleanPlaylistName(newName)?.let(onCreate)
+                        newName = ""
+                        showCreate = false
+                    },
+                ) { Text("Create") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showCreate = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    renaming?.let { playlist ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { renaming = null },
+            title = { Text("Rename playlist") },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = renamedTo,
+                    onValueChange = { renamedTo = it },
+                    singleLine = true,
+                    label = { Text("Playlist name") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = cleanPlaylistName(renamedTo) != null,
+                    onClick = {
+                        cleanPlaylistName(renamedTo)?.let { onRename(playlist.id, it) }
+                        renaming = null
+                    },
+                ) { Text("Save") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text("Cancel") }
+            },
+        )
+    }
+
     confirmDelete?.let { playlist ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = null },
@@ -168,30 +245,6 @@ fun PlaylistsContent(
             },
         )
     }
-    if (showCreate) {
-        androidx.compose.material3.AlertDialog(
-                onDismissRequest = { showCreate = false },
-                title = { Text("New playlist") },
-                text = {
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = newName,
-                        onValueChange = { newName = it },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
-                        if (newName.isNotBlank()) onCreate(newName)
-                        newName = ""
-                        showCreate = false
-                    }) { Text("Create") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { showCreate = false }) { Text("Cancel") }
-                },
-            )
-    }
 }
 
 @Composable
@@ -200,9 +253,12 @@ private fun PlaylistRowCard(
     name: String,
     subtitle: String,
     onClick: () -> Unit,
-    onMenu: (() -> Unit)?,
+    onOpen: () -> Unit,
+    onRename: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
 ) {
     val c = AuroraTheme.colors
+    var menu by remember { mutableStateOf(false) }
     GlassCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         radius = 20.dp,
@@ -217,8 +273,27 @@ private fun PlaylistRowCard(
                 Text(name, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
             }
-            if (onMenu != null) {
-                IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = onMenu)
+            if (onRename != null || onDelete != null) {
+                Box {
+                    IconCircle(Icons.Rounded.MoreVert, size = 34.dp, onClick = { menu = true })
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = menu,
+                        onDismissRequest = { menu = false },
+                    ) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Open") },
+                            onClick = { menu = false; onOpen() },
+                        )
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Rename") },
+                            onClick = { menu = false; onRename?.invoke() },
+                        )
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = { menu = false; onDelete?.invoke() },
+                        )
+                    }
+                }
             }
         }
     }
