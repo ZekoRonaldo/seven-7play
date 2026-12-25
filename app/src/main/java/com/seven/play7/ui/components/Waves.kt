@@ -236,18 +236,20 @@ fun WaveLandscape(
                 floorY(d) - hump(u) * rise * (1f - d).toDouble().pow(1.4).toFloat()
 
             val peakY = surfaceY(0f, 0.04f)
-            val bloomCentre = Offset(w / 2f, peakY + h * 0.08f)
+            // The bloom is tinted, not white, and wide enough that its fade finishes off
+            // the box: a white wash with a short radius showed its own circular edge.
+            val bloomCentre = Offset(w / 2f, peakY + h * 0.10f)
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.62f),
-                        mid.copy(alpha = 0.30f),
+                        mid.copy(alpha = 0.34f),
+                        grad.first().copy(alpha = 0.16f),
                         Color.Transparent,
                     ),
                     center = bloomCentre,
-                    radius = w * 0.55f,
+                    radius = w * 1.05f,
                 ),
-                radius = w * 0.55f,
+                radius = w * 1.05f,
                 center = bloomCentre,
             )
 

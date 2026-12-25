@@ -234,9 +234,10 @@ fun NowPlayingContent(
             WaveLandscape(
                 // His crop runs cool cyan on the left into white at the centre and warm
                 // orange-red on the right; that spread is what makes it read as lit.
+                // His surface stays saturated blue-violet with a white-hot core, so the
+                // surface gradient carries no white stop: the white belongs to the core.
                 colors = listOf(
-                    Color(0xFF3FB6FF), Color(0xFF7B8CFF), Color(0xFFFFFFFF),
-                    Color(0xFFFF9E7A), Color(0xFFFF6A3D),
+                    Color(0xFF3FB6FF), Color(0xFF8C71FC), Color(0xFFFF7BD1), Color(0xFFFF8A4C),
                 ),
                 height = 320.dp,
                 phase = held,
