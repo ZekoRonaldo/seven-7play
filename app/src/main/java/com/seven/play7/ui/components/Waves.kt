@@ -240,8 +240,8 @@ fun WaveLandscape(
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.50f),
-                        mid.copy(alpha = 0.22f),
+                        Color.White.copy(alpha = 0.62f),
+                        mid.copy(alpha = 0.30f),
                         Color.Transparent,
                     ),
                     center = bloomCentre,
@@ -262,7 +262,7 @@ fun WaveLandscape(
                     u += 0.03f
                     path.lineTo(screenX(u, d), surfaceY(u, d))
                 }
-                drawPath(path, brush, style = Stroke(width = 1.0f), alpha = 0.10f + 0.30f * d)
+                drawPath(path, brush, style = Stroke(width = 1.1f), alpha = 0.18f + 0.42f * d)
             }
 
             // Columns down the surface: the fan that runs off both edges.
@@ -281,7 +281,22 @@ fun WaveLandscape(
                     path,
                     brush,
                     style = Stroke(width = 1.0f),
-                    alpha = (0.30f * (1f - edge * 0.55f)).coerceAtLeast(0.06f),
+                    alpha = (0.44f * (1f - edge * 0.50f)).coerceAtLeast(0.10f),
+                )
+            }
+
+            // Short rays fanning up off the surface, the fine filaments in his crop.
+            val rayCount = 60
+            for (i in 0..rayCount) {
+                val ru = -1.35f + 2.70f * (i / rayCount.toFloat())
+                val baseY = surfaceY(ru, 0.04f)
+                val len = h * (0.10f + 0.20f * hump(ru))
+                drawLine(
+                    brush = brush,
+                    start = Offset(screenX(ru, 0.04f), baseY),
+                    end = Offset(screenX(ru, 0.04f) + (ru) * w * 0.06f, baseY - len),
+                    strokeWidth = 1.0f,
+                    alpha = (0.16f * (1f - abs(ru) / 1.6f)).coerceAtLeast(0.03f),
                 )
             }
 
@@ -309,7 +324,7 @@ fun WaveLandscape(
             drawPath(
                 lit,
                 Brush.verticalGradient(
-                    listOf(mid.copy(alpha = 0.20f), mid.copy(alpha = 0.06f), Color.Transparent),
+                    listOf(mid.copy(alpha = 0.34f), mid.copy(alpha = 0.12f), Color.Transparent),
                     startY = surfaceY(0f, 0.04f),
                     endY = h,
                 ),
