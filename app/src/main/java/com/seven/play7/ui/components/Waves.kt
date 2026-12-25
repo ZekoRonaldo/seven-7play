@@ -211,13 +211,13 @@ fun WaveLandscape(
             val h = size.height
             val brush = Brush.horizontalGradient(grad)
             val horizon = h * 0.58f
-            val lift = h * 0.42f * (0.55f + 0.45f * amplitude.coerceIn(0f, 1f))
+            val lift = h * 0.34f * (0.55f + 0.45f * amplitude.coerceIn(0f, 1f))
             val peakY = horizon - lift
 
             // The dome's top edge: a gaussian hump at the centre with a slow ripple, so it
             // breathes instead of sitting still.
             fun domeY(x: Float): Float {
-                val u = (x - w / 2f) / (w * 0.34f)
+                val u = (x - w / 2f) / (w * 0.40f)
                 val g = kotlin.math.exp(-(u * u).toDouble()).toFloat()
                 val ripple = 1f + 0.07f * sin(phase + x / w * 7f)
                 return horizon - lift * g * ripple
@@ -228,8 +228,8 @@ fun WaveLandscape(
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.30f),
-                        mid.copy(alpha = 0.16f),
+                        Color.White.copy(alpha = 0.55f),
+                        mid.copy(alpha = 0.28f),
                         Color.Transparent,
                     ),
                     center = bloomCentre,
@@ -292,6 +292,43 @@ fun WaveLandscape(
             dome.lineTo(w, horizon)
             dome.close()
             drawPath(dome, brush, alpha = 0.12f)
+
+            // The dome is a lit surface, not an outline: a wash from the rim down to the
+            // horizon, with filaments running through it towards the centre.
+            drawPath(
+                dome,
+                Brush.verticalGradient(
+                    colors = listOf(mid.copy(alpha = 0.42f), mid.copy(alpha = 0.10f), Color.Transparent),
+                    startY = peakY,
+                    endY = horizon,
+                ),
+            )
+            val filaments = 90
+            for (i in 0..filaments) {
+                val fx = w * i / filaments
+                val edge = abs(fx - w / 2f) / (w * 0.5f)
+                drawLine(
+                    brush = brush,
+                    start = Offset(fx, domeY(fx)),
+                    end = Offset(w / 2f + (fx - w / 2f) * 0.18f, horizon),
+                    strokeWidth = 1.0f,
+                    alpha = (0.26f * (1f - edge * 0.8f)).coerceAtLeast(0.05f),
+                )
+            }
+            // Rays fanning up off the rim, the way his crop draws them.
+            for (i in 0..22) {
+                val t = i / 22f
+                val ang = Math.PI * (0.15 + 0.70 * t)
+                val ex = w / 2f + kotlin.math.cos(ang).toFloat() * w * 0.52f
+                val ey = peakY - kotlin.math.sin(ang).toFloat() * h * 0.30f
+                drawLine(
+                    brush = brush,
+                    start = Offset(w / 2f, peakY),
+                    end = Offset(ex, ey),
+                    strokeWidth = 1.0f,
+                    alpha = 0.10f,
+                )
+            }
 
             // Glow under the rim, then the rim, then the white core along the horizon.
             val rim = Path()
