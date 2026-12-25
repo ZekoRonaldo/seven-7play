@@ -242,8 +242,8 @@ fun WaveLandscape(
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
-                        mid.copy(alpha = 0.34f),
-                        grad.first().copy(alpha = 0.16f),
+                        mid.copy(alpha = 0.48f),
+                        grad.first().copy(alpha = 0.22f),
                         Color.Transparent,
                     ),
                     center = bloomCentre,
@@ -251,6 +251,21 @@ fun WaveLandscape(
                 ),
                 radius = w * 1.05f,
                 center = bloomCentre,
+            )
+            // A tighter, hotter halo right at the peak, so the surface looks lit from
+            // inside rather than drawn on.
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.30f),
+                        mid.copy(alpha = 0.18f),
+                        Color.Transparent,
+                    ),
+                    center = Offset(w / 2f, peakY),
+                    radius = w * 0.40f,
+                ),
+                radius = w * 0.40f,
+                center = Offset(w / 2f, peakY),
             )
 
             // Rows across the surface: displaced by the humps, compressed by perspective.
@@ -264,7 +279,7 @@ fun WaveLandscape(
                     u += 0.03f
                     path.lineTo(screenX(u, d), surfaceY(u, d))
                 }
-                drawPath(path, brush, style = Stroke(width = 0.8f), alpha = 0.16f + 0.44f * d)
+                drawPath(path, brush, style = Stroke(width = 0.8f), alpha = 0.24f + 0.52f * d)
             }
 
             // Columns down the surface: the fan that runs off both edges.
@@ -283,7 +298,7 @@ fun WaveLandscape(
                     path,
                     brush,
                     style = Stroke(width = 0.8f),
-                    alpha = (0.40f * (1f - edge * 0.50f)).coerceAtLeast(0.10f),
+                    alpha = (0.55f * (1f - edge * 0.45f)).coerceAtLeast(0.12f),
                 )
             }
 
@@ -298,7 +313,7 @@ fun WaveLandscape(
                     start = Offset(screenX(ru, 0.04f), baseY),
                     end = Offset(screenX(ru, 0.04f) + (ru) * w * 0.06f, baseY - len),
                     strokeWidth = 1.0f,
-                    alpha = (0.16f * (1f - abs(ru) / 1.6f)).coerceAtLeast(0.03f),
+                    alpha = (0.24f * (1f - abs(ru) / 1.6f)).coerceAtLeast(0.04f),
                 )
             }
 
@@ -313,19 +328,19 @@ fun WaveLandscape(
             }
             // No fill anywhere: his surface is dark between the lines and every bit of its
             // light comes from the strokes. A translucent fill is what made it milky.
-            drawPath(core, brush, style = Stroke(width = h * 0.035f, cap = StrokeCap.Round), alpha = 0.22f)
+            drawPath(core, brush, style = Stroke(width = h * 0.045f, cap = StrokeCap.Round), alpha = 0.34f)
             drawPath(
                 core,
-                Brush.horizontalGradient(grad.map { it.copy(alpha = 0.85f) }),
+                Brush.horizontalGradient(grad.map { it.copy(alpha = 1f) }),
                 style = Stroke(width = 2.6f, cap = StrokeCap.Round),
             )
             drawPath(
                 core,
                 Brush.horizontalGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.55f),
+                        Color.White.copy(alpha = 0.80f),
                         Color.White,
-                        Color.White.copy(alpha = 0.55f),
+                        Color.White.copy(alpha = 0.80f),
                     )
                 ),
                 style = Stroke(width = 1.4f, cap = StrokeCap.Round),
