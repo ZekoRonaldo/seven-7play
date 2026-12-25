@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +49,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -244,16 +247,37 @@ fun NowPlayingContent(
             // same synced lyrics the Lyrics screen reads, so the highlight matches.
             if (!lyricLine.isNullOrBlank()) {
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    lyricLine,
-                    color = Color.White.copy(alpha = 0.95f),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                )
+                // A lyric line is never cut: it wraps to as many lines as it needs at the
+                // design size, and the type steps down only when the line would run past
+                // three lines. The box is inset far enough that a wrapped line reads as
+                // centred under the title rather than as a ragged left edge.
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 26.dp)) {
+                    val measurer = rememberTextMeasurer()
+                    val width = constraints.maxWidth
+                    val base = MaterialTheme.typography.headlineMedium
+                    val steps = listOf(
+                        base,
+                        MaterialTheme.typography.titleLarge,
+                        MaterialTheme.typography.titleMedium,
+                        MaterialTheme.typography.bodyLarge,
+                    )
+                    val fitted = steps.firstOrNull { step ->
+                        measurer.measure(
+                            text = lyricLine,
+                            style = step.copy(fontWeight = FontWeight.Bold),
+                            maxLines = Int.MAX_VALUE,
+                            constraints = Constraints(maxWidth = width),
+                        ).lineCount <= 3
+                    } ?: steps.last()
+                    Text(
+                        lyricLine,
+                        color = Color.White.copy(alpha = 0.95f),
+                        style = fitted,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (!nextLyricLine.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -263,7 +287,7 @@ fun NowPlayingContent(
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp),
                     )
                 }
             }
