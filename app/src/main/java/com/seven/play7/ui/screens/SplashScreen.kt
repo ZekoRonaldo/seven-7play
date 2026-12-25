@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.seven.play7.ui.components.AuroraLogo
-import com.seven.play7.ui.components.WaveField
+import com.seven.play7.ui.components.WaveLandscape
 import com.seven.play7.ui.theme.AuroraTheme
 import kotlinx.coroutines.delay
 import com.seven.play7.R
@@ -73,11 +73,11 @@ fun SplashScreen(onDone: () -> Unit) {
             Box(Modifier.height(6.dp))
             Text(stringResource(R.string.feel_the_music), color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
             Box(Modifier.weight(1f))
-            WaveField(
+            WaveLandscape(
                 colors = listOf(Color(0xFF5AB8FF), Color(0xFF9B7BFF), Color(0xFFFF6FB5)),
-                lineCount = 30,
+                height = 300.dp,
                 phase = phase,
-                height = 260.dp,
+                amplitude = 0.8f,
             )
             Box(Modifier.weight(1f))
             CircularProgressIndicator(

@@ -57,7 +57,7 @@ import com.seven.play7.data.formatDuration
 import com.seven.play7.nav.Routes
 import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.IconCircle
-import com.seven.play7.ui.components.WaveField
+import com.seven.play7.ui.components.WaveLandscape
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
@@ -231,11 +231,9 @@ fun NowPlayingContent(
             } else {
                 0.10f
             }
-            WaveField(
+            WaveLandscape(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
-                lineCount = 18,
-                height = 210.dp,
-                centreFraction = 0.80f,
+                height = 320.dp,
                 phase = held,
                 amplitude = swell,
             )

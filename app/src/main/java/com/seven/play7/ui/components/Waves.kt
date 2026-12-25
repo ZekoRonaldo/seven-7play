@@ -181,3 +181,159 @@ fun VerticalWaveBars(modifier: Modifier = Modifier, color: Color, height: Dp = 9
         }
     }
 }
+
+/**
+ * The mockup's Now Playing visualiser: a lit wireframe landscape, not a stroked band.
+ *
+ * His crop shows a floor plane receding to a horizon with a grid converging on the centre,
+ * a bright dome rising out of that plane at the middle, thin rays fanning off it, faint
+ * stars above, and a white core line where the dome meets the horizon. Everything is drawn
+ * wider than the box so the mesh runs off both screen edges instead of ending in a visible
+ * cut, and every line is tinted from the same left-to-right gradient the app uses.
+ *
+ * [phase] moves the dome's ripple and the star twinkle; [amplitude] (0 to 1) sets how high
+ * the dome rises. Both come from playback, so the landscape moves with the music.
+ */
+@Composable
+fun WaveLandscape(
+    modifier: Modifier = Modifier,
+    colors: List<Color>,
+    height: Dp = 300.dp,
+    phase: Float = 0f,
+    amplitude: Float = 0.7f,
+    stars: Boolean = true,
+) {
+    val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
+    val mid = grad[grad.size / 2]
+    Box(modifier.fillMaxWidth().height(height)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val brush = Brush.horizontalGradient(grad)
+            val horizon = h * 0.58f
+            val lift = h * 0.42f * (0.55f + 0.45f * amplitude.coerceIn(0f, 1f))
+            val peakY = horizon - lift
+
+            // The dome's top edge: a gaussian hump at the centre with a slow ripple, so it
+            // breathes instead of sitting still.
+            fun domeY(x: Float): Float {
+                val u = (x - w / 2f) / (w * 0.34f)
+                val g = kotlin.math.exp(-(u * u).toDouble()).toFloat()
+                val ripple = 1f + 0.07f * sin(phase + x / w * 7f)
+                return horizon - lift * g * ripple
+            }
+
+            // Bloom behind the dome, the light the whole landscape sits in.
+            val bloomCentre = Offset(w / 2f, peakY + lift * 0.35f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.30f),
+                        mid.copy(alpha = 0.16f),
+                        Color.Transparent,
+                    ),
+                    center = bloomCentre,
+                    radius = w * 0.62f,
+                ),
+                radius = w * 0.62f,
+                center = bloomCentre,
+            )
+
+            // The floor: lines converging on the vanishing point under the dome, then
+            // cross lines that bunch up towards the horizon.
+            val vanish = Offset(w / 2f, horizon)
+            val columns = 15
+            for (k in -columns..columns) {
+                val xNear = w / 2f + k * (w / (columns * 0.72f))
+                drawLine(
+                    brush = brush,
+                    start = vanish,
+                    end = Offset(xNear, h + h * 0.12f),
+                    strokeWidth = 1.1f,
+                    alpha = 0.10f,
+                )
+            }
+            val rows = 9
+            for (i in 1..rows) {
+                val t = (i.toFloat() / rows)
+                val y = horizon + (h - horizon) * (t * t)
+                drawLine(
+                    brush = brush,
+                    start = Offset(-w * 0.1f, y),
+                    end = Offset(w * 1.1f, y),
+                    strokeWidth = 1.0f,
+                    alpha = 0.06f + 0.12f * (1f - t),
+                )
+            }
+
+            // Rays fanning off the dome, wide enough to leave the frame at both ends.
+            val rays = 46
+            for (i in 0..rays) {
+                val t = i / rays.toFloat()
+                val x = -w * 0.25f + t * w * 1.5f
+                val edge = abs(x - w / 2f) / (w * 0.75f)
+                drawLine(
+                    brush = brush,
+                    start = Offset(w / 2f, peakY),
+                    end = Offset(x, h + h * 0.10f),
+                    strokeWidth = 1.0f,
+                    alpha = (0.16f * (1f - edge * 0.75f)).coerceAtLeast(0.03f),
+                )
+            }
+
+            // The dome itself, filled and rimmed: the bright thing the eye lands on.
+            val dome = Path()
+            dome.moveTo(0f, horizon)
+            var x = 0f
+            while (x <= w) {
+                dome.lineTo(x, domeY(x))
+                x += 4f
+            }
+            dome.lineTo(w, horizon)
+            dome.close()
+            drawPath(dome, brush, alpha = 0.12f)
+
+            // Glow under the rim, then the rim, then the white core along the horizon.
+            val rim = Path()
+            rim.moveTo(0f, domeY(0f))
+            x = 0f
+            while (x <= w) {
+                rim.lineTo(x, domeY(x))
+                x += 4f
+            }
+            drawPath(rim, brush, style = Stroke(width = h * 0.05f, cap = StrokeCap.Round), alpha = 0.20f)
+            drawPath(rim, brush, style = Stroke(width = 2.0f, cap = StrokeCap.Round), alpha = 0.85f)
+            drawPath(
+                rim,
+                Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White, Color.White.copy(alpha = 0.35f))),
+                style = Stroke(width = 1.6f, cap = StrokeCap.Round),
+            )
+            drawLine(
+                brush = Brush.horizontalGradient(grad.map { it.copy(alpha = 0.55f) }),
+                start = Offset(-w * 0.1f, horizon),
+                end = Offset(w * 1.1f, horizon),
+                strokeWidth = 1.4f,
+            )
+
+            // Faint stars above the horizon. Fixed seed: they twinkle, they do not jump.
+            if (stars) {
+                var seed = 20261225L
+                repeat(48) { i ->
+                    seed = (seed * 6364136223846793005L + 1442695040888963407L)
+                    val rx = ((seed ushr 16) and 0xFFFFL).toFloat() / 0xFFFFL.toFloat()
+                    seed = (seed * 6364136223846793005L + 1442695040888963407L)
+                    val ry = ((seed ushr 16) and 0xFFFFL).toFloat() / 0xFFFFL.toFloat()
+                    val px = -w * 0.05f + rx * w * 1.1f
+                    val py = ry * (peakY * 0.92f)
+                    val twinkle = 0.35f + 0.35f * sin(phase * 1.3f + i * 0.7f)
+                    drawCircle(
+                        color = Color.White,
+                        radius = 0.9f + 0.7f * rx,
+                        center = Offset(px, py),
+                        alpha = (twinkle * 0.55f).coerceIn(0f, 0.7f),
+                    )
+                }
+            }
+        }
+    }
+}
