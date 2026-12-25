@@ -106,28 +106,31 @@ fun NowPlayingContent(
     onSeek: (Long) -> Unit,
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
+    // A frame can hand in its own cover; the app passes nothing and the track's
+    // artwork is used.
+    artwork: Any? = null,
 ) {
     val c = AuroraTheme.colors
     val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
 
+    val showArt = track != null && com.seven.play7.ui.theme.LocalShowAlbumArt.current
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
-        // The mockup's glowing wave, behind the artwork and the words. It moves
-        // while the track plays and settles when it is paused.
-        if (track != null) {
-            // Appearance > Show Album Art. Hidden, the gradient stands on its own
-            // and the text keeps the same place.
-            if (com.seven.play7.ui.theme.LocalShowAlbumArt.current) {
-                AsyncImage(
-                    model = track.artworkUri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(430.dp),
-                )
-            }
+        if (showArt) {
+            AsyncImage(
+                model = artwork ?: track?.artworkUri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(430.dp),
+            )
+            // The fade runs from the bottom of the art to the bottom of the screen,
+            // so it can never end in the middle and leave a step where the colour
+            // underneath changes. His tracks often have no cover at all, and the
+            // no-cover case draws no fade: one continuous gradient, no band.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(520.dp)
+                    .fillMaxSize()
+                    .padding(top = 430.dp)
                     .background(
                         Brush.verticalGradient(
                             listOf(Color.Transparent, c.playerTop.copy(alpha = 0.65f), c.playerTop)

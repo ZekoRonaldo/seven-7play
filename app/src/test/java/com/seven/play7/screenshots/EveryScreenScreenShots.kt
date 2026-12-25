@@ -159,6 +159,47 @@ class EveryScreenScreenShots {
         }
     }
 
+    /** A cover for the harness, since content:// artwork does not load in a frame. */
+    private fun cover(): android.graphics.Bitmap {
+        val bitmap = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val paint = android.graphics.Paint()
+        paint.shader = android.graphics.LinearGradient(
+            0f, 0f, 64f, 64f,
+            intArrayOf(0xFF2B1B6B.toInt(), 0xFF8C71FC.toInt(), 0xFFFF7BD1.toInt()),
+            null,
+            android.graphics.Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(0f, 0f, 64f, 64f, paint)
+        return bitmap
+    }
+
+    private val playerState = PlayerUiState(
+        connected = true, trackId = 1, title = "Believer", artist = "Imagine Dragons",
+        isPlaying = true, positionMs = 102_000, durationMs = 204_000,
+    )
+
+    @Test
+    fun nowPlayingWithCover() = shoot("19_now_playing_with_cover") {
+        NowPlayingContent(
+            player = playerState,
+            track = sampleTracks.first(),
+            onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+            onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+            artwork = cover(),
+        )
+    }
+
+    @Test
+    fun nowPlayingWithoutCover() = shoot("20_now_playing_no_cover") {
+        NowPlayingContent(
+            player = playerState,
+            track = null,
+            onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+            onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+        )
+    }
+
     @Test
     fun recentlyPlayedWithMixedTitles() = shoot("18_mixed_titles_home") {
         Column(Modifier.fillMaxSize()) {
