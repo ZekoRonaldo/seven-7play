@@ -1,7 +1,9 @@
 package com.seven.play7.playback
 
+import androidx.annotation.OptIn
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.nio.ByteBuffer
@@ -40,6 +42,7 @@ object AudioLevels {
  * nothing per sample, which matters because this runs on the audio thread, and the visualiser
  * only needs a level per band, not a spectrum.
  */
+@OptIn(UnstableApi::class)
 class LevelTap : BaseAudioProcessor() {
 
     private var lowState = 0f
