@@ -8,6 +8,8 @@ object Routes {
     const val HOME = "home"
     const val SEARCH = "search"
     const val LIBRARY = "library"
+    // The same screen opened on its Genres tab, which is what Home's Genres tile does.
+    const val LIBRARY_GENRES = "library_genres"
     const val MORE = "more"
     const val NOW_PLAYING = "now_playing"
     const val QUEUE = "queue"

@@ -132,6 +132,9 @@ val LocalAuroraColors = staticCompositionLocalOf { auroraColors(Tokens.AccentVio
 val LocalRoundedCorners = staticCompositionLocalOf { true }
 val LocalBlurEnabled = staticCompositionLocalOf { true }
 
+/** Appearance > Show Album Art. False draws the plain tile instead of the cover. */
+val LocalShowAlbumArt = staticCompositionLocalOf { true }
+
 object AuroraTheme {
     val colors: AuroraColors
         @Composable get() = LocalAuroraColors.current
@@ -144,6 +147,7 @@ fun Seven7PlayTheme(
     fontScale: Float = 1f,
     roundedCorners: Boolean = true,
     blurEnabled: Boolean = true,
+    showAlbumArt: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = colorsFor(theme, accent)
@@ -182,6 +186,7 @@ fun Seven7PlayTheme(
         LocalAuroraColors provides colors,
         LocalRoundedCorners provides roundedCorners,
         LocalBlurEnabled provides blurEnabled,
+        LocalShowAlbumArt provides showAlbumArt,
     ) {
         MaterialTheme(
             colorScheme = scheme,

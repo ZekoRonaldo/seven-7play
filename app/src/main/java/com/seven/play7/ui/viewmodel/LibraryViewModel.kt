@@ -56,6 +56,7 @@ class LibraryViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val favorites: FavoriteDao,
     private val history: HistoryDao,
+    private val errors: com.seven.play7.playback.PlaybackErrors,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -117,17 +118,31 @@ class LibraryViewModel @Inject constructor(
         return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     }
 
+    private var toldAboutPermission = false
+
     fun refresh() {
         viewModelScope.launch {
             if (!hasAudioPermission()) {
                 library.markPermissionDenied()
+                // Once, not on every refresh: the screens already explain the state.
+                if (!toldAboutPermission) {
+                    toldAboutPermission = true
+                    errors.post("Access to your music is turned off. Open Settings to allow it again.")
+                }
                 return@launch
             }
+            toldAboutPermission = false
             val prefs = settings.settings.first()
-            library.scan(
-                ignoreShortClips = prefs.ignoreShortClips,
-                ignoredFolders = prefs.ignoredFolders,
-            )
+            val outcome = runCatching {
+                library.scan(
+                    ignoreShortClips = prefs.ignoreShortClips,
+                    ignoredFolders = prefs.ignoredFolders,
+                )
+            }
+            // A scan that fails says why in words, not with an exception.
+            if (outcome.isFailure) {
+                errors.post("Couldn't read your music files. Check the storage and scan again.")
+            }
         }
     }
 

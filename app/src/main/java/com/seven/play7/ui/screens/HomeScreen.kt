@@ -67,6 +67,7 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by libraryVm.state.collectAsStateWithLifecycle()
     val recentIds by libraryVm.recentIds.collectAsStateWithLifecycle()
+    val mostPlayedIds by libraryVm.mostPlayedIds.collectAsStateWithLifecycle()
 
     val context = androidx.compose.ui.platform.LocalContext.current
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
@@ -80,6 +81,9 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
         state.tracks.take(3)
     }
 
+    val recentlyAdded = state.tracks.sortedByDescending { it.id }.take(4)
+    val mostPlayed = mostPlayedIds.mapNotNull { id -> state.tracks.firstOrNull { it.id == id } }.take(4)
+
     AuroraScaffold(
         nav = nav,
         selectedTab = NavTab.HOME,
@@ -88,6 +92,22 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
         HomeContent(
             state = state,
             recent = recent,
+            recentlyAdded = recentlyAdded,
+            mostPlayed = mostPlayed,
+            onPlayFrom = { list, index ->
+                libraryVm.recordPlayed(list[index].id)
+                playerVm.playQueue(list, index)
+                onOpenPlayer()
+            },
+            onSeeRecentlyAdded = {
+                libraryVm.setSortOrder(com.seven.play7.data.SortOrder.DATE_ADDED)
+                nav.navigate(Routes.LIBRARY)
+            },
+            onSeeMostPlayed = {
+                libraryVm.setSortOrder(com.seven.play7.data.SortOrder.MOST_PLAYED)
+                nav.navigate(Routes.LIBRARY)
+            },
+            onGenres = { nav.navigate(Routes.LIBRARY_GENRES) },
             onMenu = { nav.navigate(Routes.MORE) },
             onSearch = { nav.navigate(Routes.SEARCH) },
             onSettings = { nav.navigate(Routes.SETTINGS) },
@@ -118,12 +138,19 @@ fun HomeScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
 fun HomeContent(
     state: LibraryUiState,
     recent: List<Track>,
+    // Recently Added and Most Played, as real rows on Home like the other two.
+    recentlyAdded: List<Track> = emptyList(),
+    mostPlayed: List<Track> = emptyList(),
+    onPlayFrom: (List<Track>, Int) -> Unit = { _, _ -> },
+    onSeeRecentlyAdded: () -> Unit = {},
+    onSeeMostPlayed: () -> Unit = {},
     onMenu: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onLibrary: () -> Unit,
     onFolders: () -> Unit,
     onPlaylists: () -> Unit = {},
+    onGenres: () -> Unit = {},
     onScan: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onPlayTrack: (Int) -> Unit
@@ -219,7 +246,7 @@ fun HomeContent(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 QuickTile(SevenIcons.Artists, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
                 QuickTile(SevenIcons.Albums, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
-                QuickTile(SevenIcons.Playlists, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f))
+                QuickTile(SevenIcons.Genres, stringResource(R.string.genres), onGenres, Modifier.weight(1f))
                 QuickTile(SevenIcons.Folders, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
             }
         }
@@ -245,13 +272,41 @@ fun HomeContent(
                 }
             }
         } else {
-            items(recent, key = { it.id }) { track ->
+            items(recent, key = { "recent-${it.id}" }) { track ->
                 SongRow(
                     title = track.title,
                     artist = track.displayArtist,
                     artwork = track.artworkUri,
                     trailingText = formatDuration(track.durationMs),
                     onClick = { onPlayTrack(recent.indexOf(track)) }
+                )
+            }
+        }
+        if (recentlyAdded.isNotEmpty()) {
+            item { Spacer(Modifier.height(14.dp)) }
+            item { SectionHeader(stringResource(R.string.recently_added), action = stringResource(R.string.see_all), onAction = onSeeRecentlyAdded) }
+            items(recentlyAdded.size, key = { "added-$it" }) { index ->
+                val track = recentlyAdded[index]
+                SongRow(
+                    title = track.title,
+                    artist = track.displayArtist,
+                    artwork = track.artworkUri,
+                    trailingText = formatDuration(track.durationMs),
+                    onClick = { onPlayFrom(recentlyAdded, index) },
+                )
+            }
+        }
+        if (mostPlayed.isNotEmpty()) {
+            item { Spacer(Modifier.height(14.dp)) }
+            item { SectionHeader(stringResource(R.string.most_played), action = stringResource(R.string.see_all), onAction = onSeeMostPlayed) }
+            items(mostPlayed.size, key = { "played-$it" }) { index ->
+                val track = mostPlayed[index]
+                SongRow(
+                    title = track.title,
+                    artist = track.displayArtist,
+                    artwork = track.artworkUri,
+                    trailingText = formatDuration(track.durationMs),
+                    onClick = { onPlayFrom(mostPlayed, index) },
                 )
             }
         }
@@ -268,8 +323,5 @@ private fun greetingWords(): Int {
     }
 }
 
-/** The wave emoji by day, the moon at night, as its own text so it cannot touch the words. */
-private fun greetingEmoji(): Int {
-    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    return if (hour in 5..21) R.string.greeting_wave else R.string.greeting_moon
-}
+/** The wave, as the mockup shows it, as its own text so it cannot touch the words. */
+private fun greetingEmoji(): Int = R.string.greeting_wave

@@ -8,7 +8,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.collectAsState
@@ -20,12 +29,15 @@ import com.seven.play7.data.AppSettings
 import com.seven.play7.nav.SevenNavHost
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.theme.Seven7PlayTheme
+import com.seven.play7.ui.theme.rememberArtworkAccent
 import com.seven.play7.ui.theme.Tokens
 import com.seven.play7.ui.viewmodel.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @javax.inject.Inject lateinit var playbackErrors: com.seven.play7.playback.PlaybackErrors
 
     private val requestPermissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -37,20 +49,45 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settingsVm: SettingsViewModel = hiltViewModel()
             val settings by settingsVm.settings.collectAsStateWithLifecycle()
+            // Dynamic Color takes its accent from the cover of the track that is
+            // playing, so the switch changes the app while music plays.
+            val playerVm: com.seven.play7.ui.viewmodel.PlayerViewModel = hiltViewModel()
+            val libraryVm: com.seven.play7.ui.viewmodel.LibraryViewModel = hiltViewModel()
+            val player by playerVm.state.collectAsStateWithLifecycle()
+            val library by libraryVm.state.collectAsStateWithLifecycle()
+            val playingArt = library.tracks.firstOrNull { it.id == player.trackId }?.artworkUri
+            val fromArt = rememberArtworkAccent(settings.dynamicColor, playingArt)
+            val chosen = Tokens.accentSwatches.getOrElse(settings.accentIndex) { Tokens.AccentViolet }
             Seven7PlayTheme(
                 theme = settings.theme,
-                accent = Tokens.accentSwatches.getOrElse(settings.accentIndex) { Tokens.AccentViolet },
+                accent = fromArt ?: chosen,
                 fontScale = settings.fontScale,
                 roundedCorners = settings.roundedCorners,
                 blurEnabled = settings.blurEffect,
+                showAlbumArt = settings.showAlbumArt,
             ) {
                 // The gradient lives behind the navigation host, not inside each
                 // destination, so swapping screens never shows a bare frame first.
+                val snackbar = remember { SnackbarHostState() }
+                LaunchedEffect(Unit) {
+                    playbackErrors.messages.collect { snackbar.showSnackbar(it) }
+                }
                 AuroraBackground {
                     // The window is edge to edge, so every screen would otherwise
                     // draw its title under the status bar. One inset here covers
                     // all of them; the gradient still fills the whole window.
-                    SevenNavHost(Modifier.windowInsetsPadding(WindowInsets.systemBars))
+                    Box(Modifier.fillMaxSize()) {
+                        SevenNavHost(Modifier.windowInsetsPadding(WindowInsets.systemBars))
+                        // Anything that goes wrong while playing or scanning says
+                        // so here, over whatever screen he is on.
+                        SnackbarHost(
+                            hostState = snackbar,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .windowInsetsPadding(WindowInsets.systemBars)
+                                .padding(16.dp),
+                        )
+                    }
                 }
             }
         }

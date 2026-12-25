@@ -42,6 +42,13 @@ fun SevenNavHost(modifier: Modifier = Modifier) {
         }
         composable(Routes.SEARCH) { SearchScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
         composable(Routes.LIBRARY) { LibraryScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
+        composable(Routes.LIBRARY_GENRES) {
+            LibraryScreen(
+                nav = nav,
+                onOpenPlayer = { nav.openPlayer() },
+                initialTab = com.seven.play7.ui.screens.LibraryTab.GENRES,
+            )
+        }
         composable(Routes.MORE) { MoreScreen(nav = nav, onOpenPlayer = { nav.openPlayer() }) }
         composable(Routes.NOW_PLAYING) {
             NowPlayingScreen(nav = nav, onCollapse = { nav.popBackStack() })

@@ -24,6 +24,7 @@ class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var effects: EffectsController
     @Inject lateinit var settings: com.seven.play7.data.SettingsRepository
+    @Inject lateinit var errors: PlaybackErrors
 
     private var mediaSession: MediaSession? = null
     private val serviceScope = kotlinx.coroutines.CoroutineScope(
@@ -60,6 +61,14 @@ class PlaybackService : MediaSessionService() {
             // the setting's default and let the collector below apply the user's choice.
             .setPauseAtEndOfMediaItems(false)
             .build()
+        // A file that is damaged, gone, or in a format the phone cannot decode used
+        // to leave the player sitting there with nothing said. Now it says so.
+        player.addListener(object : androidx.media3.common.Player.Listener {
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                val title = player.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
+                errors.cannotPlay(title.ifBlank { "this track" })
+            }
+        })
         effects.attach(player.audioSessionId)
         serviceScope.launch {
             settings.settings.collect { prefs ->

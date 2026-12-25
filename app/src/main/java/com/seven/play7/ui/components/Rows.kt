@@ -129,6 +129,7 @@ fun Artwork(
 ) {
     val c = AuroraTheme.colors
     val rounded = LocalRoundedCorners.current
+    val showArt = com.seven.play7.ui.theme.LocalShowAlbumArt.current
     val shape = RoundedCornerShape(if (rounded) radius else 4.dp)
     Box(
         modifier
@@ -137,7 +138,7 @@ fun Artwork(
             .background(c.accent.copy(alpha = 0.22f)),
         contentAlignment = Alignment.Center,
     ) {
-        if (model != null) {
+        if (model != null && showArt) {
             AsyncImage(
                 model = model,
                 contentDescription = null,

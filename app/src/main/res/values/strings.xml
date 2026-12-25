@@ -159,4 +159,7 @@
     <string name="greeting_moon">🌙</string>
     <string name="on">On</string>
     <string name="off">Off</string>
+    <string name="recently_added">Recently Added</string>
+    <string name="most_played">Most Played</string>
+    <string name="genres">Genres</string>
 </resources>

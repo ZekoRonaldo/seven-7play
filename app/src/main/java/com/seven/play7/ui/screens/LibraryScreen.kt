@@ -64,7 +64,12 @@ import com.seven.play7.R
 enum class LibraryTab(val label: String) { SONGS("Songs"), ALBUMS("Albums"), ARTISTS("Artists"), GENRES("Genres"), FOLDERS("Folders") }
 
 @Composable
-fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
+fun LibraryScreen(
+    nav: NavHostController,
+    onOpenPlayer: () -> Unit,
+    // Home's Genres tile opens this screen already on its Genres tab.
+    initialTab: LibraryTab? = null,
+) {
     val vm: LibraryViewModel = hiltViewModel()
     val playerVm: PlayerViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
@@ -86,6 +91,7 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
         LibraryContent(
             state = state,
             favoriteIds = favoriteIds,
+            initialTab = initialTab,
             onSort = { vm.setSortOrder(it) },
             onPlay = { index ->
                 vm.recordPlayed(state.tracks[index].id)
@@ -131,6 +137,7 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
 fun LibraryContent(
     state: LibraryUiState,
     favoriteIds: List<Long>,
+    initialTab: LibraryTab? = null,
     onSort: (SortOrder) -> Unit,
     onPlay: (Int) -> Unit,
     onMenu: (com.seven.play7.data.Track) -> Unit,
@@ -156,7 +163,7 @@ fun LibraryContent(
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val rowHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
     val c = AuroraTheme.colors
-    var tab by remember { mutableStateOf(LibraryTab.SONGS) }
+    var tab by remember { mutableStateOf(initialTab ?: LibraryTab.SONGS) }
     var showSort by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
@@ -168,6 +175,22 @@ fun LibraryContent(
             Spacer(Modifier.weight(1f))
             IconCircle(Icons.Rounded.Sort, onClick = { showSort = !showSort })
             IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
+        }
+        // Playlists stays one obvious tap away: it lost its Home tile to Genres,
+        // which is what the mockup's Quick Access shows.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(c.cardFill)
+                .clickable(onClick = onPlaylists)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            com.seven.play7.ui.theme.SevenIconTile(icon = com.seven.play7.ui.theme.SevenIcons.Playlists, size = 30.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.playlists), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary, modifier = Modifier.size(20.dp))
         }
         if (showSort) {
             Row(

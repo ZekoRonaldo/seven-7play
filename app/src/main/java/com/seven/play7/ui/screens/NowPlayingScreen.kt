@@ -100,13 +100,24 @@ fun NowPlayingContent(
     val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
+        // The mockup's glowing wave, behind the artwork and the words. It moves
+        // while the track plays and settles when it is paused.
+        com.seven.play7.ui.components.GlowWave(
+            playing = player.isPlaying,
+            positionMs = player.positionMs,
+            modifier = Modifier.fillMaxSize(),
+        )
         if (track != null) {
-            AsyncImage(
-                model = track.artworkUri,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(430.dp),
-            )
+            // Appearance > Show Album Art. Hidden, the gradient stands on its own
+            // and the text keeps the same place.
+            if (com.seven.play7.ui.theme.LocalShowAlbumArt.current) {
+                AsyncImage(
+                    model = track.artworkUri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(430.dp),
+                )
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
