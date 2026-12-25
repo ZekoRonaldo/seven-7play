@@ -201,6 +201,25 @@ class EveryScreenScreenShots {
     }
 
     @Test
+    fun homeWithAllFourRows() = shoot("21_home_all_rows") {
+        // One recent track so Recently Added and Most Played are in the frame too,
+        // rather than below the fold.
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                HomeContent(
+                    state = LibraryUiState(tracks = sampleTracks),
+                    recent = sampleTracks.take(1),
+                    recentlyAdded = sampleTracks.reversed(),
+                    mostPlayed = sampleTracks.take(2),
+                    onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                    onFolders = {}, onScan = {}, onPlayTrack = {},
+                )
+            }
+            AuroraBottomNav(selected = NavTab.HOME, onSelect = {})
+        }
+    }
+
+    @Test
     fun recentlyPlayedWithMixedTitles() = shoot("18_mixed_titles_home") {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
