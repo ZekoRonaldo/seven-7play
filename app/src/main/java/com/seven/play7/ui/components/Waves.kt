@@ -243,7 +243,7 @@ fun WaveLandscape(
             val peakY = surfaceY(0f, 0.04f)
             // The bloom is tinted, not white, and wide enough that its fade finishes off
             // the box: a white wash with a short radius showed its own circular edge.
-            val bloomCentre = Offset(w / 2f, peakY + h * 0.10f)
+            val bloomCentre = Offset(w / 2f, peakY + h * 0.14f)
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
@@ -252,9 +252,9 @@ fun WaveLandscape(
                         Color.Transparent,
                     ),
                     center = bloomCentre,
-                    radius = w * 1.05f,
+                    radius = w * 0.78f,
                 ),
-                radius = w * 1.05f,
+                radius = w * 0.78f,
                 center = bloomCentre,
             )
             // A tighter, hotter halo right at the peak, so the surface looks lit from
@@ -267,9 +267,9 @@ fun WaveLandscape(
                         Color.Transparent,
                     ),
                     center = Offset(w / 2f, peakY),
-                    radius = w * 0.40f,
+                    radius = w * 0.30f,
                 ),
-                radius = w * 0.40f,
+                radius = w * 0.30f,
                 center = Offset(w / 2f, peakY),
             )
 

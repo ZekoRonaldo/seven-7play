@@ -98,6 +98,37 @@ Written for the person installing the build, not for a changelog reader.
   albums, artists, folders and playlists.
 - No type size changed in this build.
 
+## This build (1.0.13)
+41. Home: the greeting sits straight on the sky with its wave emoji and the
+    subtitle under it, with no card around it. The four Quick Access tiles are
+    pale frosted tiles with coloured icons, and every song sits in its own soft
+    rounded row.
+42. Home rows read artist first, song second, the way the design set draws that
+    screen; every other list keeps the song as the bold line. A file with no
+    artist tag keeps its song name on the bold line rather than showing
+    "Unknown artist" all the way down.
+43. Now Playing: the wave is the lit landscape from the design set, a floor of
+    fine lines rising into humps with a bright core, rays and faint stars, and
+    it fills the space under the buttons. It moves with playback and holds
+    still when you pause.
+44. The same landscape is on Splash, dissolving into the navy at the bottom.
+45. Every slider is thick with a glowing fill and a large white thumb: the seek
+    bar, the equalizer bands and the preamp.
+46. Empty artwork shows a low-contrast note mark at every size, so a tile with
+    no cover reads as "no picture" instead of a broken image.
+
+- These four Home decisions came from the written design file, not from a
+  reading of it: no card around the greeting, frosted Quick Access tiles, rows
+  in their own containers, and artist first on that screen.
+- The Equalizer keeps five bands. The design set draws six with 14k twice, which
+  is a slip in the drawing, and the labels come from the device anyway.
+- The 3D Surround card on Audio Effects keeps a gradient until there is an image
+  for it: the design file calls it an image card but does not say what the image
+  is.
+- Equalizer, Audio Effects and Sleep Timer keep the simpler glowing wave, not the
+  landscape: in a short band under a slider panel the landscape would read as a
+  smudge, and the Equalizer's wave is blue to orange by the design file.
+
 ## This build (1.0.11)
 35. Search and More now have the bottom bar, like Home and Library. They were the
     only two tabs you could not leave by tapping a tab.
