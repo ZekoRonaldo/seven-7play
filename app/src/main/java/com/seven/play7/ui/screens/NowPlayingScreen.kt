@@ -116,24 +116,25 @@ fun NowPlayingContent(
     val showArt = track != null && com.seven.play7.ui.theme.LocalShowAlbumArt.current
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
         if (showArt) {
+            // Full-bleed art: the cover fills the screen and the scrim fades it to
+            // navy. Nothing ends part way down, so there is no edge anywhere, and
+            // with no cover the screen is one plain gradient.
             AsyncImage(
                 model = artwork ?: track?.artworkUri,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(430.dp),
+                modifier = Modifier.fillMaxSize(),
             )
-            // The fade runs from the bottom of the art to the bottom of the screen,
-            // so it can never end in the middle and leave a step where the colour
-            // underneath changes. His tracks often have no cover at all, and the
-            // no-cover case draws no fade: one continuous gradient, no band.
             Box(
                 Modifier
-                    .fillMaxWidth()
                     .fillMaxSize()
-                    .padding(top = 430.dp)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.Transparent, c.playerTop.copy(alpha = 0.65f), c.playerTop)
+                            0.0f to Color.Transparent,
+                            0.34f to Color.Transparent,
+                            0.62f to c.playerTop.copy(alpha = 0.72f),
+                            0.80f to c.playerTop,
+                            1.0f to c.playerTop,
                         )
                     )
             )
