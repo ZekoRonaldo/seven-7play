@@ -208,10 +208,10 @@ fun HomeContent(
         item { SectionHeader(stringResource(R.string.quick_access)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                QuickTile(SevenIcons.Artists, stringResource(R.string.artists), onLibrary, Modifier.weight(1f))
-                QuickTile(SevenIcons.Albums, stringResource(R.string.albums), onLibrary, Modifier.weight(1f))
-                QuickTile(SevenIcons.Genres, stringResource(R.string.genres), onGenres, Modifier.weight(1f))
-                QuickTile(SevenIcons.Folders, stringResource(R.string.folders), onFolders, Modifier.weight(1f))
+                QuickTile(SevenIcons.Artists, stringResource(R.string.artists), onLibrary, Modifier.weight(1f), tint = Color(0xFF267FFE))
+                QuickTile(SevenIcons.Albums, stringResource(R.string.albums), onLibrary, Modifier.weight(1f), tint = Color(0xFF8C71FC))
+                QuickTile(SevenIcons.Genres, stringResource(R.string.genres), onGenres, Modifier.weight(1f), tint = Color(0xFFFC9922))
+                QuickTile(SevenIcons.Folders, stringResource(R.string.folders), onFolders, Modifier.weight(1f), tint = Color(0xFF1A2A6C))
             }
         }
         item { Spacer(Modifier.height(14.dp)) }
@@ -298,7 +298,7 @@ fun HomeContent(
 @Composable
 internal fun GreetingCard(wordsRes: Int) {
     val c = AuroraTheme.colors
-    BoxWithConstraints(Modifier.fillMaxWidth().height(190.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(250.dp)) {
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
         val inner = (maxWidth - 16.dp).coerceAtLeast(0.dp)
         val wordsMax = (inner - (60 * fontScale).dp - 6.dp).coerceAtLeast(0.dp)

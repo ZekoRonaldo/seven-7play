@@ -204,8 +204,10 @@ fun NowPlayingContent(
                     onClick = onRepeat,
                 )
             }
-            // The wave fills everything under the controls, as the mockup shows: it is
-            // the bottom of the screen, not a strip pinned to the edge.
+            // The mockup keeps the ribbon a compact band in the bottom fifth, with navy
+            // between it and the buttons, so the swing stays small and the band sits at
+            // the bottom of its own box rather than stretching up to the controls.
+            Spacer(Modifier.weight(1f))
             // The mockup's wave, and the only one on this screen. It moves while the
             // track plays and holds still when it is paused; its height follows the
             // position through the song. Real spectrum data would need the
@@ -225,14 +227,14 @@ fun NowPlayingContent(
             var held by remember { mutableFloatStateOf(0f) }
             LaunchedEffect(player.isPlaying, running) { if (player.isPlaying) held = running }
             val swell = if (player.isPlaying) {
-                0.30f + 0.10f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
+                0.16f + 0.05f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
             } else {
-                0.16f
+                0.10f
             }
             WaveField(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
                 lineCount = 18,
-                modifier = Modifier.weight(1f),
+                height = 210.dp,
                 phase = held,
                 amplitude = swell,
             )

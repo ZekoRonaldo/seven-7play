@@ -94,6 +94,7 @@ fun QuickTile(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    tint: Color? = null,
 ) {
     val c = AuroraTheme.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -116,7 +117,7 @@ fun QuickTile(
             Icon(
                 imageVector = icon.glyph,
                 contentDescription = null,
-                tint = icon.top,
+                tint = tint ?: icon.top,
                 modifier = Modifier.size(30.dp),
             )
         }
