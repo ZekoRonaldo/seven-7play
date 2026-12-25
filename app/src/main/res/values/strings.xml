@@ -168,5 +168,5 @@
     <string name="use">Use</string>
     <string name="wave_style_aurora_desc">The landscape from the design: a lit mesh that rises with the music.</string>
     <string name="wave_style_peaks_desc">The same surface, driven harder, so the bands stand up as peaks.</string>
-    <string name="wave_style_bars_desc">The same mesh as a floor of bars, one per band, rising with the music.</string>
+    <string name="wave_style_bars_desc">Vertical bars, one per band, rising and falling with the music.</string>
 </resources>

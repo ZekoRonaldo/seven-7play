@@ -57,7 +57,7 @@ class WaveScreenShots {
     )
 
     private val rest = floatArrayOf(0f, 0f, 0f, 0f, 0f)
-    private val midSong = floatArrayOf(0.62f, 0.86f, 0.71f, 0.48f, 0.55f)
+    private val midSong = floatArrayOf(0.55f, 0.92f, 0.70f, 0.38f, 0.62f)
 
     private fun shoot(name: String, content: @Composable () -> Unit) {
         compose.setContent {
@@ -94,17 +94,19 @@ class WaveScreenShots {
 
     @Test
     fun visualiserStylesSheet() = shoot("24_wave_styles_sheet") {
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color(0xFF171A34), Color(0xFF1D2D70)))
+        // The sheet as it appears on Now Playing, over the screen dimmed behind it, so the
+        // picture shows the real thing rather than a panel floating on an empty background.
+        Box(Modifier.fillMaxSize()) {
+            NowPlayingContent(
+                player = player,
+                track = track,
+                onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+                onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+                waveLevels = midSong,
+                lyricLine = "I'm the one at the sail, I'm the master of my sea",
+                nextLyricLine = "Pain, you made me a, you made me a believer",
             )
-        ) {
-            WaveLandscape(
-                colors = listOf(Color(0xFF3FB6FF), Color(0xFF8C71FC), Color(0xFFFF7BD1), Color(0xFFFF8A4C)),
-                modifier = Modifier.align(Alignment.BottomCenter),
-                height = 320.dp,
-                levels = midSong,
-            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
             WaveStyleSheet(
                 selected = 0,
                 levels = midSong,

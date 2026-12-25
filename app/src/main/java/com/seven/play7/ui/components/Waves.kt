@@ -258,7 +258,9 @@ fun WaveLandscape(
                     val smooth = f * f * (3f - 2f * f)
                     return lv[i] * (1f - smooth) + lv[j] * smooth
                 }
-                return 0.45f + 0.55f * (0.5f + 0.5f * sin(phase + u * 5.2f))
+                // Nothing to follow: the slow ripple the design already draws. It is not a
+                // level, so the surface keeps the height the mockups give it.
+                return 0.5f + 0.5f * sin(phase + u * 5.2f)
             }
 
             fun hump(u: Float): Float {
@@ -268,11 +270,14 @@ fun WaveLandscape(
                 }
                 val ripple = 0.88f + 0.12f * sin(phase + u * 5.2f)
                 val shape = 0.40f + 0.60f * g(0f, 0.55f) + 0.28f * g(0.90f, 0.42f) + 0.28f * g(-0.90f, 0.42f)
-                val drive = when (style) {
-                    WaveStyle.AURORA -> 0.45f + 1.05f * levelAt(u)
+                // At rest the surface keeps exactly the height the design gives it (1.0).
+                // Live, the bands move it: quiet music sits lower than the design, loud music
+                // climbs past it, so the drawing follows what is playing rather than time.
+                val drive = if (!live) 1.0f else when (style) {
+                    WaveStyle.AURORA -> 0.45f + 1.50f * levelAt(u)
                     // Peaks: the same surface, driven harder, so the bands stand up.
-                    WaveStyle.PEAKS -> 0.20f + 2.30f * levelAt(u) * levelAt(u)
-                    WaveStyle.BARS -> 0.30f + 1.60f * levelAt(u)
+                    WaveStyle.PEAKS -> 0.10f + 2.60f * levelAt(u) * levelAt(u)
+                    WaveStyle.BARS -> 0.15f + 1.90f * levelAt(u)
                 }
                 return shape * ripple * drive
             }
@@ -324,7 +329,7 @@ fun WaveLandscape(
                 val bars = 26
                 for (i in 0..bars) {
                     val u = -1.30f + 2.60f * (i / bars.toFloat())
-                    val level = levelAt(u)
+                    val level = if (live) levelAt(u) else 0.20f + 0.10f * sin(phase + u * 4.0f)
                     val baseY = floorY(1f)
                     val topY = baseY - (h * 0.62f) * level - h * 0.04f
                     val bx = screenX(u, 1f)
