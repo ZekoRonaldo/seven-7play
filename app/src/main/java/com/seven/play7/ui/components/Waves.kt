@@ -16,51 +16,121 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 
-/** Fine-line wave field used on Splash, Now Playing, Equalizer, Audio Effects and Lyrics. */
+/**
+ * The glowing wave: one dense, bright ribbon rather than a set of thin lines, as his mockups
+ * draw it on Splash, Home, Now Playing, Equalizer, Audio Effects and Sleep Timer.
+ *
+ * The ribbon is a filled band whose centre follows two sine waves, a soft bloom behind it, and
+ * bright strands packed inside the band with a white-hot core line. [phase] advances with
+ * playback, so the ribbon moves while music plays; [amplitude] carries the level.
+ */
 @Composable
 fun WaveField(
     modifier: Modifier = Modifier,
     colors: List<Color>,
-    lineCount: Int = 26,
-    amplitude: Float = 0.28f,
+    lineCount: Int = 18,
+    amplitude: Float = 0.30f,
     phase: Float = 0f,
     strokeWidth: Dp = 0.9.dp,
     height: Dp = 220.dp,
 ) {
+    val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     Box(modifier.fillMaxWidth().height(height)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            val brush = Brush.horizontalGradient(colors)
-            repeat(lineCount) { i ->
-                val t = i / (lineCount - 1f)
+            val brush = Brush.horizontalGradient(grad)
+            val strands = lineCount.coerceAtLeast(6)
+
+            fun centre(x: Float): Float {
+                val p = x / w
+                return h * 0.56f +
+                    sin((p * 2.1f * PI + phase).toDouble()).toFloat() * h * amplitude * 0.62f +
+                    sin((p * 4.6f * PI + phase * 1.6f).toDouble()).toFloat() * h * amplitude * 0.18f
+            }
+
+            fun band(x: Float): Float {
+                val p = x / w
+                return h * (0.055f + 0.045f * (0.5f + 0.5f * sin((p * 2.1f * PI + phase + 0.9f).toDouble()).toFloat()))
+            }
+
+            // Soft bloom behind the ribbon, so the band glows rather than sits on the page.
+            repeat(4) { i ->
+                val spread = band(0f) * (2.2f + 1.4f * i)
                 val path = Path()
-                val baseY = h * (0.12f + t * 0.82f)
-                val amp = h * amplitude * (0.35f + 0.65f * (1f - t))
                 var x = 0f
-                path.moveTo(0f, baseY)
+                path.moveTo(0f, centre(0f) - spread)
                 while (x <= w) {
-                    val p = x / w
-                    val y = baseY +
-                        sin((p * 2.2f * PI + phase).toDouble()).toFloat() * amp * 0.55f +
-                        sin((p * 5.1f * PI + phase * 1.7f + i * 0.12f).toDouble()).toFloat() * amp * 0.25f
-                    path.lineTo(x, y)
+                    path.lineTo(x, centre(x) - spread)
+                    x += 10f
+                }
+                drawPath(
+                    path = path,
+                    brush = brush,
+                    style = Stroke(width = (band(0f) * (1.6f + 1.1f * i)), cap = StrokeCap.Round),
+                    alpha = 0.10f - 0.02f * i,
+                )
+            }
+
+            // The ribbon body.
+            val steps = 72
+            val top = ArrayList<Offset>(steps + 1)
+            val bottom = ArrayList<Offset>(steps + 1)
+            for (i in 0..steps) {
+                val x = w * i / steps
+                val b = band(x)
+                top.add(Offset(x, centre(x) - b))
+                bottom.add(Offset(x, centre(x) + b))
+            }
+            val body = Path()
+            body.moveTo(top.first().x, top.first().y)
+            for (i in 1 until top.size) body.lineTo(top[i].x, top[i].y)
+            for (i in bottom.indices.reversed()) body.lineTo(bottom[i].x, bottom[i].y)
+            body.close()
+            drawPath(body, brush, alpha = 0.42f)
+
+            // Bright strands packed inside the band.
+            repeat(strands) { i ->
+                val t = i / (strands - 1f)
+                val off = (t - 0.5f) * 2f
+                val path = Path()
+                var x = 0f
+                path.moveTo(0f, centre(0f) + off * band(0f) * 0.92f)
+                while (x <= w) {
+                    path.lineTo(x, centre(x) + off * band(x) * 0.92f)
                     x += 6f
                 }
                 drawPath(
                     path = path,
                     brush = brush,
-                    style = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round),
-                    alpha = 0.16f + 0.5f * (1f - t),
+                    style = Stroke(width = 1.3f, cap = StrokeCap.Round),
+                    alpha = 0.10f + 0.42f * (1f - abs(off)),
                 )
             }
+
+            // White-hot core line, brightest in the middle of the screen.
+            val core = Path()
+            var x = 0f
+            core.moveTo(0f, centre(0f))
+            while (x <= w) {
+                core.lineTo(x, centre(x))
+                x += 6f
+            }
+            val coreBrush = Brush.horizontalGradient(
+                grad.map { it.copy(alpha = 0.25f) }.let { faded ->
+                    val mid = grad.size / 2
+                    faded.toMutableList().also { it[mid] = Color.White.copy(alpha = 0.9f) }
+                }
+            )
+            drawPath(core, coreBrush, style = Stroke(width = 2.2f, cap = StrokeCap.Round))
         }
     }
 }
 
-/** Single glowing arc used at the bottom of Now Playing. */
+/** Single glowing arc, kept for the shapes that still call it. */
 @Composable
 fun GlowArc(modifier: Modifier = Modifier, color: Color, height: Dp = 160.dp) {
     Canvas(modifier.fillMaxWidth().height(height)) {

@@ -138,6 +138,15 @@ fun Artwork(
             .background(c.accent.copy(alpha = 0.22f)),
         contentAlignment = Alignment.Center,
     ) {
+        // The note sits under the image at every size: an empty or failed load shows the note
+        // ("no picture"), never a bare square ("broken picture"). His library has no cover art
+        // at all, so this is the permanent state of every row on his phone.
+        Icon(
+            Icons.Rounded.MusicNote,
+            null,
+            tint = c.textPrimary.copy(alpha = 0.5f),
+            modifier = Modifier.size(size * 0.45f),
+        )
         if (model != null && showArt) {
             AsyncImage(
                 model = model,
@@ -145,8 +154,6 @@ fun Artwork(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(size).clip(shape),
             )
-        } else {
-            Icon(Icons.Rounded.MusicNote, null, tint = c.textPrimary.copy(alpha = 0.5f), modifier = Modifier.size(size * 0.45f))
         }
     }
 }

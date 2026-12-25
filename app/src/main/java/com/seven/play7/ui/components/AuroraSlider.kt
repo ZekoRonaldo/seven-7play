@@ -32,8 +32,8 @@ fun AuroraSlider(
     modifier: Modifier = Modifier,
     range: ClosedFloatingPointRange<Float> = 0f..1f,
     height: Dp = 28.dp,
-    trackHeight: Dp = 6.dp,
-    thumbRadius: Dp = 11.dp,
+    trackHeight: Dp = 10.dp,
+    thumbRadius: Dp = 13.dp,
     enabled: Boolean = true,
     colors: Pair<Color, Color>? = null,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -83,6 +83,15 @@ fun AuroraSlider(
                 cap = StrokeCap.Round,
             )
             if (enabled) {
+                // The filled part glows: a wide soft stroke under a solid one.
+                drawLine(
+                    brush = Brush.horizontalGradient(listOf(start, end)),
+                    start = Offset(r, cy),
+                    end = Offset(cx, cy),
+                    strokeWidth = th * 2.6f,
+                    cap = StrokeCap.Round,
+                    alpha = 0.22f,
+                )
                 drawLine(
                     brush = Brush.horizontalGradient(listOf(start, end)),
                     start = Offset(r, cy),
@@ -91,19 +100,15 @@ fun AuroraSlider(
                     cap = StrokeCap.Round,
                 )
             }
+            // Large white thumb, as in the mockups.
             drawCircle(
-                brush = Brush.radialGradient(listOf(start.copy(alpha = 0.55f), Color.Transparent)),
-                radius = r * 2.1f,
+                brush = Brush.radialGradient(listOf(start.copy(alpha = 0.6f), Color.Transparent)),
+                radius = r * 2.2f,
                 center = Offset(cx, cy),
             )
             drawCircle(
                 color = if (enabled) Color.White else Color.White.copy(alpha = 0.6f),
                 radius = r,
-                center = Offset(cx, cy),
-            )
-            drawCircle(
-                color = start,
-                radius = r * 0.82f,
                 center = Offset(cx, cy),
             )
         }
