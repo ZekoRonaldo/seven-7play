@@ -38,8 +38,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -191,28 +189,23 @@ fun AppearanceContent(
                 Spacer(Modifier.height(30.dp))
             }
         }
+        // The sheet sits in the screen itself rather than in a separate dialog window, so it
+        // draws in the same frame and the same render as the row that opens it.
         if (showStyles) {
-            Dialog(
-                onDismissRequest = { showStyles = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    Box(
-                        Modifier.fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.6f))
-                            .clickable { showStyles = false }
-                    )
-                    WaveStyleSheet(
-                        selected = settings.waveStyle,
-                        levels = null,
-                        onSelect = {
-                            onWaveStyle(it)
-                            showStyles = false
-                        },
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
-                }
-            }
+            Box(
+                Modifier.fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .clickable { showStyles = false }
+            )
+            WaveStyleSheet(
+                selected = settings.waveStyle,
+                levels = null,
+                onSelect = {
+                    onWaveStyle(it)
+                    showStyles = false
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }

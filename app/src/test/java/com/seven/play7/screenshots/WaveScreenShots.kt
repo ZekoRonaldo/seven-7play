@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.components.WaveLandscape
@@ -139,7 +138,7 @@ class WaveScreenShots {
             }
         }
         compose.onNodeWithTag("sleep_timer_button").performClick()
-        compose.onRoot().captureScreenRoboImage("build/screenshots/26_now_playing_sleep_picker.png")
+        compose.onRoot().captureRoboImage("build/screenshots/26_now_playing_sleep_picker.png")
     }
 
     // Tapping the wave fills the screen with it.

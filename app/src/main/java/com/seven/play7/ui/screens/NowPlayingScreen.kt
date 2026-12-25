@@ -2,6 +2,7 @@ package com.seven.play7.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -53,8 +54,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -386,7 +385,6 @@ fun NowPlayingContent(
                 }
             }
         }
-    }
 }
 
 /** The current lyric line and the one after it, shared by the screen and the expanded wave. */
@@ -457,18 +455,20 @@ private fun SleepTimerPicker(
     onDismiss: () -> Unit,
 ) {
     val c = AuroraTheme.colors
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    Box(
+        Modifier.fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(onClick = onDismiss),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Box(
-            Modifier.fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp)
+                    // A tap on the card itself must not fall through to the scrim and close
+                    // the picker; only the space around it does that.
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {}
                     .clip(RoundedCornerShape(26.dp))
                     .background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))
                     .padding(20.dp),
@@ -519,7 +519,6 @@ private fun SleepTimerPicker(
                 }
             }
         }
-    }
 }
 
 @Composable

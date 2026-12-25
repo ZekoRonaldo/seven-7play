@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.seven.play7.data.AppSettings
 import com.seven.play7.data.Folder
 import com.seven.play7.data.LyricLine
@@ -249,7 +248,7 @@ class ScreenShots {
             }
         }
         compose.onNodeWithText("Visualiser").performClick()
-        compose.onRoot().captureScreenRoboImage("build/screenshots/25_appearance_visualiser.png")
+        compose.onRoot().captureRoboImage("build/screenshots/25_appearance_visualiser.png")
     }
 
     @Test
