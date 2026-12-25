@@ -191,6 +191,9 @@ class EveryScreenScreenShots {
                 HomeContent(
                     state = LibraryUiState(tracks = sampleTracks),
                     recent = sampleTracks,
+                    // The two rows this batch added, so the frame shows them.
+                    recentlyAdded = sampleTracks.reversed(),
+                    mostPlayed = sampleTracks.take(2),
                     onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
                     onFolders = {}, onScan = {}, onPlayTrack = {},
                 )
