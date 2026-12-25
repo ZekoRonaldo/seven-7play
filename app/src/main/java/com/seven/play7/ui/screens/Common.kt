@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -118,14 +119,33 @@ fun QuickTile(
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            // His glyph fills about half the tile; at 30dp the mark inside a 24dp icon box
-            // read noticeably smaller than his.
-            Icon(
-                imageVector = icon.glyph,
-                contentDescription = null,
-                tint = tint ?: icon.top,
-                modifier = Modifier.size(38.dp),
-            )
+            // His glyph fills about half the tile, and it is lit rather than flat: the
+            // person runs light at the head into a darker body, the disc has a bright ring.
+            // The glyph is drawn white and then filled with a vertical gradient through its
+            // own shape (SrcIn), which gives that depth without a bevel or a shine.
+            val base = tint ?: icon.top
+            Box(
+                Modifier.size(38.dp).drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.lerp(base, Color.White, 0.38f),
+                                base,
+                                androidx.compose.ui.graphics.lerp(base, Color.Black, 0.22f),
+                            )
+                        ),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
+                    )
+                }
+            ) {
+                Icon(
+                    imageVector = icon.glyph,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
         }
         Box(Modifier.size(6.dp))
         // The label is the real word at every width and font scale. It used to be
