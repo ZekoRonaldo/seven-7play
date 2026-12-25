@@ -59,6 +59,10 @@ class NormalWidthHomeScreenShots {
         track(11, "Habibi \u062D\u0628\u064A\u0628\u064A", "Amr Diab", "Tamally Maak"),
         track(12, "Ya Lail \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644", "Sherine", "Sabri Aalil"),
         track(13, "\u062D\u0628\u064A\u0628\u064A \u064A\u0627 \u0646\u0648\u0631 \u0627\u0644\u0639\u064A\u0646", "Wael Kfoury", "Albi"),
+        // Long enough to reach the duration column, which is the case that failed.
+        track(14, "Ya Lail Ya Lail Ya Lail \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644", "Sherine", "Sabri Aalil"),
+        track(15, "This Is A Very Long Latin Title That Should End In An Ellipsis", "Someone", "Album"),
+        track(16, "\u0623\u063A\u0646\u064A\u0629 \u0637\u0648\u064A\u0644\u0629 \u062C\u062F\u0627 \u0644\u0644\u063A\u0627\u064A\u0629 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0645\u062E\u062A\u0644\u0641", "Fairuz", "Album"),
     )
 
     private fun shoot(name: String, fontScale: Float = 1f, tracks: List<Track> = sampleTracks) {
@@ -118,8 +122,8 @@ class NormalWidthHomeScreenShots {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f))
                         com.seven.play7.ui.components.MiniPlayer(
-                            title = mixedTracks[1].title,
-                            artist = mixedTracks[1].artist,
+                            title = mixedTracks[3].title,
+                            artist = mixedTracks[3].artist,
                             artwork = null,
                             isPlaying = true,
                             progress = 0.4f,
