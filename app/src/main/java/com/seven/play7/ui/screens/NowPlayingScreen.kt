@@ -102,10 +102,12 @@ fun NowPlayingContent(
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
         // The mockup's glowing wave, behind the artwork and the words. It moves
         // while the track plays and settles when it is paused.
+        // The wave sits in the lower band, behind the words, the way the mockup
+        // draws it: fine lines that move while the track plays.
         com.seven.play7.ui.components.GlowWave(
             playing = player.isPlaying,
             positionMs = player.positionMs,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.42f).align(Alignment.BottomCenter),
         )
         if (track != null) {
             // Appearance > Show Album Art. Hidden, the gradient stands on its own

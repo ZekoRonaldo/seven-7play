@@ -32,10 +32,10 @@ fun GlowWave(
     playing: Boolean,
     positionMs: Long,
     modifier: Modifier = Modifier,
-    lineCount: Int = 9,
+    lineCount: Int = 14,
     blue: Color = Color(0xFF7FB2FF),
     pink: Color = Color(0xFFFFB0D0),
-    alpha: Float = 0.55f,
+    alpha: Float = 0.38f,
 ) {
     val transition = rememberInfiniteTransition(label = "glowwave")
     val phase by transition.animateFloat(
@@ -59,8 +59,8 @@ fun GlowWave(
         for (index in 0 until lineCount) {
             val t = if (lineCount == 1) 0f else index.toFloat() / (lineCount - 1)
             val colour = if (index % 2 == 0) blue else pink
-            val amplitude = height * (0.05f + 0.16f * swell) * (0.45f + 0.55f * t)
-            val yBase = height * (0.25f + 0.55f * t)
+            val amplitude = height * (0.03f + 0.09f * swell) * (0.4f + 0.6f * t)
+            val yBase = height * (0.12f + 0.76f * t)
             val path = Path()
             var x = 0f
             val step = width / 48f
@@ -74,7 +74,7 @@ fun GlowWave(
                 drawPath(
                     path = path,
                     color = colour.copy(alpha = alpha * (0.35f + 0.65f * t)),
-                    style = Stroke(width = if (index == lineCount - 1) 2.4f else 1.6f),
+                    style = Stroke(width = 1.4f),
                 )
             }
         }
