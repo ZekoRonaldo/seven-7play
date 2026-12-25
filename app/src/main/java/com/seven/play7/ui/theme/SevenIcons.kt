@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Equalizer
@@ -34,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -66,6 +67,29 @@ private val OverlayHairline = Color.White.copy(alpha = 0.22f)
 private const val TileRadiusRatio = 0.30f
 private const val GlyphRatio = 0.54f
 
+/**
+ * The Genres glyph: his crop's four-lobed burst, not one of the stock glyphs. The stock
+ * candidates were a music note (the old tile) and a three-star sparkle, and neither is the
+ * shape he drew, so this is the shape itself. It is a single filled path, so the tile's
+ * tint colours it like every other glyph in the set.
+ */
+private val GenreBurst: ImageVector = ImageVector.Builder(
+    name = "GenreBurst",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(fill = SolidColor(Color.Black)) {
+        moveTo(12f, 2.4f)
+        curveTo(13.3f, 7.3f, 16.7f, 10.7f, 21.6f, 12f)
+        curveTo(16.7f, 13.3f, 13.3f, 16.7f, 12f, 21.6f)
+        curveTo(10.7f, 16.7f, 7.3f, 13.3f, 2.4f, 12f)
+        curveTo(7.3f, 10.7f, 10.7f, 7.3f, 12f, 2.4f)
+        close()
+    }
+}.build()
+
 object SevenIcons {
 
     // Library and playback
@@ -78,7 +102,7 @@ object SevenIcons {
     val Playlists = SevenIcon("Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay, Color(0xFF9BE86B), Color(0xFF2FA85A))
     val Queue = SevenIcon("Queue", Icons.AutoMirrored.Rounded.QueueMusic, Color(0xFFB06BFF), Color(0xFF7322C8))
     val Folders = SevenIcon("Folders", Icons.Outlined.Folder, Color(0xFFFFC24B), Color(0xFFE0761A))
-    val Genres = SevenIcon("Genres", Icons.Rounded.AutoAwesome, Color(0xFF7FE3D0), Color(0xFF1E9E8B))
+    val Genres = SevenIcon("Genres", GenreBurst, Color(0xFF7FE3D0), Color(0xFF1E9E8B))
 
     // Playback tools
     val Equalizer = SevenIcon("Equalizer", Icons.Rounded.Equalizer, Color(0xFF4BD4FF), Color(0xFF1673E6))
