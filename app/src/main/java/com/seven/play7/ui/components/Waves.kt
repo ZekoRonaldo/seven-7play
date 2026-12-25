@@ -71,7 +71,7 @@ fun WaveField(
                     path = path,
                     brush = brush,
                     style = Stroke(width = (band(0f) * (1.6f + 1.1f * i)), cap = StrokeCap.Round),
-                    alpha = 0.10f - 0.02f * i,
+                    alpha = 0.17f - 0.03f * i,
                 )
             }
 
@@ -90,7 +90,7 @@ fun WaveField(
             for (i in 1 until top.size) body.lineTo(top[i].x, top[i].y)
             for (i in bottom.indices.reversed()) body.lineTo(bottom[i].x, bottom[i].y)
             body.close()
-            drawPath(body, brush, alpha = 0.42f)
+            drawPath(body, brush, alpha = 0.58f)
 
             // Bright strands packed inside the band.
             repeat(strands) { i ->
@@ -107,7 +107,7 @@ fun WaveField(
                     path = path,
                     brush = brush,
                     style = Stroke(width = 1.3f, cap = StrokeCap.Round),
-                    alpha = 0.10f + 0.42f * (1f - abs(off)),
+                    alpha = 0.15f + 0.50f * (1f - abs(off)),
                 )
             }
 
@@ -122,10 +122,10 @@ fun WaveField(
             val coreBrush = Brush.horizontalGradient(
                 grad.map { it.copy(alpha = 0.25f) }.let { faded ->
                     val mid = grad.size / 2
-                    faded.toMutableList().also { it[mid] = Color.White.copy(alpha = 0.9f) }
+                    faded.toMutableList().also { it[mid] = Color.White }
                 }
             )
-            drawPath(core, coreBrush, style = Stroke(width = 2.2f, cap = StrokeCap.Round))
+            drawPath(core, coreBrush, style = Stroke(width = 3.2f, cap = StrokeCap.Round))
         }
     }
 }
