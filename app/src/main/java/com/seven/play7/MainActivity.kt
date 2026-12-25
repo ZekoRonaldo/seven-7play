@@ -30,6 +30,7 @@ import com.seven.play7.nav.SevenNavHost
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import com.seven.play7.ui.theme.rememberArtworkAccent
+import com.seven.play7.ui.theme.rememberSystemAccent
 import com.seven.play7.ui.theme.Tokens
 import com.seven.play7.ui.viewmodel.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -57,10 +58,17 @@ class MainActivity : ComponentActivity() {
             val library by libraryVm.state.collectAsStateWithLifecycle()
             val playingArt = library.tracks.firstOrNull { it.id == player.trackId }?.artworkUri
             val fromArt = rememberArtworkAccent(settings.dynamicColor, playingArt)
+            // The cover wins when there is one; otherwise the wallpaper palette from the
+            // platform, so the switch visibly changes the app on a library with no art at
+            // all, which is his whole library.
+            val fromSystem = rememberSystemAccent(
+                enabled = settings.dynamicColor,
+                dark = settings.theme == com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON,
+            )
             val chosen = Tokens.accentSwatches.getOrElse(settings.accentIndex) { Tokens.AccentViolet }
             Seven7PlayTheme(
                 theme = settings.theme,
-                accent = fromArt ?: chosen,
+                accent = fromArt ?: fromSystem ?: chosen,
                 fontScale = settings.fontScale,
                 roundedCorners = settings.roundedCorners,
                 blurEnabled = settings.blurEffect,

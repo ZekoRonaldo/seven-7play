@@ -115,3 +115,32 @@ private fun readableAccent(colour: Color): Color {
         alpha = 1f,
     )
 }
+
+/**
+ * The other half of Appearance > Dynamic Color: the accent Android itself derives from the
+ * wallpaper, through the platform's dynamic colour, on Android 12 and newer.
+ *
+ * The instructions file names the switch but never says where the colour comes from. This
+ * is what the name means on Android, and it matters here: the artwork half only shows when a
+ * track has a cover, and a library with no embedded art would otherwise see the switch do
+ * nothing at all. Below Android 12 there is no platform palette, so this returns null and
+ * the caller falls back to the chosen swatch, which is the honest outcome on those phones.
+ */
+@Composable
+fun rememberSystemAccent(enabled: Boolean, dark: Boolean): Color? {
+    val context = LocalContext.current
+    return remember(enabled, dark) {
+        if (!enabled || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
+            null
+        } else {
+            runCatching {
+                val scheme = if (dark) {
+                    androidx.compose.material3.dynamicDarkColorScheme(context)
+                } else {
+                    androidx.compose.material3.dynamicLightColorScheme(context)
+                }
+                scheme.primary
+            }.getOrNull()
+        }
+    }
+}
