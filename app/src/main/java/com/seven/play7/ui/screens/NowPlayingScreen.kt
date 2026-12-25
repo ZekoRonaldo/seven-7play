@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -138,6 +139,24 @@ fun NowPlayingContent(
                         )
                     )
             )
+        }
+        // With no cover, the art slot is not left as empty navy: the same low-contrast
+        // note mark the tiles use sits in it, large and quiet, so a missing cover reads as
+        // "no picture" rather than an unfinished screen. That is the normal case for a
+        // library with no embedded art.
+        val artModel = artwork ?: track?.artworkUri
+        if (!showArt || artModel == null) {
+            Box(
+                Modifier.fillMaxWidth().fillMaxHeight(0.40f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.07f),
+                    modifier = Modifier.size(148.dp),
+                )
+            }
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(16.dp))
