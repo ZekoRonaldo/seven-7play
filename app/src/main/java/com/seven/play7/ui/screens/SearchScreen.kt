@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
@@ -53,21 +53,27 @@ fun SearchScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     val favorites by vm.favoriteIds.collectAsStateWithLifecycle()
     var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
 
-    SearchContent(
-        query = state.query,
-        tracks = state.tracks,
-        onQueryChange = vm::setQuery,
-        onClear = { vm.setQuery("") },
-        onPlay = { index ->
-            vm.recordPlayed(state.tracks[index].id)
-            playerVm.playQueue(state.tracks, index)
-            onOpenPlayer()
-        },
-        onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
-        onAddToPlaylist = { addToPlaylist = it },
-        favoriteIds = favorites,
-        onToggleFavorite = { vm.toggleFavorite(it.id) },
-    )
+    AuroraScaffold(
+        nav = nav,
+        selectedTab = NavTab.SEARCH,
+        miniPlayer = { MiniPlayerHost(onOpen = onOpenPlayer) },
+    ) {
+        SearchContent(
+            query = state.query,
+            tracks = state.tracks,
+            onQueryChange = vm::setQuery,
+            onClear = { vm.setQuery("") },
+            onPlay = { index ->
+                vm.recordPlayed(state.tracks[index].id)
+                playerVm.playQueue(state.tracks, index)
+                onOpenPlayer()
+            },
+            onMenu = { nav.navigate(com.seven.play7.nav.Routes.audioInfo(it.id)) },
+            onAddToPlaylist = { addToPlaylist = it },
+            favoriteIds = favorites,
+            onToggleFavorite = { vm.toggleFavorite(it.id) },
+        )
+    }
 
     addToPlaylist?.let { track ->
         com.seven.play7.ui.components.AddToPlaylistDialog(
@@ -93,10 +99,9 @@ fun SearchContent(
     onToggleFavorite: ((com.seven.play7.data.Track) -> Unit)? = null,
 ) {
     val c = AuroraTheme.colors
-    AuroraBackground {
-        // AuroraBackground's content is a Box. Without this Column the title, the
-        // field and the results were all children of it and drew over each other.
-        Column(Modifier.fillMaxSize()) {
+    // AuroraBackground's content is a Box. Without this Column the title, the
+    // field and the results were all children of it and drew over each other.
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.search), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
         }
@@ -134,6 +139,5 @@ fun SearchContent(
             isFavorite = { it.id in favoriteIds },
             onToggleFavorite = onToggleFavorite,
         )
-        }
     }
 }

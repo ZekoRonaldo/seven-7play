@@ -180,11 +180,16 @@ class EveryScreenScreenShots {
     }
 
     private fun search() = @Composable {
-        SearchContent(
-            query = "bel",
-            tracks = sampleTracks,
-            onQueryChange = {}, onClear = {}, onPlay = {}, onMenu = {},
-        )
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                SearchContent(
+                    query = "bel",
+                    tracks = sampleTracks,
+                    onQueryChange = {}, onClear = {}, onPlay = {}, onMenu = {},
+                )
+            }
+            AuroraBottomNav(selected = NavTab.SEARCH, onSelect = {})
+        }
     }
 
     private fun settings() = @Composable {
@@ -198,11 +203,16 @@ class EveryScreenScreenShots {
     }
 
     private fun more() = @Composable {
-        MoreContent(
-            onSettings = {}, onQueue = {}, onFolders = {},
-            onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
-            onAbout = {}, onLibrary = {},
-        )
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                MoreContent(
+                    onSettings = {}, onQueue = {}, onFolders = {},
+                    onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
+                    onAbout = {}, onLibrary = {},
+                )
+            }
+            AuroraBottomNav(selected = NavTab.MORE, onSelect = {})
+        }
     }
 
     private fun player() = @Composable {
