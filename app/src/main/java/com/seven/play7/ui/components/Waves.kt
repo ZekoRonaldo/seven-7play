@@ -196,6 +196,22 @@ fun VerticalWaveBars(modifier: Modifier = Modifier, color: Color, height: Dp = 9
  * [phase] moves the ripple and the star twinkle; [amplitude] (0 to 1) sets how high the
  * surface rises. Both come from playback, so the landscape moves with the music.
  */
+/**
+ * The shapes the visualiser can take. [AURORA] is the landscape the mockups draw and stays
+ * the default; the others are the same surface reacting in a different shape, so switching
+ * style never changes what the screen is, only how the music is drawn.
+ */
+enum class WaveStyle(val label: String) {
+    AURORA("Aurora"),
+    PEAKS("Peaks"),
+    BARS("Bars"),
+    ;
+
+    companion object {
+        fun of(index: Int): WaveStyle = entries.getOrElse(index) { AURORA }
+    }
+}
+
 @Composable
 fun WaveLandscape(
     modifier: Modifier = Modifier,
@@ -204,6 +220,10 @@ fun WaveLandscape(
     phase: Float = 0f,
     amplitude: Float = 0.7f,
     stars: Boolean = true,
+    // Live band levels from the audio pipeline, 0 to 1. Null means no audio to follow, and
+    // the surface falls back to its own slow motion so the screen is never dead.
+    levels: FloatArray? = null,
+    style: WaveStyle = WaveStyle.AURORA,
     // When the box does not reach the bottom of the screen, the mesh would end in a hard
     // horizontal cut. Passing the colour behind it fades the last stretch of mesh into
     // that colour instead, so it dissolves rather than stopping.
@@ -223,13 +243,33 @@ fun WaveLandscape(
             // One height field drives the whole drawing: the tall centre hump, a lower
             // hump at roughly a third and two thirds across, and the ripple that moves
             // with the music.
+            // The level at a point across the surface: a band for live audio, or the slow
+            // ripple when there is nothing to follow.
+            val live = levels != null && levels.any { it > 0.015f }
+            fun levelAt(u: Float): Float {
+                val lv = levels
+                if (live && lv != null) {
+                    val t = ((u + 1.35f) / 2.70f).coerceIn(0f, 1f)
+                    val idx = (t * (lv.size - 1)).toInt().coerceIn(0, lv.size - 1)
+                    return lv[idx]
+                }
+                return 0.45f + 0.55f * (0.5f + 0.5f * sin(phase + u * 5.2f))
+            }
+
             fun hump(u: Float): Float {
                 fun g(at: Float, spread: Float): Float {
                     val t = (u - at) / spread
                     return kotlin.math.exp(-(t * t).toDouble()).toFloat()
                 }
                 val ripple = 0.88f + 0.12f * sin(phase + u * 5.2f)
-                return (0.40f + 0.60f * g(0f, 0.55f) + 0.28f * g(0.90f, 0.42f) + 0.28f * g(-0.90f, 0.42f)) * ripple
+                val shape = 0.40f + 0.60f * g(0f, 0.55f) + 0.28f * g(0.90f, 0.42f) + 0.28f * g(-0.90f, 0.42f)
+                val drive = when (style) {
+                    WaveStyle.AURORA -> 0.45f + 1.05f * levelAt(u)
+                    // Peaks: the same surface, driven harder, so the bands stand up.
+                    WaveStyle.PEAKS -> 0.20f + 2.30f * levelAt(u) * levelAt(u)
+                    WaveStyle.BARS -> 0.30f + 1.60f * levelAt(u)
+                }
+                return shape * ripple * drive
             }
 
             // Perspective: far rows shrink towards the centre and squeeze towards the

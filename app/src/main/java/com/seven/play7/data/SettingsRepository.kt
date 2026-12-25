@@ -26,6 +26,8 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     val showAlbumArt: Boolean = true,
     val roundedCorners: Boolean = true,
+    // Which shape the visualiser draws. 0 is the landscape from the mockups, the default.
+    val waveStyle: Int = 0,
     val fontScale: Float = 1f,
     val sortOrder: SortOrder = SortOrder.TITLE_ASC,
     val ignoreShortClips: Boolean = true,
@@ -57,6 +59,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val dynamic = booleanPreferencesKey("dynamic_color")
         val albumArt = booleanPreferencesKey("show_album_art")
         val rounded = booleanPreferencesKey("rounded")
+        val waveStyle = intPreferencesKey("wave_style")
         val fontScale = floatPreferencesKey("font_scale")
         val sort = stringPreferencesKey("sort")
         val ignoreShort = booleanPreferencesKey("ignore_short")
@@ -86,6 +89,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             dynamicColor = p[Keys.dynamic] ?: false,
             showAlbumArt = p[Keys.albumArt] ?: true,
             roundedCorners = p[Keys.rounded] ?: true,
+            waveStyle = p[Keys.waveStyle] ?: 0,
             fontScale = p[Keys.fontScale] ?: 1f,
             sortOrder = runCatching { SortOrder.valueOf(p[Keys.sort] ?: "") }.getOrDefault(SortOrder.TITLE_ASC),
             ignoreShortClips = p[Keys.ignoreShort] ?: true,
@@ -115,6 +119,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setDynamicColor(value: Boolean) = edit { it[Keys.dynamic] = value }
     suspend fun setShowAlbumArt(value: Boolean) = edit { it[Keys.albumArt] = value }
     suspend fun setRoundedCorners(value: Boolean) = edit { it[Keys.rounded] = value }
+    suspend fun setWaveStyle(value: Int) = edit { it[Keys.waveStyle] = value }
     suspend fun setFontScale(value: Float) = edit { it[Keys.fontScale] = value }
     suspend fun setSortOrder(value: SortOrder) = edit { it[Keys.sort] = value.name }
     suspend fun setIgnoreShortClips(value: Boolean) = edit { it[Keys.ignoreShort] = value }

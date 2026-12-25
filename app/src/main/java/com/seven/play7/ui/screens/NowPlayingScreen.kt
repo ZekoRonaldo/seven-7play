@@ -74,9 +74,24 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     val player by playerVm.state.collectAsStateWithLifecycle()
     val library by libraryVm.state.collectAsStateWithLifecycle()
     val track = library.tracks.firstOrNull { it.id == player.trackId }
+    val settingsVm: com.seven.play7.ui.viewmodel.SettingsViewModel = hiltViewModel()
+    val settings by settingsVm.settings.collectAsStateWithLifecycle()
+    // Live band levels from the audio pipeline, so the wave follows the music itself.
+    val levels by com.seven.play7.playback.AudioLevels.levels.collectAsStateWithLifecycle()
+    // The line the song is on, from the same lyrics the Lyrics screen reads.
+    val lyrics = remember(track?.id) { track?.let { com.seven.play7.data.LyricsLoader().load(it) } }
+    val lyricIndex = if (lyrics != null && lyrics.synced && lyrics.lines.isNotEmpty()) {
+        lyrics.lines.indexOfLast { it.timeMs <= player.positionMs }.coerceAtLeast(0)
+    } else {
+        -1
+    }
     NowPlayingContent(
         player = player,
         track = track,
+        waveLevels = levels,
+        waveStyle = com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle),
+        lyricLine = lyrics?.lines?.getOrNull(lyricIndex)?.text,
+        nextLyricLine = lyrics?.lines?.getOrNull(lyricIndex + 1)?.text,
         onCollapse = onCollapse,
         onQueue = { nav.navigate(Routes.QUEUE) },
         onLyrics = { nav.navigate(Routes.LYRICS) },
@@ -110,6 +125,10 @@ fun NowPlayingContent(
     // A frame can hand in its own cover; the app passes nothing and the track's
     // artwork is used.
     artwork: Any? = null,
+    waveLevels: FloatArray? = null,
+    waveStyle: com.seven.play7.ui.components.WaveStyle = com.seven.play7.ui.components.WaveStyle.AURORA,
+    lyricLine: String? = null,
+    nextLyricLine: String? = null,
 ) {
     val c = AuroraTheme.colors
     val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
@@ -220,6 +239,34 @@ fun NowPlayingContent(
                     onClick = onRepeat,
                 )
             }
+            // The lyric line sits just above the visualiser, styled for this screen: the
+            // current line bold at the lyric size, the next one dimmer under it. It is the
+            // same synced lyrics the Lyrics screen reads, so the highlight matches.
+            if (!lyricLine.isNullOrBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    lyricLine,
+                    color = Color.White.copy(alpha = 0.95f),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                )
+                if (!nextLyricLine.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        nextLyricLine,
+                        color = Color.White.copy(alpha = 0.45f),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    )
+                }
+            }
             // The landscape fills everything under the controls and runs off the bottom
             // edge, so the empty navy stretch he flagged is gone.
             // The mockup's wave, and the only one on this screen. It moves while the
@@ -256,6 +303,8 @@ fun NowPlayingContent(
                 height = 320.dp,
                 phase = held,
                 amplitude = swell,
+                levels = waveLevels,
+                style = waveStyle,
             )
         }
     }
