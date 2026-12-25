@@ -28,6 +28,14 @@ import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -103,13 +111,6 @@ fun NowPlayingContent(
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
         // The mockup's glowing wave, behind the artwork and the words. It moves
         // while the track plays and settles when it is paused.
-        // The wave sits in the lower band, behind the words, the way the mockup
-        // draws it: fine lines that move while the track plays.
-        com.seven.play7.ui.components.GlowWave(
-            playing = player.isPlaying,
-            positionMs = player.positionMs,
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.42f).align(Alignment.BottomCenter),
-        )
         if (track != null) {
             // Appearance > Show Album Art. Hidden, the gradient stands on its own
             // and the text keeps the same place.
@@ -198,10 +199,33 @@ fun NowPlayingContent(
                 )
             }
             Spacer(Modifier.weight(1f))
+            // The mockup's wave, and the only one on this screen. It moves while the
+            // track plays and holds still when it is paused; its height follows the
+            // position through the song. Real spectrum data would need the
+            // RECORD_AUDIO permission, which this app does not ask for.
+            val wave = rememberInfiniteTransition(label = "playerWave")
+            val running by wave.animateFloat(
+                initialValue = 0f,
+                targetValue = (2 * Math.PI).toFloat(),
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 4200, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "wavePhase",
+            )
+            var held by remember { mutableFloatStateOf(0f) }
+            if (player.isPlaying) held = running
+            val swell = if (player.isPlaying) {
+                0.30f + 0.10f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
+            } else {
+                0.16f
+            }
             WaveField(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
                 lineCount = 18,
                 height = 130.dp,
+                phase = held,
+                amplitude = swell,
             )
         }
     }
