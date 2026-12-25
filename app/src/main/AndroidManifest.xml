@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Library scanning: the audio permission the app asks for at runtime.
          The spec forbids a network permission, so there is no INTERNET here. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <!-- A dependency (Coil) merges ACCESS_NETWORK_STATE in. The app itself never
+         reads network state and must not carry a network permission, so it is
+         removed here and the built APK is checked for it. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />

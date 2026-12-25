@@ -1,6 +1,9 @@
 package com.seven.play7.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +79,9 @@ fun ForwardChevron(
     )
 }
 
+/** The smallest the Quick Access label may shrink to and still be readable. */
+private const val MinQuickLabelSp = 8f
+
 @Composable
 fun QuickTile(
     icon: com.seven.play7.ui.theme.SevenIcon,
@@ -91,18 +97,40 @@ fun QuickTile(
             modifier = Modifier.clickable(onClick = onClick),
         )
         Box(Modifier.size(6.dp))
-        // One line inside the tile's own width: with a large system font these
-        // labels used to run into each other.
-        Text(
-            label,
-            color = c.textPrimary,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            // The gap matters at a large system font, where the label fills its tile.
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-        )
+        // The label is the real word at every width and font scale. It used to be
+        // one line with an ellipsis, so at 320dp with a large system font it read
+        // "Arti..." and "Alb...". Here the size steps down until the whole word
+        // fits the tile's column, and only stops shrinking at a size still legible.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val available = constraints.maxWidth.toFloat()
+            val base = MaterialTheme.typography.bodyMedium
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val fitted = remember(label, available, base, measurer) {
+                var size = base.fontSize.value
+                var style = base.copy(fontSize = size.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                while (size > MinQuickLabelSp) {
+                    val width = measurer.measure(
+                        text = androidx.compose.ui.text.AnnotatedString(label),
+                        style = style,
+                        maxLines = 1,
+                        softWrap = false,
+                    ).size.width
+                    if (width <= available) break
+                    size -= 0.5f
+                    style = base.copy(fontSize = size.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+                style
+            }
+            Text(
+                label,
+                color = c.textPrimary,
+                style = fitted,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
