@@ -149,7 +149,10 @@ fun NowPlayingContent(
             Icon(
                 Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.07f),
+                // The art slot behind this mark is darker on the playing screen than it was
+                // in 1.0.13, so the same 7% tint read fainter there. 10% puts the mark back
+                // at the strength he approved without turning it into a graphic.
+                tint = Color.White.copy(alpha = 0.10f),
                 modifier = Modifier.size(148.dp),
             )
         }
