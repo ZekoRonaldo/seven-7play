@@ -85,6 +85,19 @@ Written for the person installing the build, not for a changelog reader.
 - One component draws every icon, so a row icon, a Quick Access tile and a tab
   icon cannot drift apart from each other.
 
+## This build (1.0.11)
+35. Search and More now have the bottom bar, like Home and Library. They were the
+    only two tabs you could not leave by tapping a tab.
+36. Set the system font to its largest and open Home on a small phone: the four
+    Quick Access labels read Artists, Albums, Playlists, Folders, whole, with a
+    gap between them. They used to read "Arti..." and "Alb...", then later ran
+    into each other.
+37. Same phone, same large font: the tab labels, the song artist lines, the
+    section titles and the hints under Settings rows all stay whole words. The
+    artist lines and hints step their size down or wrap instead of ending in "...".
+38. The app asks for no network permission at all. Check with any app inspector:
+    there is no INTERNET and no ACCESS_NETWORK_STATE.
+
 ## This build (1.0.10)
 30. Open Search. The title, the search box and the results used to be drawn on
     top of each other, on every build until now. They are stacked properly.

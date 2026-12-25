@@ -123,6 +123,7 @@ fun FittedText(
     color: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
     minSizeSp: Float = 8f,
+    align: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Center,
 ) {
     BoxWithConstraints(modifier) {
         val available = constraints.maxWidth.toFloat()
@@ -149,7 +150,7 @@ fun FittedText(
             style = fitted,
             maxLines = 1,
             softWrap = false,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = align,
             modifier = Modifier.fillMaxWidth(),
         )
     }

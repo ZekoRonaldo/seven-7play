@@ -97,14 +97,15 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text,
+        // A section title is a real label at any font scale: it steps its size down
+        // to stay whole ("Recently Played" was "Recently Play..." at 320dp/1.5x).
+        com.seven.play7.ui.screens.FittedText(
+            text = text,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = c.textPrimary,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
+            minSizeSp = 12f,
+            align = androidx.compose.ui.text.style.TextAlign.Start,
         )
         if (action != null && onAction != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(onClick = onAction)) {
@@ -189,6 +190,7 @@ fun SongRow(
                 color = c.textSecondary,
                 modifier = Modifier.fillMaxWidth(),
                 minSizeSp = 10f,
+                align = androidx.compose.ui.text.style.TextAlign.Start,
             )
         }
         if (trailingText != null) {
