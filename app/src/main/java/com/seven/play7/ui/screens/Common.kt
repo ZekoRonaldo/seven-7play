@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -101,24 +102,29 @@ fun QuickTile(
         // The crop's tile is a pale frosted square with a coloured outline glyph, not a
         // solid gradient block. Tokens: glass card fill, 1 dp white 60% border.
         val shape = RoundedCornerShape(20.dp)
+        // His tiles are near-white frosted cards with a soft shadow under them, so they sit
+        // on the sky instead of tinting it. Flat translucent lavender read as a tint.
         Box(
             Modifier
                 .size(64.dp)
+                .shadow(elevation = 8.dp, shape = shape, clip = false)
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(
-                        listOf(c.glassFill.copy(alpha = 0.75f), c.glassFill.copy(alpha = 0.40f))
+                        listOf(Color(0xFFFBFAFF).copy(alpha = 0.96f), Color(0xFFE9E6FB).copy(alpha = 0.88f))
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.60f), shape)
+                .border(1.dp, Color.White.copy(alpha = 0.75f), shape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
+            // His glyph fills about half the tile; at 30dp the mark inside a 24dp icon box
+            // read noticeably smaller than his.
             Icon(
                 imageVector = icon.glyph,
                 contentDescription = null,
                 tint = tint ?: icon.top,
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier.size(38.dp),
             )
         }
         Box(Modifier.size(6.dp))

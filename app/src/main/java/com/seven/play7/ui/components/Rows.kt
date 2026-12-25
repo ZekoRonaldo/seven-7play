@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -143,7 +143,7 @@ fun Artwork(
         // ("no picture"), never a bare square ("broken picture"). His library has no cover art
         // at all, so this is the permanent state of every row on his phone.
         Icon(
-            Icons.Rounded.MusicNote,
+            Icons.Outlined.MusicNote,
             null,
             tint = c.textPrimary.copy(alpha = 0.5f),
             modifier = Modifier.size(size * 0.45f),
