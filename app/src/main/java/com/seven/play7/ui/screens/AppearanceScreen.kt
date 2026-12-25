@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -70,6 +73,8 @@ fun AppearanceScreen(nav: NavHostController) {
         onBlur = { vm.setBlur(it) },
         onDynamicColor = { vm.setDynamicColor(it) },
         onShowAlbumArt = { vm.setShowAlbumArt(it) },
+        onWaveStyle = { vm.setWaveStyle(it) },
+        onLyricLine = { vm.setLyricLine(it) },
         onRoundedCorners = { vm.setRoundedCorners(it) },
         onFontScale = { vm.setFontScale(it) },
     )
@@ -86,10 +91,13 @@ fun AppearanceContent(
     onBlur: (Boolean) -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     onShowAlbumArt: (Boolean) -> Unit,
+    onWaveStyle: (Int) -> Unit,
+    onLyricLine: (Boolean) -> Unit,
     onRoundedCorners: (Boolean) -> Unit,
     onFontScale: (Float) -> Unit,
 ) {
     val c = AuroraTheme.colors
+    var showStyles by remember { mutableStateOf(false) }
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
@@ -159,6 +167,14 @@ fun AppearanceContent(
                 ToggleRow("Blur Effect", settings.blurEffect, onBlur)
                 ToggleRow("Dynamic Color", settings.dynamicColor, onDynamicColor)
                 ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
+                // The visualiser and its lyric line live here, next to the other two things
+                // that change how the playing screen looks. The row shows the style that is
+                // set, so he can read it without opening the sheet.
+                ValueRow(
+                    stringResource(R.string.visualiser),
+                    com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle).label,
+                ) { showStyles = true }
+                ToggleRow(stringResource(R.string.lyric_line_on_now_playing), settings.lyricLine, onLyricLine)
                 ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
                 Spacer(Modifier.height(18.dp))
                 SectionHeader(stringResource(R.string.font_size))
@@ -175,6 +191,49 @@ fun AppearanceContent(
                 Spacer(Modifier.height(30.dp))
             }
         }
+        if (showStyles) {
+            Dialog(
+                onDismissRequest = { showStyles = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.6f))
+                            .clickable { showStyles = false }
+                    )
+                    WaveStyleSheet(
+                        selected = settings.waveStyle,
+                        levels = null,
+                        onSelect = {
+                            onWaveStyle(it)
+                            showStyles = false
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: String, onClick: () -> Unit) {
+    val c = AuroraTheme.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = c.textPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(value, color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.width(6.dp))
+        Icon(
+            Icons.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = c.textSecondary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

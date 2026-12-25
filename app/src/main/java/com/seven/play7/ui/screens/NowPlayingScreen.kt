@@ -93,8 +93,10 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
         track = track,
         waveLevels = levels,
         waveStyle = com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle),
-        lyricLine = lyrics?.lines?.getOrNull(lyricIndex)?.text,
-        nextLyricLine = lyrics?.lines?.getOrNull(lyricIndex + 1)?.text,
+        // The switch in Appearance turns the line off; when it is off the screen is
+        // exactly the playing screen it was before the lyric line existed.
+        lyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex)?.text else null,
+        nextLyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex + 1)?.text else null,
         onCollapse = onCollapse,
         onQueue = { nav.navigate(Routes.QUEUE) },
         onLyrics = { nav.navigate(Routes.LYRICS) },

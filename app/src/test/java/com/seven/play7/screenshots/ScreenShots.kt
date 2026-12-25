@@ -15,9 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.seven.play7.data.AppSettings
 import com.seven.play7.data.Folder
 import com.seven.play7.data.LyricLine
@@ -220,11 +223,33 @@ class ScreenShots {
                     tab = 0,
                     onTabChange = {}, onBack = {}, onTheme = {}, onAccent = {},
                     onBlur = {}, onDynamicColor = {}, onShowAlbumArt = {},
+                    onWaveStyle = {}, onLyricLine = {},
                     onRoundedCorners = {}, onFontScale = {},
                 )
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/08_appearance.png")
+    }
+
+    // The style sheet as he reaches it: tap Visualiser in Appearance, and the sheet comes up
+    // over that screen. This one taps the row for real rather than composing the sheet beside
+    // the screen, so the picture shows the route he will use.
+    @Test
+    fun appearanceVisualiserSheet() {
+        compose.setContent {
+            Seven7PlayTheme {
+                AppearanceContent(
+                    settings = AppSettings(),
+                    tab = 0,
+                    onTabChange = {}, onBack = {}, onTheme = {}, onAccent = {},
+                    onBlur = {}, onDynamicColor = {}, onShowAlbumArt = {},
+                    onWaveStyle = {}, onLyricLine = {},
+                    onRoundedCorners = {}, onFontScale = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Visualiser").performClick()
+        compose.onRoot().captureScreenRoboImage("build/screenshots/25_appearance_visualiser.png")
     }
 
     @Test

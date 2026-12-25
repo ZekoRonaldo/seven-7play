@@ -28,6 +28,9 @@ data class AppSettings(
     val roundedCorners: Boolean = true,
     // Which shape the visualiser draws. 0 is the landscape from the mockups, the default.
     val waveStyle: Int = 0,
+    // The synced lyric line above the visualiser on the playing screen. On unless he turns
+    // it off, because it is part of the screen he asked for.
+    val lyricLine: Boolean = true,
     val fontScale: Float = 1f,
     val sortOrder: SortOrder = SortOrder.TITLE_ASC,
     val ignoreShortClips: Boolean = true,
@@ -60,6 +63,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val albumArt = booleanPreferencesKey("show_album_art")
         val rounded = booleanPreferencesKey("rounded")
         val waveStyle = intPreferencesKey("wave_style")
+        val lyricLine = booleanPreferencesKey("lyric_line")
         val fontScale = floatPreferencesKey("font_scale")
         val sort = stringPreferencesKey("sort")
         val ignoreShort = booleanPreferencesKey("ignore_short")
@@ -90,6 +94,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             showAlbumArt = p[Keys.albumArt] ?: true,
             roundedCorners = p[Keys.rounded] ?: true,
             waveStyle = p[Keys.waveStyle] ?: 0,
+            lyricLine = p[Keys.lyricLine] ?: true,
             fontScale = p[Keys.fontScale] ?: 1f,
             sortOrder = runCatching { SortOrder.valueOf(p[Keys.sort] ?: "") }.getOrDefault(SortOrder.TITLE_ASC),
             ignoreShortClips = p[Keys.ignoreShort] ?: true,
@@ -120,6 +125,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setShowAlbumArt(value: Boolean) = edit { it[Keys.albumArt] = value }
     suspend fun setRoundedCorners(value: Boolean) = edit { it[Keys.rounded] = value }
     suspend fun setWaveStyle(value: Int) = edit { it[Keys.waveStyle] = value }
+    suspend fun setLyricLine(value: Boolean) = edit { it[Keys.lyricLine] = value }
     suspend fun setFontScale(value: Float) = edit { it[Keys.fontScale] = value }
     suspend fun setSortOrder(value: SortOrder) = edit { it[Keys.sort] = value.name }
     suspend fun setIgnoreShortClips(value: Boolean) = edit { it[Keys.ignoreShort] = value }

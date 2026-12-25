@@ -27,6 +27,7 @@ class SettingsViewModel @Inject constructor(
     fun setShowAlbumArt(value: Boolean) = viewModelScope.launch { repo.setShowAlbumArt(value) }
     fun setRoundedCorners(value: Boolean) = viewModelScope.launch { repo.setRoundedCorners(value) }
     fun setWaveStyle(value: Int) = viewModelScope.launch { repo.setWaveStyle(value) }
+    fun setLyricLine(value: Boolean) = viewModelScope.launch { repo.setLyricLine(value) }
     fun setFontScale(value: Float) = viewModelScope.launch { repo.setFontScale(value) }
     fun setPlaybackSpeed(value: Float) = viewModelScope.launch { repo.setPlaybackSpeed(value) }
     fun setIgnoreShortClips(value: Boolean) = viewModelScope.launch { repo.setIgnoreShortClips(value) }
