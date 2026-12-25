@@ -105,7 +105,8 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 }
-            },
+            }
+            onScan = { vm.refresh() },
             onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onAlbum = { id -> nav.navigate(Routes.album(id)) },
             onArtist = { name -> nav.navigate(Routes.artist(name)) },
@@ -143,6 +144,7 @@ fun LibraryContent(
     onFolder: (String) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    onScan: () -> Unit = {},
     // A song can appear twice (a playlist, a queue), so a row's identity is its
     // position by default, never the track id.
     keyFor: (Int) -> Any = { it },
@@ -196,6 +198,19 @@ fun LibraryContent(
                 subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i_2),
                 action = stringResource(R.string.open_settings),
                 onAction = onOpenSettings,
+                icon = com.seven.play7.ui.theme.SevenIcons.Permissions,
+            )
+            return@Column
+        }
+        // Nothing in the library at all is not the same as nothing matching a filter:
+        // it needs a way forward, the same Scan the Home screen offers.
+        if (state.tracks.isEmpty() && !state.scanning) {
+            EmptyState(
+                title = stringResource(R.string.no_music_yet),
+                subtitle = stringResource(R.string.grant_access_to_your_audio_files_and_sev),
+                action = stringResource(R.string.scan_now),
+                onAction = onScan,
+                icon = com.seven.play7.ui.theme.SevenIcons.Library,
             )
             return@Column
         }

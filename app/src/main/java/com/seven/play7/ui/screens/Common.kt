@@ -107,18 +107,21 @@ fun QuickTile(
 }
 
 @Composable
-fun EmptyState(title: String, subtitle: String, action: String? = null, onAction: (() -> Unit)? = null) {
+fun EmptyState(
+    title: String,
+    subtitle: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    icon: com.seven.play7.ui.theme.SevenIcon = com.seven.play7.ui.theme.SevenIcons.Library,
+) {
     val c = AuroraTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        GlassCard(Modifier.size(84.dp), radius = 28.dp) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.GraphicEq, null, tint = c.accent, modifier = Modifier.size(36.dp))
-            }
-        }
+        // The same colourised tile as every other icon in the app.
+        com.seven.play7.ui.theme.SevenIconTile(icon = icon, size = 72.dp)
         Box(Modifier.size(18.dp))
         Text(title, color = c.textPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Box(Modifier.size(6.dp))

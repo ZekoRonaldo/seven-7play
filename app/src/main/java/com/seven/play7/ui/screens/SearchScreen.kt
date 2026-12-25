@@ -94,6 +94,9 @@ fun SearchContent(
 ) {
     val c = AuroraTheme.colors
     AuroraBackground {
+        // AuroraBackground's content is a Box. Without this Column the title, the
+        // field and the results were all children of it and drew over each other.
+        Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.search), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium)
         }
@@ -131,5 +134,6 @@ fun SearchContent(
             isFavorite = { it.id in favoriteIds },
             onToggleFavorite = onToggleFavorite,
         )
+        }
     }
 }
