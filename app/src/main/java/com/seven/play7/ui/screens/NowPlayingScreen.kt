@@ -232,7 +232,9 @@ fun NowPlayingContent(
                 0.10f
             }
             WaveLandscape(
-                colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
+                // His crop runs cool cyan on the left into white at the centre and warm
+                // orange-red on the right; that spread is what makes it read as lit.
+                colors = listOf(Color(0xFF4FC3FF), Color(0xFFFFFFFF), Color(0xFFFF8A4C)),
                 height = 320.dp,
                 phase = held,
                 amplitude = swell,

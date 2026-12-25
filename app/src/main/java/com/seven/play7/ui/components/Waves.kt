@@ -185,14 +185,14 @@ fun VerticalWaveBars(modifier: Modifier = Modifier, color: Color, height: Dp = 9
 /**
  * The mockup's Now Playing visualiser: a lit wireframe landscape, not a stroked band.
  *
- * His crop shows a floor plane receding to a horizon with a grid converging on the centre,
- * a bright dome rising out of that plane at the middle, thin rays fanning off it, faint
- * stars above, and a white core line where the dome meets the horizon. Everything is drawn
- * wider than the box so the mesh runs off both screen edges instead of ending in a visible
- * cut, and every line is tinted from the same left-to-right gradient the app uses.
+ * His crop is one surface in perspective. A height field makes a tall hump in the middle
+ * with a lower hump either side of it, and every mesh line is displaced by that same field,
+ * so the rows climb the humps and the far rows compress over them instead of a flat grid
+ * with an arc floating above it. Everything is drawn wider than the box, so the mesh runs
+ * off both screen edges instead of ending in a visible cut.
  *
- * [phase] moves the dome's ripple and the star twinkle; [amplitude] (0 to 1) sets how high
- * the dome rises. Both come from playback, so the landscape moves with the music.
+ * [phase] moves the ripple and the star twinkle; [amplitude] (0 to 1) sets how high the
+ * surface rises. Both come from playback, so the landscape moves with the music.
  */
 @Composable
 fun WaveLandscape(
@@ -210,149 +210,108 @@ fun WaveLandscape(
             val w = size.width
             val h = size.height
             val brush = Brush.horizontalGradient(grad)
-            val horizon = h * 0.58f
-            val lift = h * 0.34f * (0.55f + 0.45f * amplitude.coerceIn(0f, 1f))
-            val peakY = horizon - lift
+            val horizon = h * 0.62f
+            val rise = h * 0.46f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f))
+            val depthSpan = h - horizon
 
-            // The dome's top edge: a gaussian hump at the centre with a slow ripple, so it
-            // breathes instead of sitting still.
-            fun domeY(x: Float): Float {
-                val u = (x - w / 2f) / (w * 0.40f)
-                val g = kotlin.math.exp(-(u * u).toDouble()).toFloat()
-                val ripple = 1f + 0.07f * sin(phase + x / w * 7f)
-                return horizon - lift * g * ripple
+            // One height field drives the whole drawing: the tall centre hump, a lower
+            // hump at roughly a third and two thirds across, and the ripple that moves
+            // with the music.
+            fun hump(u: Float): Float {
+                fun g(at: Float, spread: Float): Float {
+                    val t = (u - at) / spread
+                    return kotlin.math.exp(-(t * t).toDouble()).toFloat()
+                }
+                val ripple = 0.88f + 0.12f * sin(phase + u * 5.2f)
+                return (g(0f, 0.30f) + 0.45f * g(0.62f, 0.20f) + 0.45f * g(-0.62f, 0.20f)) * ripple
             }
 
-            // Bloom behind the dome, the light the whole landscape sits in.
-            val bloomCentre = Offset(w / 2f, peakY + lift * 0.35f)
+            // Perspective: far rows shrink towards the centre and squeeze towards the
+            // horizon; the surface flattens as it comes towards the viewer.
+            fun screenX(u: Float, d: Float): Float = w / 2f + u * w * 0.52f * (0.38f + 0.62f * d)
+            fun floorY(d: Float): Float =
+                horizon + depthSpan * kotlin.math.pow(d.toDouble(), 1.6).toFloat()
+            fun surfaceY(u: Float, d: Float): Float =
+                floorY(d) - hump(u) * rise * kotlin.math.pow((1f - d).toDouble(), 1.4).toFloat()
+
+            val peakY = surfaceY(0f, 0.04f)
+            val bloomCentre = Offset(w / 2f, peakY + h * 0.08f)
             drawCircle(
                 brush = Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.55f),
-                        mid.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.50f),
+                        mid.copy(alpha = 0.22f),
                         Color.Transparent,
                     ),
                     center = bloomCentre,
-                    radius = w * 0.62f,
+                    radius = w * 0.55f,
                 ),
-                radius = w * 0.62f,
+                radius = w * 0.55f,
                 center = bloomCentre,
             )
 
-            // The floor: lines converging on the vanishing point under the dome, then
-            // cross lines that bunch up towards the horizon.
-            val vanish = Offset(w / 2f, horizon)
-            val columns = 15
-            for (k in -columns..columns) {
-                val xNear = w / 2f + k * (w / (columns * 0.72f))
-                drawLine(
-                    brush = brush,
-                    start = vanish,
-                    end = Offset(xNear, h + h * 0.12f),
-                    strokeWidth = 1.1f,
-                    alpha = 0.10f,
-                )
-            }
-            val rows = 9
-            for (i in 1..rows) {
-                val t = (i.toFloat() / rows)
-                val y = horizon + (h - horizon) * (t * t)
-                drawLine(
-                    brush = brush,
-                    start = Offset(-w * 0.1f, y),
-                    end = Offset(w * 1.1f, y),
-                    strokeWidth = 1.0f,
-                    alpha = 0.06f + 0.12f * (1f - t),
-                )
+            // Rows across the surface: displaced by the humps, compressed by perspective.
+            val rows = 18
+            for (i in 0..rows) {
+                val d = 0.04f + 0.96f * (i / rows.toFloat())
+                val path = Path()
+                var u = -1.35f
+                path.moveTo(screenX(u, d), surfaceY(u, d))
+                while (u <= 1.35f) {
+                    u += 0.03f
+                    path.lineTo(screenX(u, d), surfaceY(u, d))
+                }
+                drawPath(path, brush, style = Stroke(width = 1.0f), alpha = 0.05f + 0.18f * d)
             }
 
-            // Rays fanning off the dome, wide enough to leave the frame at both ends.
-            val rays = 46
-            for (i in 0..rays) {
-                val t = i / rays.toFloat()
-                val x = -w * 0.25f + t * w * 1.5f
-                val edge = abs(x - w / 2f) / (w * 0.75f)
-                drawLine(
-                    brush = brush,
-                    start = Offset(w / 2f, peakY),
-                    end = Offset(x, h + h * 0.10f),
-                    strokeWidth = 1.0f,
-                    alpha = (0.16f * (1f - edge * 0.75f)).coerceAtLeast(0.03f),
+            // Columns down the surface: the fan that runs off both edges.
+            val cols = 46
+            for (i in 0..cols) {
+                val u = -1.35f + 2.70f * (i / cols.toFloat())
+                val path = Path()
+                var d = 0.04f
+                path.moveTo(screenX(u, d), surfaceY(u, d))
+                while (d <= 1f) {
+                    d += 0.04f
+                    path.lineTo(screenX(u, d), surfaceY(u, d))
+                }
+                val edge = abs(u) / 1.35f
+                drawPath(
+                    path,
+                    brush,
+                    style = Stroke(width = 1.0f),
+                    alpha = (0.22f * (1f - edge * 0.6f)).coerceAtLeast(0.05f),
                 )
             }
 
-            // The dome itself, filled and rimmed: the bright thing the eye lands on.
-            val dome = Path()
-            dome.moveTo(0f, horizon)
-            var x = 0f
-            while (x <= w) {
-                dome.lineTo(x, domeY(x))
-                x += 4f
+            // The hot core along the top of the surface: a wide glow pass, a tinted line,
+            // then the near-white line itself.
+            val core = Path()
+            var u = -1.35f
+            core.moveTo(screenX(u, 0.04f), surfaceY(u, 0.04f))
+            while (u <= 1.35f) {
+                u += 0.02f
+                core.lineTo(screenX(u, 0.04f), surfaceY(u, 0.04f))
             }
-            dome.lineTo(w, horizon)
-            dome.close()
-            drawPath(dome, brush, alpha = 0.12f)
-
-            // The dome is a lit surface, not an outline: a wash from the rim down to the
-            // horizon, with filaments running through it towards the centre.
+            drawPath(core, brush, style = Stroke(width = h * 0.04f, cap = StrokeCap.Round), alpha = 0.30f)
             drawPath(
-                dome,
-                Brush.verticalGradient(
-                    colors = listOf(mid.copy(alpha = 0.42f), mid.copy(alpha = 0.10f), Color.Transparent),
-                    startY = peakY,
-                    endY = horizon,
+                core,
+                Brush.horizontalGradient(grad.map { it.copy(alpha = 0.85f) }),
+                style = Stroke(width = 2.6f, cap = StrokeCap.Round),
+            )
+            drawPath(
+                core,
+                Brush.horizontalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.55f),
+                        Color.White,
+                        Color.White.copy(alpha = 0.55f),
+                    )
                 ),
-            )
-            val filaments = 90
-            for (i in 0..filaments) {
-                val fx = w * i / filaments
-                val edge = abs(fx - w / 2f) / (w * 0.5f)
-                drawLine(
-                    brush = brush,
-                    start = Offset(fx, domeY(fx)),
-                    end = Offset(w / 2f + (fx - w / 2f) * 0.18f, horizon),
-                    strokeWidth = 1.0f,
-                    alpha = (0.26f * (1f - edge * 0.8f)).coerceAtLeast(0.05f),
-                )
-            }
-            // Rays fanning up off the rim, the way his crop draws them.
-            for (i in 0..22) {
-                val t = i / 22f
-                val ang = Math.PI * (0.15 + 0.70 * t)
-                val ex = w / 2f + kotlin.math.cos(ang).toFloat() * w * 0.52f
-                val ey = peakY - kotlin.math.sin(ang).toFloat() * h * 0.30f
-                drawLine(
-                    brush = brush,
-                    start = Offset(w / 2f, peakY),
-                    end = Offset(ex, ey),
-                    strokeWidth = 1.0f,
-                    alpha = 0.10f,
-                )
-            }
-
-            // Glow under the rim, then the rim, then the white core along the horizon.
-            val rim = Path()
-            rim.moveTo(0f, domeY(0f))
-            x = 0f
-            while (x <= w) {
-                rim.lineTo(x, domeY(x))
-                x += 4f
-            }
-            drawPath(rim, brush, style = Stroke(width = h * 0.05f, cap = StrokeCap.Round), alpha = 0.20f)
-            drawPath(rim, brush, style = Stroke(width = 2.0f, cap = StrokeCap.Round), alpha = 0.85f)
-            drawPath(
-                rim,
-                Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White, Color.White.copy(alpha = 0.35f))),
-                style = Stroke(width = 1.6f, cap = StrokeCap.Round),
-            )
-            drawLine(
-                brush = Brush.horizontalGradient(grad.map { it.copy(alpha = 0.55f) }),
-                start = Offset(-w * 0.1f, horizon),
-                end = Offset(w * 1.1f, horizon),
-                strokeWidth = 1.4f,
+                style = Stroke(width = 1.4f, cap = StrokeCap.Round),
             )
 
-            // Faint stars above the horizon. Fixed seed: they twinkle, they do not jump.
+            // Faint stars above the surface. Fixed seed: they twinkle, they do not jump.
             if (stars) {
                 var seed = 20261225L
                 repeat(48) { i ->
