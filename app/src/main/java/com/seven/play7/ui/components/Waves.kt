@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -230,9 +231,9 @@ fun WaveLandscape(
             // horizon; the surface flattens as it comes towards the viewer.
             fun screenX(u: Float, d: Float): Float = w / 2f + u * w * 0.52f * (0.38f + 0.62f * d)
             fun floorY(d: Float): Float =
-                horizon + depthSpan * kotlin.math.pow(d.toDouble(), 1.6).toFloat()
+                horizon + depthSpan * d.toDouble().pow(1.6).toFloat()
             fun surfaceY(u: Float, d: Float): Float =
-                floorY(d) - hump(u) * rise * kotlin.math.pow((1f - d).toDouble(), 1.4).toFloat()
+                floorY(d) - hump(u) * rise * (1f - d).toDouble().pow(1.4).toFloat()
 
             val peakY = surfaceY(0f, 0.04f)
             val bloomCentre = Offset(w / 2f, peakY + h * 0.08f)
