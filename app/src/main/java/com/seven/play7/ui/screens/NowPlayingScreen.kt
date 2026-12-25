@@ -116,6 +116,21 @@ fun NowPlayingContent(
 
     val showArt = track != null && com.seven.play7.ui.theme.LocalShowAlbumArt.current
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
+        // The art slot is never empty navy: the same low-contrast note mark the tiles use
+        // sits in it, large and quiet. It is drawn first, so a cover that loads covers it,
+        // and a track with no cover, or a cover the phone cannot read, shows it instead of
+        // a blank half-screen. That is the normal case for a library with no embedded art.
+        Box(
+            Modifier.fillMaxWidth().fillMaxHeight(0.40f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.07f),
+                modifier = Modifier.size(148.dp),
+            )
+        }
         if (showArt) {
             // Full-bleed art: the cover fills the screen and the scrim fades it to
             // navy. Nothing ends part way down, so there is no edge anywhere, and
@@ -139,24 +154,6 @@ fun NowPlayingContent(
                         )
                     )
             )
-        }
-        // With no cover, the art slot is not left as empty navy: the same low-contrast
-        // note mark the tiles use sits in it, large and quiet, so a missing cover reads as
-        // "no picture" rather than an unfinished screen. That is the normal case for a
-        // library with no embedded art.
-        val artModel = artwork ?: track?.artworkUri
-        if (!showArt || artModel == null) {
-            Box(
-                Modifier.fillMaxWidth().fillMaxHeight(0.40f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.07f),
-                    modifier = Modifier.size(148.dp),
-                )
-            }
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(16.dp))
