@@ -211,8 +211,8 @@ fun WaveLandscape(
             val w = size.width
             val h = size.height
             val brush = Brush.horizontalGradient(grad)
-            val horizon = h * 0.62f
-            val rise = h * 0.46f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f))
+            val horizon = h * 0.58f
+            val rise = h * 0.40f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f))
             val depthSpan = h - horizon
 
             // One height field drives the whole drawing: the tall centre hump, a lower
@@ -224,7 +224,7 @@ fun WaveLandscape(
                     return kotlin.math.exp(-(t * t).toDouble()).toFloat()
                 }
                 val ripple = 0.88f + 0.12f * sin(phase + u * 5.2f)
-                return (g(0f, 0.30f) + 0.45f * g(0.62f, 0.20f) + 0.45f * g(-0.62f, 0.20f)) * ripple
+                return (g(0f, 0.46f) + 0.50f * g(0.66f, 0.34f) + 0.50f * g(-0.66f, 0.34f)) * ripple
             }
 
             // Perspective: far rows shrink towards the centre and squeeze towards the
@@ -252,7 +252,7 @@ fun WaveLandscape(
             )
 
             // Rows across the surface: displaced by the humps, compressed by perspective.
-            val rows = 18
+            val rows = 26
             for (i in 0..rows) {
                 val d = 0.04f + 0.96f * (i / rows.toFloat())
                 val path = Path()
@@ -262,11 +262,11 @@ fun WaveLandscape(
                     u += 0.03f
                     path.lineTo(screenX(u, d), surfaceY(u, d))
                 }
-                drawPath(path, brush, style = Stroke(width = 1.0f), alpha = 0.05f + 0.18f * d)
+                drawPath(path, brush, style = Stroke(width = 1.0f), alpha = 0.10f + 0.30f * d)
             }
 
             // Columns down the surface: the fan that runs off both edges.
-            val cols = 46
+            val cols = 96
             for (i in 0..cols) {
                 val u = -1.35f + 2.70f * (i / cols.toFloat())
                 val path = Path()
@@ -281,7 +281,7 @@ fun WaveLandscape(
                     path,
                     brush,
                     style = Stroke(width = 1.0f),
-                    alpha = (0.22f * (1f - edge * 0.6f)).coerceAtLeast(0.05f),
+                    alpha = (0.30f * (1f - edge * 0.55f)).coerceAtLeast(0.06f),
                 )
             }
 
@@ -294,6 +294,26 @@ fun WaveLandscape(
                 u += 0.02f
                 core.lineTo(screenX(u, 0.04f), surfaceY(u, 0.04f))
             }
+            // The surface below the core is lit, not empty: a wash that fades out as it
+            // comes towards the viewer.
+            val lit = Path()
+            var lx = -1.35f
+            lit.moveTo(screenX(lx, 0.04f), surfaceY(lx, 0.04f))
+            while (lx <= 1.35f) {
+                lx += 0.02f
+                lit.lineTo(screenX(lx, 0.04f), surfaceY(lx, 0.04f))
+            }
+            lit.lineTo(w * 1.6f, h)
+            lit.lineTo(-w * 0.6f, h)
+            lit.close()
+            drawPath(
+                lit,
+                Brush.verticalGradient(
+                    listOf(mid.copy(alpha = 0.20f), mid.copy(alpha = 0.06f), Color.Transparent),
+                    startY = surfaceY(0f, 0.04f),
+                    endY = h,
+                ),
+            )
             drawPath(core, brush, style = Stroke(width = h * 0.04f, cap = StrokeCap.Round), alpha = 0.30f)
             drawPath(
                 core,
