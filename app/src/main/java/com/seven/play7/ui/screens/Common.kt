@@ -99,38 +99,59 @@ fun QuickTile(
         Box(Modifier.size(6.dp))
         // The label is the real word at every width and font scale. It used to be
         // one line with an ellipsis, so at 320dp with a large system font it read
-        // "Arti..." and "Alb...". Here the size steps down until the whole word
-        // fits the tile's column, and only stops shrinking at a size still legible.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val available = constraints.maxWidth.toFloat()
-            val base = MaterialTheme.typography.bodyMedium
-            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-            val fitted = remember(label, available, base, measurer) {
-                var size = base.fontSize.value
-                var style = base.copy(fontSize = size.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                while (size > MinQuickLabelSp) {
-                    val width = measurer.measure(
-                        text = androidx.compose.ui.text.AnnotatedString(label),
-                        style = style,
-                        maxLines = 1,
-                        softWrap = false,
-                    ).size.width
-                    if (width <= available) break
-                    size -= 0.5f
-                    style = base.copy(fontSize = size.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-                style
+        // "Arti..." and "Alb...". The size steps down until the whole word fits,
+        // and the padding keeps neighbouring labels from touching each other.
+        FittedText(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.textPrimary,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+            minSizeSp = MinQuickLabelSp,
+        )
+    }
+}
+
+/**
+ * One line of text that steps its size down until the whole word fits its width,
+ * instead of ending in an ellipsis. Used where a label has to stay readable at a
+ * large system font on a narrow phone: the Quick Access tiles and the tab bar.
+ */
+@Composable
+fun FittedText(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    minSizeSp: Float = 8f,
+) {
+    BoxWithConstraints(modifier) {
+        val available = constraints.maxWidth.toFloat()
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val fitted = remember(text, available, style, minSizeSp, measurer) {
+            var size = style.fontSize.value
+            var candidate = style.copy(fontSize = size.sp)
+            while (size > minSizeSp) {
+                val width = measurer.measure(
+                    text = androidx.compose.ui.text.AnnotatedString(text),
+                    style = candidate,
+                    maxLines = 1,
+                    softWrap = false,
+                ).size.width
+                if (width <= available) break
+                size -= 0.5f
+                candidate = style.copy(fontSize = size.sp)
             }
-            Text(
-                label,
-                color = c.textPrimary,
-                style = fitted,
-                maxLines = 1,
-                softWrap = false,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            candidate
         }
+        Text(
+            text = text,
+            color = color,
+            style = fitted,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

@@ -50,12 +50,15 @@ fun AuroraBottomNav(
     ) {
         NavTab.entries.forEach { tab ->
             val active = tab == selected
+            // An equal share of the bar each, so a large system font on a narrow
+            // phone shrinks the label instead of pushing the last tab off the edge.
             Column(
                 Modifier
+                    .weight(1f)
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (active) tab.icon.top.copy(alpha = 0.16f) else Color.Transparent)
                     .clickable { onSelect(tab) }
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                    .padding(horizontal = 2.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // The same icon object as the rows, at the size the bar needs.
@@ -66,10 +69,11 @@ fun AuroraBottomNav(
                     modifier = Modifier.alpha(if (active) 1f else 0.72f),
                 )
                 Box(Modifier.height(4.dp))
-                Text(
-                    tab.label,
-                    color = if (active) tab.icon.top else c.textSecondary,
+                com.seven.play7.ui.screens.FittedText(
+                    text = tab.label,
                     style = MaterialTheme.typography.labelMedium,
+                    color = if (active) tab.icon.top else c.textSecondary,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
                 )
             }
         }
