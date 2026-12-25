@@ -53,7 +53,15 @@ class NormalWidthHomeScreenShots {
         track(3, "Fix You", "Coldplay", "X&Y"),
     )
 
-    private fun shoot(name: String, fontScale: Float = 1f) {
+    // His library is Latin and Arabic in the same title. A Latin-first title that
+    // ends in Arabic is the case that ran under the duration on the right.
+    private val mixedTracks = listOf(
+        track(11, "Habibi \u062D\u0628\u064A\u0628\u064A", "Amr Diab", "Tamally Maak"),
+        track(12, "Ya Lail \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644", "Sherine", "Sabri Aalil"),
+        track(13, "\u062D\u0628\u064A\u0628\u064A \u064A\u0627 \u0646\u0648\u0631 \u0627\u0644\u0639\u064A\u0646", "Wael Kfoury", "Albi"),
+    )
+
+    private fun shoot(name: String, fontScale: Float = 1f, tracks: List<Track> = sampleTracks) {
         compose.setContent {
             val base = LocalDensity.current
             Seven7PlayTheme(theme = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON) {
@@ -62,8 +70,8 @@ class NormalWidthHomeScreenShots {
                         Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f)) {
                                 HomeContent(
-                                    state = LibraryUiState(tracks = sampleTracks),
-                                    recent = sampleTracks,
+                                    state = LibraryUiState(tracks = tracks),
+                                    recent = tracks,
                                     onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
                                     onFolders = {}, onScan = {}, onPlayTrack = {},
                                 )
@@ -92,4 +100,37 @@ class NormalWidthHomeScreenShots {
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h800dp-xhdpi")
     fun home360LargestFont() = shoot("nw_home_360_150", fontScale = 1.5f)
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
+    fun homeMixedTitles411() = shoot("nw_home_arabic_411", tracks = mixedTracks)
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h800dp-xhdpi")
+    fun homeMixedTitles360() = shoot("nw_home_arabic_360", tracks = mixedTracks)
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
+    fun miniPlayerMixedTitle() {
+        compose.setContent {
+            Seven7PlayTheme(theme = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON) {
+                AuroraBackground {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f))
+                        com.seven.play7.ui.components.MiniPlayer(
+                            title = mixedTracks[1].title,
+                            artist = mixedTracks[1].artist,
+                            artwork = null,
+                            isPlaying = true,
+                            progress = 0.4f,
+                            onToggle = {},
+                            onClick = {},
+                        )
+                        AuroraBottomNav(selected = NavTab.HOME, onSelect = {})
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/nw_mini_arabic_411.png")
+    }
 }
