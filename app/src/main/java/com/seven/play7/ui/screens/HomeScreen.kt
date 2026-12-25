@@ -180,6 +180,18 @@ fun HomeContent(
                 radius = 22.dp,
                 onClick = onLibrary
             ) {
+                // His crop's card is genuinely dark, not frosted like the tiles, but it is
+                // not a flat block either: a warm pink and orange glow bleeds in from its
+                // left edge. Same material, lit from the corner.
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.linearGradient(
+                            colors = listOf(Color(0x55FF9AC1), Color(0x22FFC08A), Color.Transparent),
+                            start = androidx.compose.ui.geometry.Offset.Zero,
+                            end = androidx.compose.ui.geometry.Offset(620f, 380f),
+                        )
+                    )
+                )
                 Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
