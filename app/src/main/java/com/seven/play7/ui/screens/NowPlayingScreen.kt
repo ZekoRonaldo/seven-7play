@@ -204,10 +204,8 @@ fun NowPlayingContent(
                     onClick = onRepeat,
                 )
             }
-            // The mockup keeps the ribbon a compact band in the bottom fifth, with navy
-            // between it and the buttons, so the swing stays small and the band sits at
-            // the bottom of its own box rather than stretching up to the controls.
-            Spacer(Modifier.weight(1f))
+            // The landscape fills everything under the controls and runs off the bottom
+            // edge, so the empty navy stretch he flagged is gone.
             // The mockup's wave, and the only one on this screen. It moves while the
             // track plays and holds still when it is paused; its height follows the
             // position through the song. Real spectrum data would need the

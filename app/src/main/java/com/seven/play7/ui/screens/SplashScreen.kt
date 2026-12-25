@@ -73,22 +73,32 @@ fun SplashScreen(onDone: () -> Unit) {
             Box(Modifier.height(6.dp))
             Text(stringResource(R.string.feel_the_music), color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
             Box(Modifier.weight(1f))
-            WaveLandscape(
-                colors = listOf(Color(0xFF5AB8FF), Color(0xFF9B7BFF), Color(0xFFFF6FB5)),
-                height = 300.dp,
-                phase = phase,
-                amplitude = 0.8f,
-            )
-            Box(Modifier.weight(1f))
-            CircularProgressIndicator(
-                color = Color.White,
-                trackColor = Color.White.copy(alpha = 0.25f),
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(34.dp),
-            )
-            Box(Modifier.height(20.dp))
-            Text(stringResource(R.string.loading_your_library), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyLarge)
-            Box(Modifier.height(48.dp))
+            // The mesh runs to the bottom edge of the screen and dissolves into the navy,
+            // with the spinner and the loading line over it, as his crop shows. A box that
+            // stopped short left a hard horizontal cut across the whole width.
+            Box(Modifier.fillMaxWidth().weight(2f)) {
+                WaveLandscape(
+                    colors = listOf(Color(0xFF5AB8FF), Color(0xFF9B7BFF), Color(0xFFFF6FB5)),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    height = 460.dp,
+                    phase = phase,
+                    amplitude = 0.8f,
+                    fadeBottom = c.playerBottom,
+                )
+                Column(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 44.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        trackColor = Color.White.copy(alpha = 0.25f),
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(34.dp),
+                    )
+                    Box(Modifier.height(20.dp))
+                    Text(stringResource(R.string.loading_your_library), color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }

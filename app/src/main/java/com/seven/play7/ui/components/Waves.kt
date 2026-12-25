@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -203,6 +204,10 @@ fun WaveLandscape(
     phase: Float = 0f,
     amplitude: Float = 0.7f,
     stars: Boolean = true,
+    // When the box does not reach the bottom of the screen, the mesh would end in a hard
+    // horizontal cut. Passing the colour behind it fades the last stretch of mesh into
+    // that colour instead, so it dissolves rather than stopping.
+    fadeBottom: Color? = null,
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     val mid = grad[grad.size / 2]
@@ -307,7 +312,7 @@ fun WaveLandscape(
             for (i in 0..rayCount) {
                 val ru = -1.35f + 2.70f * (i / rayCount.toFloat())
                 val baseY = surfaceY(ru, 0.04f)
-                val len = h * (0.10f + 0.20f * hump(ru))
+                val len = h * (0.08f + 0.16f * hump(ru))
                 drawLine(
                     brush = brush,
                     start = Offset(screenX(ru, 0.04f), baseY),
@@ -345,6 +350,18 @@ fun WaveLandscape(
                 ),
                 style = Stroke(width = 1.4f, cap = StrokeCap.Round),
             )
+
+            if (fadeBottom != null) {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(fadeBottom.copy(alpha = 0f), fadeBottom),
+                        startY = h * 0.70f,
+                        endY = h,
+                    ),
+                    topLeft = Offset(0f, h * 0.70f),
+                    size = Size(w, h * 0.30f),
+                )
+            }
 
             // Faint stars above the surface. Fixed seed: they twinkle, they do not jump.
             if (stars) {
