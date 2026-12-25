@@ -1,7 +1,11 @@
 package com.seven.play7.screenshots
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -13,8 +17,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.seven.play7.R
 import com.seven.play7.data.AppSettings
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
@@ -23,6 +30,7 @@ import com.seven.play7.ui.components.AuroraBottomNav
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.MiniPlayer
 import com.seven.play7.ui.components.NavTab
+import com.seven.play7.ui.screens.GreetingCard
 import com.seven.play7.ui.screens.HomeContent
 import com.seven.play7.ui.screens.LibraryContent
 import com.seven.play7.ui.screens.MoreContent
@@ -85,6 +93,57 @@ class RtlScreenShots {
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/$name.png")
+    }
+
+    /**
+     * Same as [shoot], but at a chosen width and font scale: the narrowest phone in use with
+     * the largest system font, which is where a long string has the least room.
+     */
+    private fun shootAt(name: String, width: Dp, fontScale: Float, content: @Composable () -> Unit) {
+        compose.setContent {
+            val base = LocalDensity.current
+            Seven7PlayTheme(theme = com.seven.play7.ui.theme.AuroraThemeName.DARK_NEON) {
+                CompositionLocalProvider(
+                    LocalDensity provides Density(base.density, fontScale),
+                    LocalLayoutDirection provides LayoutDirection.Rtl,
+                ) {
+                    AuroraBackground {
+                        Box(Modifier.width(width).fillMaxHeight()) { content() }
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/$name.png")
+    }
+
+    @Test
+    fun greetingNarrowLargeFont() = shootAt("rtl_greeting_narrow_large_font", 320.dp, 1.5f) {
+        Column(
+            Modifier.fillMaxSize().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            GreetingCard(R.string.greeting_morning)
+            GreetingCard(R.string.greeting_afternoon)
+            GreetingCard(R.string.greeting_evening)
+            GreetingCard(R.string.greeting_night)
+        }
+    }
+
+    @Test
+    fun homeNarrowLargeFont() = shootAt("rtl_home_narrow_large_font", 320.dp, 1.5f) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                HomeContent(
+                    state = LibraryUiState(tracks = tracks),
+                    recent = tracks,
+                    recentlyAdded = tracks,
+                    mostPlayed = tracks.take(2),
+                    onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                    onFolders = {}, onScan = {}, onPlayTrack = {},
+                )
+            }
+            AuroraBottomNav(selected = NavTab.HOME, onSelect = {})
+        }
     }
 
     @Test

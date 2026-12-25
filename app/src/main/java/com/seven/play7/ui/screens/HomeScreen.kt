@@ -3,6 +3,7 @@ package com.seven.play7.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -168,57 +170,7 @@ fun HomeContent(
                 IconCircle(Icons.Rounded.MoreVert, onClick = onSettings)
             }
         }
-        item {
-            Box(Modifier.fillMaxWidth().height(150.dp)) {
-                Box(
-                    Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(
-                        Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x33A7C4FF), Color(0x55F2B8FF)))
-                    )
-                )
-                WaveField(
-                    colors = listOf(Color(0xFF7FB2FF), Color(0xFFB79BFF), Color(0xFFFFB0D0)),
-                    lineCount = 12,
-                    height = 150.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
-                Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
-                    // The words and the emoji are separate text. Inside one string the
-                    // emoji's glyph is wider than its advance and drew over the last
-                    // letter ("Good Night" + moon) on a narrow phone. Two boxes cannot
-                    // overlap, at any width or font scale.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(greetingWords()),
-                            color = c.textPrimary,
-                            style = MaterialTheme.typography.displayMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Box(Modifier.width(6.dp))
-                        Text(
-                            stringResource(greetingEmoji()),
-                            style = MaterialTheme.typography.displayMedium,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Clip
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.let_s_play_something_great),
-                        color = c.textSecondary,
-                        // An English sentence in a right-to-left layout keeps its own
-                        // direction, so the "!" stays at the end instead of jumping to
-                        // the front.
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            textDirection = androidx.compose.ui.text.style.TextDirection.Content,
-                        ),
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        item { GreetingCard(greetingWords()) }
         item { Spacer(Modifier.height(14.dp)) }
         item {
             GradientCard(
@@ -321,6 +273,70 @@ fun HomeContent(
                     onClick = { onPlayFrom(mostPlayed, index) },
                 )
             }
+        }
+    }
+}
+
+/**
+ * The greeting card, on its own so a frame can render it at any width, font scale and
+ * direction.
+ *
+ * The words are capped to the width the card has left after the emoji, measured from the
+ * card itself. A weight-only cap let a long greeting in a right-to-left layout be measured
+ * without a limit and run off the edge of the screen; a measured cap cannot.
+ */
+@Composable
+internal fun GreetingCard(wordsRes: Int) {
+    val c = AuroraTheme.colors
+    BoxWithConstraints(Modifier.fillMaxWidth().height(150.dp)) {
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val inner = (maxWidth - 16.dp).coerceAtLeast(0.dp)
+        val wordsMax = (inner - (60 * fontScale).dp - 6.dp).coerceAtLeast(0.dp)
+        Box(
+            Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(
+                Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x33A7C4FF), Color(0x55F2B8FF)))
+            )
+        )
+        WaveField(
+            colors = listOf(Color(0xFF7FB2FF), Color(0xFFB79BFF), Color(0xFFFFB0D0)),
+            lineCount = 12,
+            height = 150.dp,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+        Column(Modifier.align(Alignment.TopStart).padding(8.dp).fillMaxWidth()) {
+            // The words and the emoji are separate text. Inside one string the emoji's
+            // glyph is wider than its advance and drew over the last letter ("Good Night"
+            // + moon) on a narrow phone. Two boxes cannot overlap, at any width or font
+            // scale.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(wordsRes),
+                    color = c.textPrimary,
+                    style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = wordsMax)
+                )
+                Box(Modifier.width(6.dp))
+                Text(
+                    stringResource(greetingEmoji()),
+                    style = MaterialTheme.typography.displayMedium,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Clip
+                )
+            }
+            Text(
+                stringResource(R.string.let_s_play_something_great),
+                color = c.textSecondary,
+                // An English sentence in a right-to-left layout keeps its own direction,
+                // so the "!" stays at the end instead of jumping to the front.
+                style = MaterialTheme.typography.titleMedium.copy(
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Content,
+                ),
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
         }
     }
 }
