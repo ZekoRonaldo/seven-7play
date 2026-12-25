@@ -190,7 +190,7 @@ fun LibraryContent(
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.playlists), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary, modifier = Modifier.size(20.dp))
+            com.seven.play7.ui.screens.ForwardChevron(tint = c.textTertiary, size = 20.dp)
         }
         if (showSort) {
             Row(

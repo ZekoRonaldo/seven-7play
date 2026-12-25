@@ -72,7 +72,7 @@ object SevenIcons {
     val Playlists = SevenIcon("Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay, Color(0xFF9BE86B), Color(0xFF2FA85A))
     val Queue = SevenIcon("Queue", Icons.AutoMirrored.Rounded.QueueMusic, Color(0xFFB06BFF), Color(0xFF7322C8))
     val Folders = SevenIcon("Folders", Icons.Rounded.Folder, Color(0xFFFFC24B), Color(0xFFE0761A))
-    val Genres = SevenIcon("Genres", Icons.Rounded.Category, Color(0xFF7FE3D0), Color(0xFF1E9E8B))
+    val Genres = SevenIcon("Genres", Icons.Rounded.MusicNote, Color(0xFF7FE3D0), Color(0xFF1E9E8B))
 
     // Playback tools
     val Equalizer = SevenIcon("Equalizer", Icons.Rounded.Equalizer, Color(0xFF4BD4FF), Color(0xFF1673E6))
