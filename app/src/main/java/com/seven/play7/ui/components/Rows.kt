@@ -103,7 +103,9 @@ fun SectionHeader(
             text = text,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = c.textPrimary,
-            modifier = Modifier.weight(1f),
+            // The end padding keeps the title clear of "See All" when the title
+            // takes the whole line at a large font.
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
             minSizeSp = 12f,
             align = androidx.compose.ui.text.style.TextAlign.Start,
         )
