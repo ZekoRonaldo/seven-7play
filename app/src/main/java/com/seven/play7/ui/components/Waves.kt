@@ -36,6 +36,9 @@ fun WaveField(
     phase: Float = 0f,
     strokeWidth: Dp = 0.9.dp,
     height: Dp = 220.dp,
+    // Where the core sits in the box, from the top. The mockups put the ribbon low in
+    // its own box on Now Playing, so that screen asks for a lower centre.
+    centreFraction: Float = 0.56f,
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     Box(modifier.fillMaxWidth().height(height)) {
@@ -47,7 +50,7 @@ fun WaveField(
 
             fun centre(x: Float): Float {
                 val p = x / w
-                return h * 0.56f +
+                return h * centreFraction +
                     sin((p * 2.1f * PI + phase).toDouble()).toFloat() * h * amplitude * 0.62f +
                     sin((p * 4.6f * PI + phase * 1.6f).toDouble()).toFloat() * h * amplitude * 0.18f
             }
@@ -58,8 +61,11 @@ fun WaveField(
             }
 
             // Soft bloom behind the ribbon, so the band glows rather than sits on the page.
-            repeat(4) { i ->
-                val spread = band(0f) * (2.2f + 1.4f * i)
+            // Seven thin layers with small steps instead of four wide ones: four wide
+            // strokes read as separate bands stacked up the screen, a stack of thin ones
+            // reads as one soft glow.
+            repeat(7) { i ->
+                val spread = band(0f) * (1.15f + 0.45f * i)
                 val path = Path()
                 var x = 0f
                 path.moveTo(0f, centre(0f) - spread)
@@ -70,8 +76,8 @@ fun WaveField(
                 drawPath(
                     path = path,
                     brush = brush,
-                    style = Stroke(width = (band(0f) * (1.6f + 1.1f * i)), cap = StrokeCap.Round),
-                    alpha = 0.17f - 0.03f * i,
+                    style = Stroke(width = (band(0f) * (1.0f + 0.45f * i)), cap = StrokeCap.Round),
+                    alpha = 0.085f - 0.009f * i,
                 )
             }
 
@@ -124,6 +130,13 @@ fun WaveField(
                     val mid = grad.size / 2
                     faded.toMutableList().also { it[mid] = Color.White }
                 }
+            )
+            // A wide soft pass along the core first, so the white line sits inside its
+            // own glow rather than on a flat band.
+            drawPath(
+                core,
+                Brush.horizontalGradient(grad.map { it.copy(alpha = 0.30f) }),
+                style = Stroke(width = band(0f) * 1.1f, cap = StrokeCap.Round),
             )
             drawPath(core, coreBrush, style = Stroke(width = 3.2f, cap = StrokeCap.Round))
         }

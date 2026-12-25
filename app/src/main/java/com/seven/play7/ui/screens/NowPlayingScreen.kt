@@ -235,6 +235,7 @@ fun NowPlayingContent(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
                 lineCount = 18,
                 height = 210.dp,
+                centreFraction = 0.80f,
                 phase = held,
                 amplitude = swell,
             )
