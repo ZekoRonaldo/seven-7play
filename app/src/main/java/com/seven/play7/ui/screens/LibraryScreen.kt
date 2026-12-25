@@ -105,7 +105,7 @@ fun LibraryScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 }
-            }
+            },
             onScan = { vm.refresh() },
             onPlaylists = { nav.navigate(Routes.PLAYLISTS) },
             onAlbum = { id -> nav.navigate(Routes.album(id)) },
