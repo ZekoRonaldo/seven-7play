@@ -71,19 +71,19 @@ class LevelTap : BaseAudioProcessor() {
         AudioLevels.rest()
     }
 
-    override fun queueInput(inputBuffer: ByteBuffer): Boolean {
+    // Media3's processor contract here is "consume the input, write the output": the tap
+    // forwards every byte it reads, so it cannot change what he hears.
+    override fun queueInput(inputBuffer: ByteBuffer) {
         val size = inputBuffer.remaining()
-        if (size == 0) return false
+        if (size == 0) return
         val samples = ByteArray(size)
         inputBuffer.get(samples)
 
-        // Forward the audio unchanged: the tap must be inaudible.
         val out = replaceOutputBuffer(size)
         out.put(samples)
         out.flip()
 
         analyse(samples)
-        return true
     }
 
     private fun analyse(bytes: ByteArray) {
