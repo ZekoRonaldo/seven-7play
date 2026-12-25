@@ -181,6 +181,9 @@ fun FittedText(
             style = fitted,
             maxLines = 1,
             softWrap = false,
+            // Even at the smallest size a very long title can still be wider than the
+            // space it has. It ends in an ellipsis rather than being cut mid-letter.
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             textAlign = align,
             modifier = Modifier.fillMaxWidth(),
         )
