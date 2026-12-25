@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -207,7 +208,14 @@ fun SongRow(
         }
         Artwork(artwork, size = 52.dp)
         Box(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+        // Clipped: a title that ends in a neutral character after Arabic (a pipe, a dash,
+        // an ampersand) can lay that glyph out past the edge of its box, and it used to
+        // reach the duration. Clipping the column makes the gap unbreakable whatever the
+        // title ends with, at any font scale and in either direction.
+        Column(
+            Modifier.weight(1f).clipToBounds(),
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(
                 topLine,
                 color = c.textPrimary,

@@ -29,6 +29,7 @@ import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraBottomNav
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.MiniPlayer
+import com.seven.play7.ui.components.SongRow
 import com.seven.play7.ui.components.NavTab
 import com.seven.play7.ui.screens.GreetingCard
 import com.seven.play7.ui.screens.HomeContent
@@ -114,6 +115,44 @@ class RtlScreenShots {
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/$name.png")
+    }
+
+    /**
+     * The row he photographed on his phone: a long Arabic title ending in Latin and a pipe,
+     * with the duration on the other side. The pipe used to lay out past the end of the
+     * title's box and sit against the time.
+     */
+    @Test
+    fun rowArabicTitleEndingInAPipe() = shoot("rtl_row_arabic_title_then_time") {
+        Column(
+            Modifier.fillMaxSize().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            SongRow(
+                title = "2025 |  \u0623\u063A\u0646\u064A\u0629 \u062A\u0630\u0643\u0627\u0631\u064A\u0629 - \u062D\u0641\u0644\u0629 \u0627\u0644\u0639\u064A\u062F - \u0623\u062D\u0645\u062F \u0627\u0644\u0639\u0648\u0636\u064A & \u0631\u062D\u0645\u0629 \u0645\u062D\u0633\u0646",
+                artist = "\u0623\u062D\u0645\u062F \u0627\u0644\u0639\u0648\u0636\u064A & \u0631\u062D\u0645\u0629 \u0645\u062D\u0633\u0646",
+                artwork = null,
+                trailingText = "3:07",
+                artistFirst = true,
+                container = true,
+            )
+            SongRow(
+                title = "\u0623\u063A\u0646\u064A\u0629 \u062A\u0630\u0643\u0627\u0631\u064A\u0629 - \u062D\u0641\u0644\u0629 \u0627\u0644\u0639\u064A\u062F 2025 |",
+                artist = "Amr Diab",
+                artwork = null,
+                trailingText = "3:07",
+                artistFirst = true,
+                container = true,
+            )
+            SongRow(
+                title = "Starboy \u0646\u062C\u0645 |",
+                artist = "The Weeknd",
+                artwork = null,
+                trailingText = "12:34",
+                artistFirst = true,
+                container = true,
+            )
+        }
     }
 
     @Test
