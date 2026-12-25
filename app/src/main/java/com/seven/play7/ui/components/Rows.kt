@@ -65,11 +65,13 @@ fun SettingRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
+                // Two lines, so a 1.5x system font wraps the hint instead of
+                // cutting it to "Theme, scanni...".
                 Text(
                     subtitle,
                     color = c.textSecondary,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -179,12 +181,14 @@ fun SongRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                artist,
-                color = c.textSecondary,
+            // The artist is the whole name at any font scale: at 320dp with a 1.5x
+            // system font it used to end in an ellipsis ("Imagine Drago...").
+            com.seven.play7.ui.screens.FittedText(
+                text = artist,
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                color = c.textSecondary,
+                modifier = Modifier.fillMaxWidth(),
+                minSizeSp = 10f,
             )
         }
         if (trailingText != null) {
