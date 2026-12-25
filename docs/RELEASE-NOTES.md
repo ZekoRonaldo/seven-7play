@@ -85,6 +85,19 @@ Written for the person installing the build, not for a changelog reader.
 - One component draws every icon, so a row icon, a Quick Access tile and a tab
   icon cannot drift apart from each other.
 
+## This build (1.0.12)
+39. Play a song whose title is Latin with Arabic in it (or Arabic with Latin in
+    it), then look at Recently Played and the mini player. The title now stops
+    before the time and before the play button instead of running into them.
+40. The times on the right of every list now line up in their own column.
+
+- A title ending in Arabic lays out flush at the edge of its space, with no
+  trailing space, so it touched the duration on the right. The duration now holds
+  its own column, with a gap no title can cross. Same fix for the mini player's
+  play button. It applies to every list: Recently Played, Library, Search,
+  albums, artists, folders and playlists.
+- No type size changed in this build.
+
 ## This build (1.0.11)
 35. Search and More now have the bottom bar, like Home and Library. They were the
     only two tabs you could not leave by tapping a tab.

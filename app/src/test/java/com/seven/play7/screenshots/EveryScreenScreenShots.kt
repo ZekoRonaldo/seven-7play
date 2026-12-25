@@ -71,6 +71,16 @@ class EveryScreenScreenShots {
         track(3, "Fix You", "Coldplay", "X&Y"),
     )
 
+    // His library is Latin and Arabic in the same title. A Latin-first title that
+    // ends in Arabic lays out flush at the column edge, so it used to reach the
+    // duration and the mini player's button. This case is here for good.
+    private val mixedTracks = listOf(
+        track(11, "Habibi \u062D\u0628\u064A\u0628\u064A", "Amr Diab", "Tamally Maak"),
+        track(12, "Ya Lail Ya Lail Ya Lail \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644 \u064A\u0627 \u0644\u064A\u0644", "Sherine", "Sabri Aalil"),
+        track(13, "\u0623\u063A\u0646\u064A\u0629 \u0637\u0648\u064A\u0644\u0629 \u062C\u062F\u0627 \u0644\u0644\u063A\u0627\u064A\u0629 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0645\u062E\u062A\u0644\u0641", "Fairuz", "Album"),
+        track(14, "This Is A Very Long Latin Title That Should End In An Ellipsis", "Someone", "Album"),
+    )
+
     private fun shoot(name: String, fontScale: Float = 1f, content: @Composable () -> Unit) {
         compose.setContent {
             val base = LocalDensity.current
@@ -146,6 +156,30 @@ class EveryScreenScreenShots {
                 ),
                 onPick = {}, onCreate = {}, onDismiss = {},
             )
+        }
+    }
+
+    @Test
+    fun recentlyPlayedWithMixedTitles() = shoot("18_mixed_titles_home") {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                HomeContent(
+                    state = LibraryUiState(tracks = mixedTracks),
+                    recent = mixedTracks,
+                    onMenu = {}, onSearch = {}, onSettings = {}, onLibrary = {},
+                    onFolders = {}, onScan = {}, onPlayTrack = {},
+                )
+            }
+            MiniPlayer(
+                title = mixedTracks[1].title,
+                artist = mixedTracks[1].artist,
+                artwork = null,
+                isPlaying = true,
+                progress = 0.4f,
+                onToggle = {},
+                onClick = {},
+            )
+            AuroraBottomNav(selected = NavTab.HOME, onSelect = {})
         }
     }
 
