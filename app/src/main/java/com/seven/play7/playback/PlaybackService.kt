@@ -31,6 +31,7 @@ class PlaybackService : MediaSessionService() {
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate,
     )
     private val balanceProcessor = BalanceAudioProcessor()
+    private val levelTap = LevelTap()
 
     override fun onCreate() {
         super.onCreate()
@@ -42,7 +43,7 @@ class PlaybackService : MediaSessionService() {
                 enableOffloadCustomPlaybackParams: Boolean,
             ): androidx.media3.exoplayer.audio.AudioSink? {
                 return DefaultAudioSink.Builder(context)
-                    .setAudioProcessorChain(DefaultAudioSink.DefaultAudioProcessorChain(balanceProcessor))
+                    .setAudioProcessorChain(DefaultAudioSink.DefaultAudioProcessorChain(levelTap, balanceProcessor))
                     .build()
             }
         }
