@@ -193,7 +193,7 @@ private fun BandSlider(
                 },
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                val trackW = 8f
+                val trackW = 18f
                 val cx = size.width / 2f
                 drawLine(
                     color = c.sliderTrack,
@@ -204,6 +204,15 @@ private fun BandSlider(
                 )
                 val fraction = ((value - min).toFloat() / span).coerceIn(0f, 1f)
                 val y = size.height * (1f - fraction)
+                // The filled part glows, like the horizontal sliders.
+                drawLine(
+                    brush = Brush.verticalGradient(listOf(Color(0xFF5B8CFF), Color(0xFF8C71FC))),
+                    start = Offset(cx, size.height),
+                    end = Offset(cx, y),
+                    strokeWidth = trackW * 2.4f,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    alpha = 0.20f,
+                )
                 drawLine(
                     brush = Brush.verticalGradient(listOf(Color(0xFF5B8CFF), Color(0xFF8C71FC))),
                     start = Offset(cx, size.height),
@@ -211,8 +220,9 @@ private fun BandSlider(
                     strokeWidth = trackW,
                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
                 )
-                drawCircle(Color.White, radius = 13f, center = Offset(cx, y))
-                drawCircle(c.accent, radius = 9f, center = Offset(cx, y))
+                // Large white thumb, as in the mockup.
+                drawCircle(c.accent.copy(alpha = 0.25f), radius = 34f, center = Offset(cx, y))
+                drawCircle(Color.White, radius = 22f, center = Offset(cx, y))
             }
         }
         Spacer(Modifier.height(8.dp))
