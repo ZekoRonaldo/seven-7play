@@ -162,4 +162,11 @@
     <string name="recently_added">Recently Added</string>
     <string name="most_played">Most Played</string>
     <string name="genres">Genres</string>
+    <string name="visualiser_style">Visualiser style</string>
+    <string name="default_label">Default</string>
+    <string name="selected">Selected</string>
+    <string name="use">Use</string>
+    <string name="wave_style_aurora_desc">The landscape from the design: a lit mesh that rises with the music.</string>
+    <string name="wave_style_peaks_desc">The same surface, driven harder, so the bands stand up as peaks.</string>
+    <string name="wave_style_bars_desc">The same mesh as a floor of bars, one per band, rising with the music.</string>
 </resources>
