@@ -74,6 +74,8 @@ fun MiniPlayer(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            // The gap keeps a title that ends in Arabic off the button.
+            Spacer(Modifier.width(10.dp))
             Box(
                 Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(onClick = onToggle),
                 contentAlignment = Alignment.Center,

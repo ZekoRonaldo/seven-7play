@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -196,7 +197,19 @@ fun SongRow(
             )
         }
         if (trailingText != null) {
-            Text(trailingText, color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
+            // The time keeps its own column: a gap the title cannot cross, and a
+            // fixed width so times line up down the list. A title that ends in
+            // Arabic used to reach the column edge and touch the time, because a
+            // bidi line ends flush with no trailing space to separate them.
+            Box(Modifier.width(12.dp))
+            Text(
+                trailingText,
+                color = c.textSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.widthIn(min = 44.dp),
+            )
         }
         if (trailing != null) trailing()
     }
