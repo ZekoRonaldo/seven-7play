@@ -249,9 +249,14 @@ fun WaveLandscape(
             fun levelAt(u: Float): Float {
                 val lv = levels
                 if (live && lv != null) {
-                    val t = ((u + 1.35f) / 2.70f).coerceIn(0f, 1f)
-                    val idx = (t * (lv.size - 1)).toInt().coerceIn(0, lv.size - 1)
-                    return lv[idx]
+                    // Interpolate between neighbouring bands: five bands read as five steps
+                    // across the width, and a stepped surface looks like a fault, not music.
+                    val t = ((u + 1.35f) / 2.70f).coerceIn(0f, 1f) * (lv.size - 1)
+                    val i = t.toInt().coerceIn(0, lv.size - 1)
+                    val j = (i + 1).coerceAtMost(lv.size - 1)
+                    val f = t - i
+                    val smooth = f * f * (3f - 2f * f)
+                    return lv[i] * (1f - smooth) + lv[j] * smooth
                 }
                 return 0.45f + 0.55f * (0.5f + 0.5f * sin(phase + u * 5.2f))
             }
@@ -313,6 +318,37 @@ fun WaveLandscape(
                 center = Offset(w / 2f, peakY),
             )
 
+            if (style == WaveStyle.BARS) {
+                // Bars: the same floor and the same light, but each band is a standing bar
+                // rather than a hump, so the three styles are genuinely three pictures.
+                val bars = 26
+                for (i in 0..bars) {
+                    val u = -1.30f + 2.60f * (i / bars.toFloat())
+                    val level = levelAt(u)
+                    val baseY = floorY(1f)
+                    val topY = baseY - (h * 0.62f) * level - h * 0.04f
+                    val bx = screenX(u, 1f)
+                    val width = (w / bars) * 0.42f
+                    drawLine(
+                        brush = brush,
+                        start = Offset(bx, baseY),
+                        end = Offset(bx, topY),
+                        strokeWidth = width,
+                        alpha = 0.55f,
+                    )
+                    drawLine(
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.0f)),
+                            startY = topY,
+                            endY = topY + h * 0.10f,
+                        ),
+                        start = Offset(bx, topY),
+                        end = Offset(bx, topY + h * 0.10f),
+                        strokeWidth = width,
+                        alpha = 0.9f,
+                    )
+                }
+            } else {
             // Rows across the surface: displaced by the humps, compressed by perspective.
             val rows = 54
             for (i in 0..rows) {
@@ -390,6 +426,8 @@ fun WaveLandscape(
                 ),
                 style = Stroke(width = 1.4f, cap = StrokeCap.Round),
             )
+
+            }
 
             if (fadeBottom != null) {
                 drawRect(

@@ -97,6 +97,13 @@ fun WaveStyleSheet(
                                 Text(stringResource(R.string.default_label), color = Color.White, style = MaterialTheme.typography.labelSmall)
                             }
                         }
+                        Box(Modifier.weight(1f))
+                        Text(
+                            if (isSelected) stringResource(R.string.selected) else stringResource(R.string.use),
+                            color = if (isSelected) Color(0xFF9B8BFF) else Color.White.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                     Text(
                         stringResource(styleDescription(style)),
@@ -104,12 +111,6 @@ fun WaveStyleSheet(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Text(
-                    if (isSelected) stringResource(R.string.selected) else stringResource(R.string.use),
-                    color = if (isSelected) Color(0xFF9B8BFF) else Color.White.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
             }
         }
         Box(Modifier.height(8.dp))
