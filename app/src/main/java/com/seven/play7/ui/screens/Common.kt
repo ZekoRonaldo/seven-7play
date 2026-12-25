@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -125,7 +126,14 @@ fun QuickTile(
             // own shape (SrcIn), which gives that depth without a bevel or a shine.
             val base = tint ?: icon.top
             Box(
-                Modifier.size(38.dp).drawWithContent {
+                Modifier
+                    .size(38.dp)
+                    // The blend has to happen inside its own layer, or SrcIn paints the
+                    // whole square instead of only the glyph's pixels.
+                    .graphicsLayer {
+                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                    }
+                    .drawWithContent {
                     drawContent()
                     drawRect(
                         brush = Brush.verticalGradient(
