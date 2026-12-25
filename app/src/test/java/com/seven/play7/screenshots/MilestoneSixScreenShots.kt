@@ -46,10 +46,10 @@ class MilestoneSixScreenShots {
     val compose = createComposeRule()
 
     private fun track(id: Long, title: String, artist: String, album: String) = Track(
-        id, title, artist, album, (id + 10).toInt(), 204_000,
+        id, title, artist, album, id + 10, 204_000L,
         Uri.parse("content://media/external/audio/media/$id"),
         "/storage/emulated/0/Music/$title.mp3", "/storage/emulated/0/Music",
-        id.toInt(), 2017, "audio/mpeg", 320_000, 44_100, 8_500_000, "Rock",
+        id.toInt(), 2017, "audio/mpeg", 320_000, 44_100, 8_500_000L, "Rock",
     )
 
     private val sampleTracks = listOf(
