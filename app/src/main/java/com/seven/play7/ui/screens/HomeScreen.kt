@@ -209,7 +209,11 @@ fun HomeContent(
                         color = c.textSecondary,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        // An English sentence in a right-to-left layout keeps its own
+                        // direction, so the "!" stays at the end instead of jumping to
+                        // the front.
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Content,
                     )
                 }
             }
@@ -234,7 +238,13 @@ fun HomeContent(
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.your_music), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text(pluralStringResource(R.plurals.song_count_plain, state.tracks.size, state.tracks.size), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            pluralStringResource(R.plurals.song_count_plain, state.tracks.size, state.tracks.size),
+                            color = Color.White.copy(alpha = 0.85f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            // "3 songs", not "songs 3", when the phone runs right to left.
+                            textDirection = androidx.compose.ui.text.style.TextDirection.Content,
+                        )
                     }
                     IconCircle(Icons.Rounded.ChevronRight, tint = Color.White, size = 36.dp, mirrorInRtl = true)
                 }
