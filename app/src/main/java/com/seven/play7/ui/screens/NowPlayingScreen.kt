@@ -204,7 +204,8 @@ fun NowPlayingContent(
                     onClick = onRepeat,
                 )
             }
-            Spacer(Modifier.weight(1f))
+            // The wave fills everything under the controls, as the mockup shows: it is
+            // the bottom of the screen, not a strip pinned to the edge.
             // The mockup's wave, and the only one on this screen. It moves while the
             // track plays and holds still when it is paused; its height follows the
             // position through the song. Real spectrum data would need the
@@ -231,7 +232,7 @@ fun NowPlayingContent(
             WaveField(
                 colors = listOf(Color(0xFF57C8FF), Color(0xFF8C71FC), Color(0xFFFF7BD1)),
                 lineCount = 18,
-                height = 190.dp,
+                modifier = Modifier.weight(1f),
                 phase = held,
                 amplitude = swell,
             )

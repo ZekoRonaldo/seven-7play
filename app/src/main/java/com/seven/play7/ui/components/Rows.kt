@@ -1,6 +1,7 @@
 package com.seven.play7.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -168,12 +169,34 @@ fun SongRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
     leading: @Composable (() -> Unit)? = null,
+    // The Home crop puts the artist on the bold top line with the title under it; the
+    // Queue crop does the opposite, and the type tokens ("row title 17 sp Medium,
+    // secondary 14 sp") back the title-first form. Each list follows its own crop.
+    artistFirst: Boolean = false,
+    // Home's rows sit in their own soft container, as its crop shows. Rows elsewhere
+    // sit on their panel, so this is opt-in. No blur on a list row, ever.
+    container: Boolean = false,
 ) {
     val c = AuroraTheme.colors
+    val rowShape = RoundedCornerShape(20.dp)
+    // A row with no artist tag keeps its title on the bold line: never a bold
+    // "Unknown artist" repeated down the whole list.
+    val hasArtist = artist.isNotBlank() && !artist.equals("Unknown artist", ignoreCase = true)
+    val topLine = if (artistFirst && hasArtist) artist else title
+    val secondLine: String? = when {
+        !artistFirst -> artist
+        hasArtist -> title
+        else -> null
+    }
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(rowShape)
+            .then(
+                if (container) {
+                    Modifier.background(c.cardFill).border(1.dp, c.glassBorder, rowShape)
+                } else Modifier
+            )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 7.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -186,23 +209,25 @@ fun SongRow(
         Box(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
-                title,
+                topLine,
                 color = c.textPrimary,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // The artist is the whole name at any font scale: at 320dp with a 1.5x
+            // The second line is the whole name at any font scale: at 320dp with a 1.5x
             // system font it used to end in an ellipsis ("Imagine Drago...").
-            com.seven.play7.ui.screens.FittedText(
-                text = artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.textSecondary,
-                modifier = Modifier.fillMaxWidth(),
-                minSizeSp = 10f,
-                align = androidx.compose.ui.text.style.TextAlign.Start,
-            )
+            if (secondLine != null) {
+                com.seven.play7.ui.screens.FittedText(
+                    text = secondLine,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.textSecondary,
+                    modifier = Modifier.fillMaxWidth(),
+                    minSizeSp = 10f,
+                    align = androidx.compose.ui.text.style.TextAlign.Start,
+                )
+            }
         }
         if (trailingText != null) {
             // The time keeps its own column: a gap the title cannot cross, and a

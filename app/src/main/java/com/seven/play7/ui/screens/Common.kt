@@ -1,5 +1,7 @@
 package com.seven.play7.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.remember
@@ -20,7 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -91,11 +97,29 @@ fun QuickTile(
 ) {
     val c = AuroraTheme.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        com.seven.play7.ui.theme.SevenIconTile(
-            icon = icon,
-            size = 64.dp,
-            modifier = Modifier.clickable(onClick = onClick),
-        )
+        // The crop's tile is a pale frosted square with a coloured outline glyph, not a
+        // solid gradient block. Tokens: glass card fill, 1 dp white 60% border.
+        val shape = RoundedCornerShape(20.dp)
+        Box(
+            Modifier
+                .size(64.dp)
+                .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(c.glassFill.copy(alpha = 0.75f), c.glassFill.copy(alpha = 0.40f))
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.60f), shape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon.glyph,
+                contentDescription = null,
+                tint = icon.top,
+                modifier = Modifier.size(30.dp),
+            )
+        }
         Box(Modifier.size(6.dp))
         // The label is the real word at every width and font scale. It used to be
         // one line with an ellipsis, so at 320dp with a large system font it read
