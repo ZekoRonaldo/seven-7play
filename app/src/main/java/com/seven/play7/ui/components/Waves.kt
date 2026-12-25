@@ -224,7 +224,7 @@ fun WaveLandscape(
                     return kotlin.math.exp(-(t * t).toDouble()).toFloat()
                 }
                 val ripple = 0.88f + 0.12f * sin(phase + u * 5.2f)
-                return (g(0f, 0.46f) + 0.50f * g(0.66f, 0.34f) + 0.50f * g(-0.66f, 0.34f)) * ripple
+                return (0.40f + 0.60f * g(0f, 0.55f) + 0.28f * g(0.90f, 0.42f) + 0.28f * g(-0.90f, 0.42f)) * ripple
             }
 
             // Perspective: far rows shrink towards the centre and squeeze towards the
@@ -254,7 +254,7 @@ fun WaveLandscape(
             )
 
             // Rows across the surface: displaced by the humps, compressed by perspective.
-            val rows = 26
+            val rows = 54
             for (i in 0..rows) {
                 val d = 0.04f + 0.96f * (i / rows.toFloat())
                 val path = Path()
@@ -264,7 +264,7 @@ fun WaveLandscape(
                     u += 0.03f
                     path.lineTo(screenX(u, d), surfaceY(u, d))
                 }
-                drawPath(path, brush, style = Stroke(width = 1.1f), alpha = 0.18f + 0.42f * d)
+                drawPath(path, brush, style = Stroke(width = 0.8f), alpha = 0.16f + 0.44f * d)
             }
 
             // Columns down the surface: the fan that runs off both edges.
@@ -282,8 +282,8 @@ fun WaveLandscape(
                 drawPath(
                     path,
                     brush,
-                    style = Stroke(width = 1.0f),
-                    alpha = (0.44f * (1f - edge * 0.50f)).coerceAtLeast(0.10f),
+                    style = Stroke(width = 0.8f),
+                    alpha = (0.40f * (1f - edge * 0.50f)).coerceAtLeast(0.10f),
                 )
             }
 
@@ -311,27 +311,9 @@ fun WaveLandscape(
                 u += 0.02f
                 core.lineTo(screenX(u, 0.04f), surfaceY(u, 0.04f))
             }
-            // The surface below the core is lit, not empty: a wash that fades out as it
-            // comes towards the viewer.
-            val lit = Path()
-            var lx = -1.35f
-            lit.moveTo(screenX(lx, 0.04f), surfaceY(lx, 0.04f))
-            while (lx <= 1.35f) {
-                lx += 0.02f
-                lit.lineTo(screenX(lx, 0.04f), surfaceY(lx, 0.04f))
-            }
-            lit.lineTo(w * 1.6f, h)
-            lit.lineTo(-w * 0.6f, h)
-            lit.close()
-            drawPath(
-                lit,
-                Brush.verticalGradient(
-                    listOf(mid.copy(alpha = 0.34f), mid.copy(alpha = 0.12f), Color.Transparent),
-                    startY = surfaceY(0f, 0.04f),
-                    endY = h,
-                ),
-            )
-            drawPath(core, brush, style = Stroke(width = h * 0.04f, cap = StrokeCap.Round), alpha = 0.30f)
+            // No fill anywhere: his surface is dark between the lines and every bit of its
+            // light comes from the strokes. A translucent fill is what made it milky.
+            drawPath(core, brush, style = Stroke(width = h * 0.035f, cap = StrokeCap.Round), alpha = 0.22f)
             drawPath(
                 core,
                 Brush.horizontalGradient(grad.map { it.copy(alpha = 0.85f) }),
