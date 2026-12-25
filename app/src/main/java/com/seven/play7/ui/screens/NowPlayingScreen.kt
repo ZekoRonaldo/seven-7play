@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MoreVert
@@ -38,6 +39,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,8 +50,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +66,7 @@ import com.seven.play7.data.formatDuration
 import com.seven.play7.nav.Routes
 import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.IconCircle
+import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveLandscape
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.data.Track
@@ -81,6 +87,8 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     val settings by settingsVm.settings.collectAsStateWithLifecycle()
     // Live band levels from the audio pipeline, so the wave follows the music itself.
     val levels by com.seven.play7.playback.AudioLevels.levels.collectAsStateWithLifecycle()
+    val sleepRemaining by playerVm.sleepRemainingMs.collectAsStateWithLifecycle()
+    val sleepLabel by playerVm.sleepLabel.collectAsStateWithLifecycle()
     // The line the song is on, from the same lyrics the Lyrics screen reads.
     val lyrics = remember(track?.id) { track?.let { com.seven.play7.data.LyricsLoader().load(it) } }
     val lyricIndex = if (lyrics != null && lyrics.synced && lyrics.lines.isNotEmpty()) {
@@ -97,6 +105,11 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
         // exactly the playing screen it was before the lyric line existed.
         lyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex)?.text else null,
         nextLyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex + 1)?.text else null,
+        sleepRemainingMs = sleepRemaining,
+        sleepLabel = sleepLabel,
+        onSleepStart = { playerVm.startSleepTimer(it) },
+        onSleepEndOfTrack = { playerVm.startSleepTimer(0, endOfTrack = true) },
+        onSleepCancel = { playerVm.cancelSleepTimer() },
         onCollapse = onCollapse,
         onQueue = { nav.navigate(Routes.QUEUE) },
         onLyrics = { nav.navigate(Routes.LYRICS) },
@@ -134,8 +147,16 @@ fun NowPlayingContent(
     waveStyle: com.seven.play7.ui.components.WaveStyle = com.seven.play7.ui.components.WaveStyle.AURORA,
     lyricLine: String? = null,
     nextLyricLine: String? = null,
+    // The one sleep timer, from the shared controller, so this button and Settings agree.
+    sleepRemainingMs: Long = 0L,
+    sleepLabel: String? = null,
+    onSleepStart: (Int) -> Unit = {},
+    onSleepEndOfTrack: () -> Unit = {},
+    onSleepCancel: () -> Unit = {},
 ) {
     val c = AuroraTheme.colors
+    var showSleepPicker by remember { mutableStateOf(false) }
+    var visualiserExpanded by remember { mutableStateOf(false) }
     val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
 
     val showArt = track != null && com.seven.play7.ui.theme.LocalShowAlbumArt.current
@@ -181,6 +202,36 @@ fun NowPlayingContent(
                         )
                     )
             )
+        }
+        // His crop runs cool cyan on the left into white at the centre and warm orange-red on
+        // the right; that spread is what makes it read as lit. His surface stays saturated
+        // blue-violet with a white-hot core, so the surface gradient carries no white stop:
+        // the white belongs to the core. The expanded visualiser uses the same four colours.
+        val waveColors = listOf(
+            Color(0xFF3FB6FF), Color(0xFF8C71FC), Color(0xFFFF7BD1), Color(0xFFFF8A4C),
+        )
+        // The mockup's wave, and the only one on this screen. It moves while the
+        // track plays and holds still when it is paused; its height follows the
+        // position through the song. Real spectrum data would need the
+        // RECORD_AUDIO permission, which this app does not ask for.
+        val wave = rememberInfiniteTransition(label = "playerWave")
+        val running by wave.animateFloat(
+            initialValue = 0f,
+            targetValue = (2 * Math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "wavePhase",
+        )
+        // The phase is remembered rather than written during composition, so the
+        // wave holds where it stopped when he pauses instead of snapping back.
+        var held by remember { mutableFloatStateOf(0f) }
+        LaunchedEffect(player.isPlaying, running) { if (player.isPlaying) held = running }
+        val swell = if (player.isPlaying) {
+            0.16f + 0.05f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
+        } else {
+            0.10f
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(16.dp))
@@ -246,95 +297,227 @@ fun NowPlayingContent(
                     tint = if (player.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) c.seekAccentColor() else Color.White,
                     onClick = onRepeat,
                 )
+                // Sleep timer, where he is when he wants it. It shows the countdown once it
+                // is running, and it is the same timer Settings shows.
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape)
+                        .background(if (sleepLabel != null) c.accent.copy(alpha = 0.20f) else Color.Transparent)
+                        .testTag("sleep_timer_button")
+                        .clickable { showSleepPicker = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (sleepRemainingMs > 0) {
+                        Text(
+                            sleepClock(sleepRemainingMs),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.Bedtime,
+                            contentDescription = "Sleep timer",
+                            tint = if (sleepLabel != null) c.seekAccentColor() else Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
             }
-            // The lyric line sits just above the visualiser, styled for this screen: the
-            // current line bold at the lyric size, the next one dimmer under it. It is the
-            // same synced lyrics the Lyrics screen reads, so the highlight matches.
+            // The lyric line sits just above the visualiser, styled for this screen.
             if (!lyricLine.isNullOrBlank()) {
                 Spacer(Modifier.height(10.dp))
-                // A lyric line is never cut: it wraps to as many lines as it needs at the
-                // design size, and the type steps down only when the line would run past
-                // three lines. The box is inset far enough that a wrapped line reads as
-                // centred under the title rather than as a ragged left edge.
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 26.dp)) {
-                    val measurer = rememberTextMeasurer()
-                    val width = constraints.maxWidth
-                    val base = MaterialTheme.typography.headlineMedium
-                    val steps = listOf(
-                        base,
-                        MaterialTheme.typography.titleLarge,
-                        MaterialTheme.typography.titleMedium,
-                        MaterialTheme.typography.bodyLarge,
-                    )
-                    val fitted = steps.firstOrNull { step ->
-                        measurer.measure(
-                            text = lyricLine,
-                            style = step.copy(fontWeight = FontWeight.Bold),
-                            maxLines = Int.MAX_VALUE,
-                            constraints = Constraints(maxWidth = width),
-                        ).lineCount <= 3
-                    } ?: steps.last()
-                    Text(
-                        lyricLine,
-                        color = Color.White.copy(alpha = 0.95f),
-                        style = fitted,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (!nextLyricLine.isNullOrBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        nextLyricLine,
-                        color = Color.White.copy(alpha = 0.45f),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp),
-                    )
-                }
+                LyricBlock(lyricLine, nextLyricLine)
             }
             // The landscape fills everything under the controls and runs off the bottom
             // edge, so the empty navy stretch he flagged is gone.
-            // The mockup's wave, and the only one on this screen. It moves while the
-            // track plays and holds still when it is paused; its height follows the
-            // position through the song. Real spectrum data would need the
-            // RECORD_AUDIO permission, which this app does not ask for.
-            val wave = rememberInfiniteTransition(label = "playerWave")
-            val running by wave.animateFloat(
-                initialValue = 0f,
-                targetValue = (2 * Math.PI).toFloat(),
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 4200, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-                label = "wavePhase",
-            )
-            // The phase is remembered rather than written during composition, so the
-            // wave holds where it stopped when he pauses instead of snapping back.
-            var held by remember { mutableFloatStateOf(0f) }
-            LaunchedEffect(player.isPlaying, running) { if (player.isPlaying) held = running }
-            val swell = if (player.isPlaying) {
-                0.16f + 0.05f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
-            } else {
-                0.10f
-            }
             WaveLandscape(
-                // His crop runs cool cyan on the left into white at the centre and warm
-                // orange-red on the right; that spread is what makes it read as lit.
-                // His surface stays saturated blue-violet with a white-hot core, so the
-                // surface gradient carries no white stop: the white belongs to the core.
-                colors = listOf(
-                    Color(0xFF3FB6FF), Color(0xFF8C71FC), Color(0xFFFF7BD1), Color(0xFFFF8A4C),
-                ),
+                // Tapping the wave is how it fills the screen; tapping it again comes back.
+                modifier = Modifier.testTag("visualiser").clickable { visualiserExpanded = true },
+                colors = waveColors,
                 height = 320.dp,
                 phase = held,
                 amplitude = swell,
                 levels = waveLevels,
                 style = waveStyle,
             )
+        }
+        if (showSleepPicker) {
+            SleepTimerPicker(
+                label = sleepLabel,
+                remainingMs = sleepRemainingMs,
+                onPick = { minutes ->
+                    onSleepStart(minutes)
+                    showSleepPicker = false
+                },
+                onEndOfTrack = {
+                    onSleepEndOfTrack()
+                    showSleepPicker = false
+                },
+                onCancelTimer = {
+                    onSleepCancel()
+                    showSleepPicker = false
+                },
+                onDismiss = { showSleepPicker = false },
+            )
+        }
+        // Tapping the wave fills the screen with it: the same style, the same palette, the
+        // lyric line over it, and nothing else. Tapping anywhere brings the screen back.
+        if (visualiserExpanded) {
+            BoxWithConstraints(
+                Modifier.fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))
+                    .clickable { visualiserExpanded = false }
+            ) {
+                WaveLandscape(
+                    colors = waveColors,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    height = maxHeight,
+                    phase = held,
+                    amplitude = swell,
+                    levels = waveLevels,
+                    style = waveStyle,
+                )
+                Column(Modifier.fillMaxSize().padding(vertical = 40.dp)) {
+                    Spacer(Modifier.weight(1f))
+                    if (!lyricLine.isNullOrBlank()) {
+                        LyricBlock(lyricLine, nextLyricLine)
+                    }
+                    Spacer(Modifier.weight(1.15f))
+                }
+            }
+        }
+    }
+}
+
+/** The current lyric line and the one after it, shared by the screen and the expanded wave. */
+@Composable
+private fun LyricBlock(lyricLine: String, nextLyricLine: String?) {
+    // A lyric line is never cut: it wraps to as many lines as it needs at the design size,
+    // and the type steps down only when the line would run past three lines.
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 26.dp)) {
+        val measurer = rememberTextMeasurer()
+        val width = constraints.maxWidth
+        val steps = listOf(
+            MaterialTheme.typography.headlineMedium,
+            MaterialTheme.typography.titleLarge,
+            MaterialTheme.typography.titleMedium,
+            MaterialTheme.typography.bodyLarge,
+        )
+        val fitted = steps.firstOrNull { step ->
+            measurer.measure(
+                text = lyricLine,
+                style = step.copy(fontWeight = FontWeight.Bold),
+                maxLines = Int.MAX_VALUE,
+                constraints = Constraints(maxWidth = width),
+            ).lineCount <= 3
+        } ?: steps.last()
+        Text(
+            lyricLine,
+            color = Color.White.copy(alpha = 0.95f),
+            style = fitted,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (!nextLyricLine.isNullOrBlank()) {
+        Spacer(Modifier.height(4.dp))
+        Text(
+            nextLyricLine,
+            color = Color.White.copy(alpha = 0.45f),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp),
+        )
+    }
+}
+
+/** mm:ss left on the timer, for the button on the playing screen. */
+private fun sleepClock(ms: Long): String {
+    val totalSeconds = (ms + 999) / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return if (minutes >= 60) {
+        "${minutes / 60}h${(minutes % 60).toString().padStart(2, '0')}"
+    } else {
+        "$minutes:${seconds.toString().padStart(2, '0')}"
+    }
+}
+
+/** The quick picker behind the timer button: the same timer the Sleep Timer screen drives. */
+@Composable
+private fun SleepTimerPicker(
+    label: String?,
+    remainingMs: Long,
+    onPick: (Int) -> Unit,
+    onEndOfTrack: () -> Unit,
+    onCancelTimer: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = AuroraTheme.colors
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))
+                    .padding(20.dp),
+            ) {
+                Text(
+                    "Sleep timer",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    when {
+                        label == null -> "Stop playback after"
+                        remainingMs > 0 -> "$label left, ${sleepClock(remainingMs)}"
+                        else -> label
+                    },
+                    color = Color.White.copy(alpha = 0.65f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 15, 30, 60).forEach { minutes ->
+                        PillButton(
+                            text = "$minutes",
+                            selected = label == "$minutes min",
+                            onClick = { onPick(minutes) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillButton(
+                        text = "End of track",
+                        selected = label == "End of track",
+                        onClick = onEndOfTrack,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (label != null) {
+                        PillButton(
+                            text = "Cancel timer",
+                            selected = false,
+                            onClick = onCancelTimer,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
         }
     }
 }

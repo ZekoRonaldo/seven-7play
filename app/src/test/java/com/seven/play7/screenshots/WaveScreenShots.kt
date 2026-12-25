@@ -11,8 +11,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.components.WaveLandscape
@@ -114,5 +117,68 @@ class WaveScreenShots {
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+    }
+
+    // The timer button in the control row, with its quick picker open, and a countdown on the
+    // button itself so the row shows a timer is running.
+    @Test
+    fun nowPlayingSleepPicker() {
+        compose.setContent {
+            Seven7PlayTheme(theme = AuroraThemeName.DARK_NEON) {
+                NowPlayingContent(
+                    player = player,
+                    track = track,
+                    onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+                    onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+                    waveLevels = midSong,
+                    lyricLine = "I'm the one at the sail, I'm the master of my sea",
+                    nextLyricLine = "Pain, you made me a, you made me a believer",
+                    sleepRemainingMs = 1_512_000L,
+                    sleepLabel = "30 min",
+                )
+            }
+        }
+        compose.onNodeWithTag("sleep_timer_button").performClick()
+        compose.onRoot().captureScreenRoboImage("build/screenshots/26_now_playing_sleep_picker.png")
+    }
+
+    // Tapping the wave fills the screen with it.
+    @Test
+    fun visualiserExpanded() {
+        compose.setContent {
+            Seven7PlayTheme(theme = AuroraThemeName.DARK_NEON) {
+                NowPlayingContent(
+                    player = player,
+                    track = track,
+                    onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+                    onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+                    waveLevels = midSong,
+                    lyricLine = "I'm the one at the sail, I'm the master of my sea",
+                    nextLyricLine = "Pain, you made me a, you made me a believer",
+                )
+            }
+        }
+        compose.onNodeWithTag("visualiser").performClick()
+        compose.onRoot().captureRoboImage("build/screenshots/27_visualiser_expanded.png")
+    }
+
+    // The same expanded wave with the lyric switch off: wave only, as the switch promises.
+    @Test
+    fun visualiserExpandedWithoutLyrics() {
+        compose.setContent {
+            Seven7PlayTheme(theme = AuroraThemeName.DARK_NEON) {
+                NowPlayingContent(
+                    player = player,
+                    track = track,
+                    onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+                    onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+                    waveLevels = midSong,
+                    lyricLine = null,
+                    nextLyricLine = null,
+                )
+            }
+        }
+        compose.onNodeWithTag("visualiser").performClick()
+        compose.onRoot().captureRoboImage("build/screenshots/28_visualiser_expanded_no_lyric.png")
     }
 }
