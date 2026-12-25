@@ -273,6 +273,9 @@ fun NowPlayingContent(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // The timer button on the right needs a matching gap on the left, or the play
+                // button stops being centred on the screen.
+                Spacer(Modifier.size(40.dp))
                 IconCircle(
                     Icons.Rounded.Shuffle,
                     tint = if (player.shuffle) c.seekAccentColor() else Color.White,
@@ -377,11 +380,11 @@ fun NowPlayingContent(
                     style = waveStyle,
                 )
                 Column(Modifier.fillMaxSize().padding(vertical = 40.dp)) {
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.weight(1.5f))
                     if (!lyricLine.isNullOrBlank()) {
                         LyricBlock(lyricLine, nextLyricLine)
                     }
-                    Spacer(Modifier.weight(1.15f))
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }

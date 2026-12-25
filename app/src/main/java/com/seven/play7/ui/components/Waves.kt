@@ -329,7 +329,9 @@ fun WaveLandscape(
                 val bars = 26
                 for (i in 0..bars) {
                     val u = -1.30f + 2.60f * (i / bars.toFloat())
-                    val level = if (live) levelAt(u) else 0.20f + 0.10f * sin(phase + u * 4.0f)
+                    // At rest the bars still stand: a preview strip of near-flat bars reads as
+                    // an empty box, not as a style.
+                    val level = if (live) levelAt(u) else 0.45f + 0.15f * sin(phase + u * 4.0f)
                     val baseY = floorY(1f)
                     val topY = baseY - (h * 0.62f) * level - h * 0.04f
                     val bx = screenX(u, 1f)
