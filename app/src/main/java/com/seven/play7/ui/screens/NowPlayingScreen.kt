@@ -385,6 +385,7 @@ fun NowPlayingContent(
                 }
             }
         }
+    }
 }
 
 /** The current lyric line and the one after it, shared by the screen and the expanded wave. */
