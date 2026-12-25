@@ -37,6 +37,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -213,8 +214,10 @@ fun NowPlayingContent(
                 ),
                 label = "wavePhase",
             )
+            // The phase is remembered rather than written during composition, so the
+            // wave holds where it stopped when he pauses instead of snapping back.
             var held by remember { mutableFloatStateOf(0f) }
-            if (player.isPlaying) held = running
+            LaunchedEffect(player.isPlaying, running) { if (player.isPlaying) held = running }
             val swell = if (player.isPlaying) {
                 0.30f + 0.10f * kotlin.math.sin((player.positionMs / 1000f) * 0.35f)
             } else {
