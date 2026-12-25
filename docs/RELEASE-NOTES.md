@@ -85,6 +85,26 @@ Written for the person installing the build, not for a changelog reader.
 - One component draws every icon, so a row icon, a Quick Access tile and a tab
   icon cannot drift apart from each other.
 
+## This build (1.0.10)
+30. Open Search. The title, the search box and the results used to be drawn on
+    top of each other, on every build until now. They are stacked properly.
+31. Turn the phone sideways on any screen. The permission dialog must not come
+    back: it used to be asked again on every rotation.
+32. Deny the audio permission twice (so Android stops asking), then open the app:
+    it should offer Open settings, not a button that does nothing.
+33. Empty the library (or a fresh install with no music): Library now offers
+    Scan now, the same way Home does. It used to be a dead end.
+34. Set the system font to its largest and open Home on a small phone: the moon
+    must not touch "Good Night", and nothing should overlap.
+- Search was three pieces of content placed in the same box, so the heading, the
+  field and the list all drew at the top-left over each other.
+- The greeting's emoji is now its own piece of text, so it cannot overlap the
+  words at any width or font size.
+- The permission dialog is no longer re-asked when the phone rotates, and after a
+  permanent denial the app stops asking and points at Settings.
+- Empty states use the app's own colourised icon, and the icons no longer repeat
+  their name to a screen reader.
+
 ## Not yet done, so do not look for it
 - Casting (out of this phase by the spec).
 - Any screen that is not in the design set.

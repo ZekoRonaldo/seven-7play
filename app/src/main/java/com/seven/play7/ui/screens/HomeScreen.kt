@@ -232,7 +232,8 @@ fun HomeContent(
                         title = stringResource(R.string.no_access_to_your_music),
                         subtitle = stringResource(R.string.android_is_blocking_audio_access_allow_i),
                         action = stringResource(R.string.open_settings),
-                        onAction = onOpenSettings
+                        onAction = onOpenSettings,
+                        icon = com.seven.play7.ui.theme.SevenIcons.Permissions
                     )
                 } else {
                     EmptyState(
