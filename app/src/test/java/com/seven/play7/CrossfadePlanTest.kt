@@ -7,7 +7,6 @@ import com.seven.play7.playback.CrossfadePlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -77,7 +76,6 @@ class CrossfadePlanTest {
             key(replacedSameName),
         )
         assertEquals("the same file keeps its shape", key(original), key(untouched))
-        assertTrue(repository.simpleName.isNotBlank())
     }
 
     private fun key(track: Track): String = WaveformRepository.keyFor(track)
