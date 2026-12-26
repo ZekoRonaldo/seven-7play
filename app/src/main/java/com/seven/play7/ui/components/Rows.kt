@@ -272,7 +272,7 @@ fun SongRow(
         if (selected) {
             Box(Modifier.width(6.dp))
             Icon(
-                androidx.compose.material.icons.Icons.Rounded.CheckCircle,
+                androidx.compose.material.icons.Icons.Rounded.Check,
                 contentDescription = null,
                 tint = c.accent,
                 modifier = Modifier.size(20.dp),
