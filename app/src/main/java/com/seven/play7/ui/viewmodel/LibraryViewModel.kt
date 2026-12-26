@@ -140,7 +140,9 @@ class LibraryViewModel @Inject constructor(
             val outcome = runCatching {
                 library.scan(
                     ignoreShortClips = prefs.ignoreShortClips,
-                    ignoredFolders = prefs.ignoredFolders,
+                    // The old per-folder skip list is retired: one folder control, the
+                    // include list below. Passing nothing means nothing is filtered unseen.
+                    ignoredFolders = emptySet(),
                     includedFolders = prefs.scanFolders
                         .mapNotNull { runCatching { scanFolderPath(android.net.Uri.parse(it)) }.getOrNull() }
                         .toSet(),
@@ -169,12 +171,6 @@ class LibraryViewModel @Inject constructor(
 
     fun setIgnoreShortClips(value: Boolean) = viewModelScope.launch {
         settings.setIgnoreShortClips(value)
-        refresh()
-    }
-
-    fun setFolderExcluded(path: String, excluded: Boolean) = viewModelScope.launch {
-        val current = settings.settings.first().ignoredFolders
-        settings.setIgnoredFolders(if (excluded) current + path else current - path)
         refresh()
     }
 

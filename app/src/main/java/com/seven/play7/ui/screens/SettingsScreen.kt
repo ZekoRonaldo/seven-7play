@@ -62,9 +62,6 @@ fun SettingsScreen(nav: NavHostController) {
     val vm: SettingsViewModel = hiltViewModel()
     val settings by vm.settings.collectAsStateWithLifecycle()
     var showSpeed by remember { mutableStateOf(false) }
-    var showFolders by remember { mutableStateOf(false) }
-    val libraryVm: com.seven.play7.ui.viewmodel.LibraryViewModel = hiltViewModel()
-    val allFolders by libraryVm.allFolders.collectAsStateWithLifecycle()
     // The system folder picker. The grant is kept, so a chosen folder still works after a
     // restart; the library rescans on the way back to it.
     val folderPicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -104,47 +101,10 @@ fun SettingsScreen(nav: NavHostController) {
         onAbout = { nav.navigate(Routes.ABOUT) },
         onGapless = { vm.setGapless(it) },
         onIgnoreShortClips = { vm.setIgnoreShortClips(it) },
-        onExcludedFolders = { showFolders = true },
         onPickFolders = { runCatching { folderPicker.launch(null) } },
         onScanEverything = { vm.setScanFolders(emptySet()) },
         onRestoreRemovedSongs = { vm.restoreRemovedSongs() },
     )
-
-    if (showFolders) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showFolders = false },
-            title = { Text(stringResource(R.string.excluded_folders)) },
-            text = {
-                Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
-                    if (allFolders.isEmpty()) {
-                        Text(stringResource(R.string.no_folders_found_yet_scan_your_library_f))
-                    }
-                    allFolders.forEach { folder ->
-                        val excluded = folder.path in settings.ignoredFolders
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(folder.name, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    pluralStringResource(R.plurals.song_count_plain, folder.trackCount, folder.trackCount),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                            AuroraSwitch(
-                                checked = excluded,
-                                onCheckedChange = { libraryVm.setFolderExcluded(folder.path, it) }
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showFolders = false }) { Text(stringResource(R.string.done)) }
-            }
-        )
-    }
 
     if (showSpeed) {
         AlertDialog(
@@ -193,7 +153,6 @@ fun SettingsContent(
     onAbout: () -> Unit,
     onGapless: (Boolean) -> Unit,
     onIgnoreShortClips: (Boolean) -> Unit,
-    onExcludedFolders: () -> Unit,
     // The folder picker: opens the system chooser, and the pair of actions under it.
     onPickFolders: () -> Unit = {},
     onScanEverything: () -> Unit = {},
@@ -252,17 +211,10 @@ fun SettingsContent(
                         )
                     }
                 }
-                SettingCard {
-                    SettingRow(
-                        // Its own tile: the row above is also about folders, and two identical
-                        // tiles stacked read as a mistake.
-                        SevenIcons.Gapless,
-                        stringResource(R.string.excluded_folders),
-                        if (settings.ignoredFolders.isEmpty()) stringResource(R.string.none_excluded)
-                        else stringResource(R.string.n_excluded, settings.ignoredFolders.size),
-                        onClick = onExcludedFolders
-                    )
-                }
+                // The old "Excluded folders" skip list lived here. Zeko read the two folder
+                // rows as doing the same thing and asked for one control, so the skip list is
+                // gone: "Folders to scan" is the only folder rule now, and the scan ignores the
+                // stored exclusions entirely rather than keeping a filter he cannot see.
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.about))
                 SettingCard {
