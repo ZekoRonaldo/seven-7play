@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -494,6 +495,41 @@ class SevenIconSetScreenShots {
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/sevenicons_$screen.png")
+    }
+
+    // The Genres burst on its own, at tile size and large, so the silhouette can be judged
+    // against the crop without a screen around it. Genres has no surface of its own since
+    // Playlists took the Quick Access tile back, so this is where the glyph is proved.
+    @Test
+    fun genresGlyph() = shoot("genres") {
+        val c = com.seven.play7.ui.theme.AuroraTheme.colors
+        Column(
+            Modifier.fillMaxSize().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            androidx.compose.material3.Text(
+                "Genres glyph",
+                color = c.textPrimary,
+                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            )
+            androidx.compose.foundation.layout.Box(Modifier.height(24.dp))
+            com.seven.play7.ui.theme.SevenIconTile(icon = com.seven.play7.ui.theme.SevenIcons.Genres, size = 160.dp)
+            androidx.compose.foundation.layout.Box(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                com.seven.play7.ui.theme.SevenIconTile(icon = com.seven.play7.ui.theme.SevenIcons.Genres, size = 64.dp)
+                com.seven.play7.ui.theme.SevenIconTile(icon = com.seven.play7.ui.theme.SevenIcons.Genres, size = 40.dp)
+                com.seven.play7.ui.theme.SevenIconTile(icon = com.seven.play7.ui.theme.SevenIcons.Genres, size = 28.dp)
+            }
+            androidx.compose.foundation.layout.Box(Modifier.height(24.dp))
+            // The path itself, in plain ink, so the lobes are not read through a tile.
+            androidx.compose.material3.Icon(
+                com.seven.play7.ui.theme.SevenIcons.Genres.glyph,
+                contentDescription = null,
+                tint = c.textPrimary,
+                modifier = Modifier.size(200.dp),
+            )
+        }
     }
 
     @Composable

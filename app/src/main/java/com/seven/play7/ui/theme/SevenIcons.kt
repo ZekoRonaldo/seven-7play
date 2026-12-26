@@ -152,7 +152,7 @@ object SevenIcons {
     val all: List<SevenIcon> = listOf(
         Settings, Queue, Folders, Equalizer,
         AudioEffects, SleepTimer, Appearance, About,
-        Library, Artists, Albums, Playlists,
+        Library, Artists, Albums, Genres, Playlists,
         Home, Search, More, Playback,
         Permissions, ShortClips, Gapless,
     )
