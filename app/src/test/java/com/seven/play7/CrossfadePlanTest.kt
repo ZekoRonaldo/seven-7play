@@ -9,11 +9,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The rules that decide a crossfade, and the key that decides whether a cached waveform is
  * still the right one. Neither needs a phone: the audio itself is exercised on the device.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class CrossfadePlanTest {
 
     private fun start(
