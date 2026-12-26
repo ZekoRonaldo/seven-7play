@@ -254,7 +254,9 @@ fun SettingsContent(
                 }
                 SettingCard {
                     SettingRow(
-                        SevenIcons.Folders,
+                        // Its own tile: the row above is also about folders, and two identical
+                        // tiles stacked read as a mistake.
+                        SevenIcons.Gapless,
                         stringResource(R.string.excluded_folders),
                         if (settings.ignoredFolders.isEmpty()) stringResource(R.string.none_excluded)
                         else stringResource(R.string.n_excluded, settings.ignoredFolders.size),
