@@ -44,14 +44,10 @@ fun WaveField(
     centreFraction: Float = 0.56f,
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
-    Box(modifier.fillMaxWidth().height(height + if (reflection) reflectionHeight else 0.dp)) {
+    Box(modifier.fillMaxWidth().height(height)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
-            // The mesh keeps its own height and position; a reflection gets the extra space
-            // underneath, so switching it on changes nothing about the surface itself.
-            val h = height.toPx()
-            val reflH = if (reflection) reflectionHeight.toPx() else 0f
-            val kick = 1f + 0.55f * beat.coerceIn(0f, 1f)
+            val h = size.height
             val brush = Brush.horizontalGradient(grad)
             val strands = lineCount.coerceAtLeast(6)
 
@@ -243,10 +239,14 @@ fun WaveLandscape(
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     val mid = grad[grad.size / 2]
-    Box(modifier.fillMaxWidth().height(height)) {
+    Box(modifier.fillMaxWidth().height(height + if (reflection) reflectionHeight else 0.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
-            val h = size.height
+            // The mesh keeps its own height and position; a reflection gets the extra space
+            // underneath, so switching it on changes nothing about the surface itself.
+            val h = height.toPx()
+            val reflH = if (reflection) reflectionHeight.toPx() else 0f
+            val kick = 1f + 0.55f * beat.coerceIn(0f, 1f)
             val brush = Brush.horizontalGradient(grad)
             val horizon = h * 0.58f
             val rise = h * 0.40f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f)) *
