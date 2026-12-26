@@ -134,7 +134,7 @@ class WaveScreenShots {
                     waveLevels = midSong,
                     lyricLine = "I'm the one at the sail, I'm the master of my sea",
                     nextLyricLine = "Pain, you made me a, you made me a believer",
-                    sleep = SleepTimerState(SleepTimerMode.MINUTES, 30, 1_512_000L),
+                    sleep = SleepTimerState(SleepTimerMode.COUNTDOWN, 30 * 60_000L, 1_512_000L),
                 )
             }
         }

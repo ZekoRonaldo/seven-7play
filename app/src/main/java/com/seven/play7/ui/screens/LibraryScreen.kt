@@ -182,8 +182,8 @@ fun LibraryContent(
             IconCircle(Icons.Rounded.Sort, onClick = { showSort = !showSort })
             IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
         }
-        // Playlists stays one obvious tap away: it lost its Home tile to Genres,
-        // which is what the mockup's Quick Access shows.
+        // Playlists also has its Home tile again; this row stays as the one-tap route to it
+        // from inside the Library, where the tabs sit.
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp)
                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))

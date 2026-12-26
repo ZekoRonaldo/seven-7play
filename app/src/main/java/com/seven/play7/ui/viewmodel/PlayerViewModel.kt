@@ -69,8 +69,8 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch { settings.setPlaybackSpeed(speed) }
     }
 
-    /** [minutes] 0 means "end of current track". */
-    fun startSleepTimer(minutes: Int, endOfTrack: Boolean = false) = sleepTimer.start(minutes, endOfTrack)
+    /** [seconds] is the length asked for; end of track ignores it. */
+    fun startSleepTimer(seconds: Long, endOfTrack: Boolean = false) = sleepTimer.start(seconds, endOfTrack)
 
     fun cancelSleepTimer() = sleepTimer.cancel()
 }

@@ -217,4 +217,8 @@
     <string name="error_cannot_play">Can\'t play \"%1$s\". The file may be damaged or no longer on the phone.</string>
     <string name="error_music_access_off">Access to your music is turned off. Open Settings to allow it again.</string>
     <string name="error_scan_failed">Couldn\'t read your music files. Check the storage and scan again.</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="seconds_unit">sec</string>
+    <string name="minimum_three_seconds">3 s or more</string>
+    <string name="sleep_timer_custom_hint">Type any length, 3 seconds or more</string>
 </resources>

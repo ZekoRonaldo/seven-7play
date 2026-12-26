@@ -136,6 +136,21 @@ class ScreenShots {
         compose.onRoot().captureRoboImage("build/screenshots/12_sleep_timer.png")
     }
 
+    // The same screen with a typed length, so the frame shows the field in use: three
+    // seconds, which is the shortest the timer takes.
+    @Test
+    fun sleepTimerCustomLength() {
+        compose.setContent {
+            Seven7PlayTheme {
+                SleepTimerContent(
+                    initialCustomText = "3",
+                    onBack = {}, onStart = {}, onEndOfTrack = {}, onCancel = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/12b_sleep_timer_custom.png")
+    }
+
     @Test
     fun playlists() {
         compose.setContent {

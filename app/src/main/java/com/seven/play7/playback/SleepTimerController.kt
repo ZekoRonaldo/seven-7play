@@ -13,12 +13,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** What the sleep timer is doing. The screens word it from resources, so nothing here is prose. */
-enum class SleepTimerMode { OFF, MINUTES, END_OF_TRACK }
+enum class SleepTimerMode { OFF, COUNTDOWN, END_OF_TRACK }
 
 /** The one timer's state: which kind is running, how long was asked for, how long is left. */
 data class SleepTimerState(
     val mode: SleepTimerMode = SleepTimerMode.OFF,
-    val minutes: Int = 0,
+    val totalMs: Long = 0L,
     val remainingMs: Long = 0L,
 )
 
@@ -42,7 +42,14 @@ class SleepTimerController @Inject constructor(
 
     private var job: Job? = null
 
-    fun start(minutes: Int, endOfTrack: Boolean = false) {
+    /**
+     * Starts the timer for [seconds], clamped to what the timer allows.
+     *
+     * It takes seconds rather than minutes because he asked to be able to test it without
+     * waiting out a five minute minimum: the floor is three seconds, and the ceiling is the
+     * same three hours the custom slider used to offer.
+     */
+    fun start(seconds: Long, endOfTrack: Boolean = false) {
         job?.cancel()
         if (endOfTrack) {
             _state.value = SleepTimerState(SleepTimerMode.END_OF_TRACK, 0, 0L)
@@ -56,8 +63,8 @@ class SleepTimerController @Inject constructor(
             }
             return
         }
-        val total = minutes * 60_000L
-        _state.value = SleepTimerState(SleepTimerMode.MINUTES, minutes, total)
+        val total = seconds.coerceIn(MIN_SECONDS, MAX_SECONDS) * 1_000L
+        _state.value = SleepTimerState(SleepTimerMode.COUNTDOWN, total, total)
         job = scope.launch {
             var remaining = total
             while (remaining > 0) {
@@ -78,6 +85,13 @@ class SleepTimerController @Inject constructor(
 
     private fun clear() {
         _state.value = SleepTimerState()
+    }
+
+    companion object {
+        /** Three seconds: short enough to prove the timer fires without waiting. */
+        const val MIN_SECONDS = 3L
+        /** Three hours, the ceiling the custom control used to have. */
+        const val MAX_SECONDS = 10_800L
     }
 
     /** mm:ss for the button on the playing screen. */

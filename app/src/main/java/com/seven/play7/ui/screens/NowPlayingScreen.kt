@@ -67,6 +67,8 @@ import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveLandscape
+import com.seven.play7.ui.components.sleepClock
+import com.seven.play7.ui.components.sleepLengthLabel
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
@@ -148,7 +150,7 @@ fun NowPlayingContent(
     nextLyricLine: String? = null,
     // The one sleep timer, from the shared controller, so this button and Settings agree.
     sleep: SleepTimerState = SleepTimerState(),
-    onSleepStart: (Int) -> Unit = {},
+    onSleepStart: (Long) -> Unit = {},
     onSleepEndOfTrack: () -> Unit = {},
     onSleepCancel: () -> Unit = {},
 ) {
@@ -434,23 +436,11 @@ private fun LyricBlock(lyricLine: String, nextLyricLine: String?) {
     }
 }
 
-/** mm:ss left on the timer, for the button on the playing screen. */
-private fun sleepClock(ms: Long): String {
-    val totalSeconds = (ms + 999) / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return if (minutes >= 60) {
-        "${minutes / 60}h${(minutes % 60).toString().padStart(2, '0')}"
-    } else {
-        "$minutes:${seconds.toString().padStart(2, '0')}"
-    }
-}
-
 /** The quick picker behind the timer button: the same timer the Sleep Timer screen drives. */
 @Composable
 private fun SleepTimerPicker(
     sleep: SleepTimerState,
-    onPick: (Int) -> Unit,
+    onPick: (Long) -> Unit,
     onEndOfTrack: () -> Unit,
     onCancelTimer: () -> Unit,
     onDismiss: () -> Unit,
@@ -485,9 +475,9 @@ private fun SleepTimerPicker(
                     when (sleep.mode) {
                         SleepTimerMode.OFF -> stringResource(R.string.stop_playback_after)
                         SleepTimerMode.END_OF_TRACK -> stringResource(R.string.end_of_track)
-                        SleepTimerMode.MINUTES -> stringResource(
+                        SleepTimerMode.COUNTDOWN -> stringResource(
                             R.string.timer_left_clock,
-                            stringResource(R.string.minutes_short, sleep.minutes),
+                            sleepLengthLabel(sleep.totalMs),
                             sleepClock(sleep.remainingMs),
                         )
                     },
@@ -499,8 +489,8 @@ private fun SleepTimerPicker(
                     listOf(5, 15, 30, 60).forEach { minutes ->
                         PillButton(
                             text = "$minutes",
-                            selected = sleep.mode == SleepTimerMode.MINUTES && sleep.minutes == minutes,
-                            onClick = { onPick(minutes) },
+                            selected = sleep.mode == SleepTimerMode.COUNTDOWN && sleep.totalMs == minutes * 60_000L,
+                            onClick = { onPick(minutes * 60L) },
                             modifier = Modifier.weight(1f),
                         )
                     }

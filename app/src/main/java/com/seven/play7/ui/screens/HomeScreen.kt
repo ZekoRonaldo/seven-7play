@@ -222,7 +222,10 @@ fun HomeContent(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 QuickTile(SevenIcons.Artists, stringResource(R.string.artists), onLibrary, Modifier.weight(1f), tint = Color(0xFF267FFE))
                 QuickTile(SevenIcons.Albums, stringResource(R.string.albums), onLibrary, Modifier.weight(1f), tint = Color(0xFF8C71FC))
-                QuickTile(SevenIcons.Genres, stringResource(R.string.genres), onGenres, Modifier.weight(1f), tint = Color(0xFFFC9922))
+                // Playlists is his call, not the crop's. The mockup pass quietly traded this
+                // tile for Genres; he wants Playlists back on Quick Access, and Genres still
+                // lives where it now is, in the Library tabs.
+                QuickTile(SevenIcons.Playlists, stringResource(R.string.playlists), onPlaylists, Modifier.weight(1f), tint = Color(0xFF2FA85A))
                 QuickTile(SevenIcons.Folders, stringResource(R.string.folders), onFolders, Modifier.weight(1f), tint = Color(0xFF1A2A6C))
             }
         }
