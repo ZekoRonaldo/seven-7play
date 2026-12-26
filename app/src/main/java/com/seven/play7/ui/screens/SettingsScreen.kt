@@ -228,7 +228,7 @@ fun SettingsContent(
                         SevenIcons.Folders,
                         stringResource(R.string.folders_to_scan),
                         if (settings.scanFolders.isEmpty()) stringResource(R.string.all_folders)
-                        else stringResource(R.string.folder_count, settings.scanFolders.size),
+                        else pluralStringResource(R.plurals.folder_count, settings.scanFolders.size, settings.scanFolders.size),
                         onClick = onPickFolders
                     )
                 }
@@ -245,9 +245,9 @@ fun SettingsContent(
                 if (settings.hiddenTracks.isNotEmpty()) {
                     SettingCard {
                         SettingRow(
-                            SevenIcons.Library,
+                            SevenIcons.Queue,
                             stringResource(R.string.restore_removed_songs),
-                            stringResource(R.string.hidden_song_count, settings.hiddenTracks.size),
+                            pluralStringResource(R.plurals.hidden_song_count, settings.hiddenTracks.size, settings.hiddenTracks.size),
                             onClick = onRestoreRemovedSongs
                         )
                     }

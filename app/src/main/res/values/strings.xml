@@ -225,10 +225,16 @@
     <string name="minutes_label">Minutes</string>
     <string name="folders_to_scan">Folders to scan</string>
     <string name="all_folders">All folders</string>
-    <string name="folder_count">%1$d folders</string>
+    <plurals name="folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
     <string name="scan_everything">Scan everything</string>
     <string name="restore_removed_songs">Restore removed songs</string>
-    <string name="hidden_song_count">%1$d removed</string>
+    <plurals name="hidden_song_count">
+        <item quantity="one">%1$d song removed</item>
+        <item quantity="other">%1$d songs removed</item>
+    </plurals>
     <string name="selected_count">%1$d selected</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="removed_from_library">Removed %1$d from the library. The files are untouched.</string>
