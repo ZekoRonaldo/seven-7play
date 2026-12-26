@@ -65,6 +65,14 @@ interface PlaylistDao {
         insertTracks(listOf(PlaylistTrackEntity(playlistId, trackId, next)))
     }
 
+    /** Adds a whole selection, keeping the order he sees in the list. */
+    @Transaction
+    suspend fun addTracks(playlistId: Long, trackIds: List<Long>) {
+        if (trackIds.isEmpty()) return
+        val first = maxPosition(playlistId) + 1
+        insertTracks(trackIds.mapIndexed { index, id -> PlaylistTrackEntity(playlistId, id, first + index) })
+    }
+
     @Transaction
     suspend fun replaceOrder(playlistId: Long, orderedTrackIds: List<Long>) {
         clearTracks(playlistId)

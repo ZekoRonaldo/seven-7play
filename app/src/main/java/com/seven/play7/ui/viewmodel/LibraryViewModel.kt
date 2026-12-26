@@ -13,6 +13,7 @@ import com.seven.play7.data.Genre
 import com.seven.play7.data.MediaLibraryRepository
 import com.seven.play7.data.SettingsRepository
 import com.seven.play7.data.SortOrder
+import com.seven.play7.data.scanFolderPath
 import com.seven.play7.data.Track
 import com.seven.play7.data.db.FavoriteDao
 import com.seven.play7.data.db.FavoriteEntity
@@ -87,7 +88,7 @@ class LibraryViewModel @Inject constructor(
         playCounts,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
-        val tracks = values[0] as List<Track>
+        val allTracks = values[0] as List<Track>
         val scanning = values[1] as Boolean
         val denied = values[2] as Boolean
         val q = values[3] as String
@@ -95,6 +96,9 @@ class LibraryViewModel @Inject constructor(
         val override = values[5] as SortOrder?
         val counts = values[6] as Map<Long, Int>
         val order = override ?: prefs.sortOrder
+        // Removed songs stay in the scan but not in the library. The file is untouched, so a
+        // rescan finds it again and it comes back the moment he restores it.
+        val tracks = allTracks.filter { it.id !in prefs.hiddenTracks }
         val filtered = tracks.search(q).sortedBy(order, counts)
         LibraryUiState(
             tracks = filtered,
@@ -137,6 +141,9 @@ class LibraryViewModel @Inject constructor(
                 library.scan(
                     ignoreShortClips = prefs.ignoreShortClips,
                     ignoredFolders = prefs.ignoredFolders,
+                    includedFolders = prefs.scanFolders
+                        .mapNotNull { runCatching { scanFolderPath(android.net.Uri.parse(it)) }.getOrNull() }
+                        .toSet(),
                 )
             }
             // A scan that fails says why in words, not with an exception.
@@ -148,6 +155,17 @@ class LibraryViewModel @Inject constructor(
 
     /** Every folder on the device, so an excluded one can be turned back on. */
     val allFolders: StateFlow<List<com.seven.play7.data.Folder>> = library.allFolders
+
+    /** Takes songs out of the library index. Nothing on disk is deleted or moved. */
+    fun removeFromLibrary(ids: Set<Long>) = viewModelScope.launch {
+        if (ids.isEmpty()) return@launch
+        val current = settings.settings.first().hiddenTracks
+        settings.setHiddenTracks(current + ids)
+        // Said out loud, because the file is untouched and Settings can put it back.
+        errors.post(context.getString(com.seven.play7.R.string.removed_from_library, ids.size))
+    }
+
+    fun restoreRemovedSongs() = viewModelScope.launch { settings.setHiddenTracks(emptySet()) }
 
     fun setIgnoreShortClips(value: Boolean) = viewModelScope.launch {
         settings.setIgnoreShortClips(value)

@@ -65,6 +65,21 @@ fun SettingsScreen(nav: NavHostController) {
     var showFolders by remember { mutableStateOf(false) }
     val libraryVm: com.seven.play7.ui.viewmodel.LibraryViewModel = hiltViewModel()
     val allFolders by libraryVm.allFolders.collectAsStateWithLifecycle()
+    // The system folder picker. The grant is kept, so a chosen folder still works after a
+    // restart; the library rescans on the way back to it.
+    val folderPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+            vm.setScanFolders(settings.scanFolders + uri.toString())
+        }
+    }
 
     SettingsContent(
         settings = settings,
@@ -89,7 +104,10 @@ fun SettingsScreen(nav: NavHostController) {
         onAbout = { nav.navigate(Routes.ABOUT) },
         onGapless = { vm.setGapless(it) },
         onIgnoreShortClips = { vm.setIgnoreShortClips(it) },
-        onExcludedFolders = { showFolders = true }
+        onExcludedFolders = { showFolders = true },
+        onPickFolders = { runCatching { folderPicker.launch(null) } },
+        onScanEverything = { vm.setScanFolders(emptySet()) },
+        onRestoreRemovedSongs = { vm.restoreRemovedSongs() },
     )
 
     if (showFolders) {
@@ -175,7 +193,11 @@ fun SettingsContent(
     onAbout: () -> Unit,
     onGapless: (Boolean) -> Unit,
     onIgnoreShortClips: (Boolean) -> Unit,
-    onExcludedFolders: () -> Unit
+    onExcludedFolders: () -> Unit,
+    // The folder picker: opens the system chooser, and the pair of actions under it.
+    onPickFolders: () -> Unit = {},
+    onScanEverything: () -> Unit = {},
+    onRestoreRemovedSongs: () -> Unit = {},
 ) {
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
@@ -200,6 +222,35 @@ fun SettingsContent(
                     SettingRow(SevenIcons.ShortClips, stringResource(R.string.ignore_short_clips), stringResource(R.string.skip_anything_under_30_seconds),
                         trailing = { AuroraSwitch(settings.ignoreShortClips, onIgnoreShortClips) }
                     )
+                }
+                SettingCard {
+                    SettingRow(
+                        SevenIcons.Folders,
+                        stringResource(R.string.folders_to_scan),
+                        if (settings.scanFolders.isEmpty()) stringResource(R.string.all_folders)
+                        else stringResource(R.string.folder_count, settings.scanFolders.size),
+                        onClick = onPickFolders
+                    )
+                }
+                if (settings.scanFolders.isNotEmpty()) {
+                    SettingCard {
+                        SettingRow(
+                            SevenIcons.Library,
+                            stringResource(R.string.scan_everything),
+                            stringResource(R.string.all_folders),
+                            onClick = onScanEverything
+                        )
+                    }
+                }
+                if (settings.hiddenTracks.isNotEmpty()) {
+                    SettingCard {
+                        SettingRow(
+                            SevenIcons.Library,
+                            stringResource(R.string.restore_removed_songs),
+                            stringResource(R.string.hidden_song_count, settings.hiddenTracks.size),
+                            onClick = onRestoreRemovedSongs
+                        )
+                    }
                 }
                 SettingCard {
                     SettingRow(

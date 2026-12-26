@@ -618,6 +618,43 @@ class SevenIconSetScreenShots {
         }
     }
 
+    // The library with three songs chosen: the selection bar and the chosen rows.
+    @Test
+    fun librarySelection() {
+        compose.setContent {
+            Seven7PlayTheme {
+                LibraryContent(
+                    state = LibraryUiState(tracks = sampleTracks),
+                    favoriteIds = listOf(1L),
+                    initialSelection = setOf(1L, 2L, 3L),
+                    onSort = {}, onPlay = {}, onMenu = {}, onPlayNext = {}, onAddToQueue = {},
+                    onToggleFavorite = {}, onPlaylists = {}, onAlbum = {}, onArtist = {}, onGenre = {}, onFolder = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/29_library_selection.png")
+    }
+
+    // Settings with folders picked and one song removed, so both new rows are visible.
+    @Test
+    fun settingsFolders() {
+        compose.setContent {
+            Seven7PlayTheme {
+                SettingsContent(
+                    settings = AppSettings(
+                        scanFolders = setOf("content://com.android.externalstorage.documents/tree/primary%3AMusic"),
+                        hiddenTracks = setOf(7L),
+                    ),
+                    versionName = com.seven.play7.BuildConfig.VERSION_NAME,
+                    onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
+                    onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+                    onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/30_settings_folders.png")
+    }
+
     private fun settings() = @Composable {
         SettingsContent(
             settings = AppSettings(),

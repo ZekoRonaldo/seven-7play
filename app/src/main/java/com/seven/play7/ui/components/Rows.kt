@@ -3,6 +3,7 @@ package com.seven.play7.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -177,6 +178,10 @@ fun SongRow(
     // Home's rows sit in their own soft container, as its crop shows. Rows elsewhere
     // sit on their panel, so this is opt-in. No blur on a list row, ever.
     container: Boolean = false,
+    // Multi-select: a long press starts it, and a chosen row wears the accent plus a tick,
+    // so the selection does not rest on colour alone.
+    selected: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val c = AuroraTheme.colors
     val rowShape = RoundedCornerShape(20.dp)
@@ -198,7 +203,19 @@ fun SongRow(
                     Modifier.background(c.cardFill).border(1.dp, c.glassBorder, rowShape)
                 } else Modifier
             )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                if (selected) {
+                    Modifier.background(c.accent.copy(alpha = 0.16f)).border(1.dp, c.accent, rowShape)
+                } else Modifier
+            )
+            .then(
+                when {
+                    onLongClick != null ->
+                        Modifier.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+                    onClick != null -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                }
+            )
             .padding(vertical = 7.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -250,6 +267,15 @@ fun SongRow(
                 maxLines = 1,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 modifier = Modifier.widthIn(min = 44.dp),
+            )
+        }
+        if (selected) {
+            Box(Modifier.width(6.dp))
+            Icon(
+                androidx.compose.material.icons.Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier.size(20.dp),
             )
         }
         if (trailing != null) trailing()

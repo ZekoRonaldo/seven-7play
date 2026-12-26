@@ -38,13 +38,16 @@ class MediaLibraryRepository @Inject constructor(
     )
     private var lastIgnoreShortClips = true
     private var lastIgnoredFolders: Set<String> = emptySet()
+    private var lastIncludedFolders: Set<String> = emptySet()
 
     init {
         // Live updates: when a file is added or removed the list refreshes itself
         // instead of waiting for a manual rescan.
         val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean, uri: Uri?) {
-                scope.launch { runCatching { scan(lastIgnoreShortClips, lastIgnoredFolders) } }
+                scope.launch {
+                    runCatching { scan(lastIgnoreShortClips, lastIgnoredFolders, lastIncludedFolders) }
+                }
             }
         }
         runCatching {
@@ -56,14 +59,21 @@ class MediaLibraryRepository @Inject constructor(
         }
     }
 
-    suspend fun scan(ignoreShortClips: Boolean, ignoredFolders: Set<String>) = withContext(Dispatchers.IO) {
+    suspend fun scan(
+        ignoreShortClips: Boolean,
+        ignoredFolders: Set<String>,
+        // Folders he picked in the system picker, as filesystem paths. Empty means every
+        // folder on the phone, which is what a fresh install should do.
+        includedFolders: Set<String> = emptySet(),
+    ) = withContext(Dispatchers.IO) {
         lastIgnoreShortClips = ignoreShortClips
         lastIgnoredFolders = ignoredFolders
+        lastIncludedFolders = includedFolders
         _scanning.value = true
         try {
             val raw = queryMediaStore()
             _allFolders.value = raw.toFolders()
-            val found = raw.filterTracks(ignoreShortClips, ignoredFolders)
+            val found = raw.filterTracks(ignoreShortClips, ignoredFolders, includedFolders)
             _tracks.value = found.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
             _permissionDenied.value = false
         } finally {
@@ -149,10 +159,47 @@ class MediaLibraryRepository @Inject constructor(
     }
 }
 
-/** The scanning rules: short clips and excluded folders, applied the same way everywhere. */
-fun List<Track>.filterTracks(ignoreShortClips: Boolean, ignoredFolders: Set<String>): List<Track> =
+/**
+ * The scanning rules: short clips, folders he excluded, and the folders he picked, applied the
+ * same way everywhere.
+ *
+ * [includedFolders] is the folder picker's answer. When it is empty the whole phone is scanned,
+ * so nothing has to be chosen before the app finds music; when it is not, a track has to live
+ * in one of those folders or under one of them.
+ */
+fun List<Track>.filterTracks(
+    ignoreShortClips: Boolean,
+    ignoredFolders: Set<String>,
+    includedFolders: Set<String> = emptySet(),
+): List<Track> =
     filter { !ignoreShortClips || it.durationMs >= MediaLibraryRepository.MIN_CLIP_MS }
         .filter { track -> ignoredFolders.none { track.folder == it || track.folder.startsWith("$it/") } }
+        .filter { track ->
+            includedFolders.isEmpty() ||
+                includedFolders.any { track.folder == it || track.folder.startsWith("$it/") }
+        }
+
+/**
+ * The filesystem path behind a folder chosen with the system picker.
+ *
+ * The picker hands back a document tree such as content://…/tree/primary%3AMusic%2FAlbums, whose
+ * document id names the volume and the path inside it. That is what lets the MediaStore scan,
+ * which already knows every file's real folder, honour a folder he picked without a second
+ * scanning pipeline.
+ */
+fun scanFolderPath(uri: android.net.Uri): String? {
+    if (uri.scheme.isNullOrBlank()) return uri.path
+    val docId = runCatching { android.provider.DocumentsContract.getTreeDocumentId(uri) }.getOrNull()
+        ?: return null
+    val volume = docId.substringBefore(':', "")
+    val inside = docId.substringAfter(':', "")
+    val root = when {
+        volume.equals("primary", true) -> android.os.Environment.getExternalStorageDirectory().absolutePath
+        volume.isBlank() -> return null
+        else -> "/storage/$volume"
+    }
+    return if (inside.isBlank()) root else "$root/$inside"
+}
 
 fun List<Track>.toAlbums(): List<Album> = groupBy { it.albumId }
     .map { (id, list) ->

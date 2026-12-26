@@ -20,6 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material3.Icon
@@ -88,6 +92,7 @@ fun LibraryScreen(
     val playlistVm: com.seven.play7.ui.viewmodel.PlaylistViewModel = hiltViewModel()
     val playlists by playlistVm.playlists.collectAsStateWithLifecycle()
     var addToPlaylist by remember { mutableStateOf<com.seven.play7.data.Track?>(null) }
+    var addSelectionToPlaylist by remember { mutableStateOf<List<Long>?>(null) }
 
     AuroraScaffold(
         nav = nav,
@@ -109,6 +114,19 @@ fun LibraryScreen(
             onAddToQueue = { playerVm.addToQueue(it) },
             onToggleFavorite = { vm.toggleFavorite(it.id) },
             onAddToPlaylist = { addToPlaylist = it },
+            onAddSelectedToPlaylist = { ids -> addSelectionToPlaylist = ids },
+            onAddSelectedToQueue = { ids ->
+                // In the order he sees them, so the queue matches the list.
+                ids.forEach { id -> state.tracks.firstOrNull { it.id == id }?.let(playerVm::addToQueue) }
+            },
+            onPlaySelectedNext = { ids ->
+                // playNext inserts directly after the current song, so insert backwards to
+                // leave the selection in list order.
+                ids.mapNotNull { id -> state.tracks.firstOrNull { it.id == id } }
+                    .asReversed()
+                    .forEach(playerVm::playNext)
+            },
+            onRemoveSelected = { ids -> vm.removeFromLibrary(ids.toSet()) },
             onOpenSettings = {
                 runCatching {
                     context.startActivity(
@@ -124,6 +142,24 @@ fun LibraryScreen(
             onArtist = { name -> nav.navigate(Routes.artist(name)) },
             onGenre = { name -> nav.navigate(Routes.genre(name)) },
             onFolder = { path -> nav.navigate(Routes.folder(path)) },
+        )
+    }
+
+    addSelectionToPlaylist?.let { ids ->
+        com.seven.play7.ui.components.AddToPlaylistDialog(
+            tracks = state.tracks.filter { it.id in ids },
+            playlists = playlists,
+            onPick = { playlistId ->
+                playlistVm.addTracks(playlistId, ids)
+                addSelectionToPlaylist = null
+            },
+            onCreate = { name ->
+                playlistVm.create(name) { id ->
+                    playlistVm.addTracks(id, ids)
+                    addSelectionToPlaylist = null
+                }
+            },
+            onDismiss = { addSelectionToPlaylist = null },
         )
     }
 
@@ -156,8 +192,15 @@ fun LibraryContent(
     onGenre: (String) -> Unit,
     onFolder: (String) -> Unit,
     onAddToPlaylist: ((com.seven.play7.data.Track) -> Unit)? = null,
+    // The selection bar's four actions, given the chosen songs in list order.
+    onAddSelectedToPlaylist: ((List<Long>) -> Unit)? = null,
+    onAddSelectedToQueue: ((List<Long>) -> Unit)? = null,
+    onPlaySelectedNext: ((List<Long>) -> Unit)? = null,
+    onRemoveSelected: ((List<Long>) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     onScan: () -> Unit = {},
+    // Frames can open the screen with songs already chosen; the app always starts empty.
+    initialSelection: Set<Long> = emptySet(),
     // A song can appear twice (a playlist, a queue), so a row's identity is its
     // position by default, never the track id.
     keyFor: (Int) -> Any = { it },
@@ -171,16 +214,76 @@ fun LibraryContent(
     val c = AuroraTheme.colors
     var tab by remember { mutableStateOf(initialTab ?: LibraryTab.SONGS) }
     var showSort by remember { mutableStateOf(false) }
+    // Which songs are chosen. Empty means no selection, so a tap plays.
+    var selectedIds by remember { mutableStateOf(initialSelection) }
+    val selectionActive = selectedIds.isNotEmpty()
+    val chosen = state.tracks.map { it.id }.filter { it in selectedIds }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.library), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
-            IconCircle(Icons.Rounded.Sort, onClick = { showSort = !showSort })
-            IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
+        if (selectionActive) {
+            // The bar replaces the title while songs are chosen, so the count and what can be
+            // done with them are the only things on screen. Icons carry content descriptions.
+            Row(
+                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconCircle(
+                    Icons.Rounded.Close,
+                    size = 36.dp,
+                    onClick = { selectedIds = emptySet() },
+                    contentDescription = stringResource(R.string.clear_selection),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.selected_count, selectedIds.size),
+                    color = c.textPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconCircle(
+                    Icons.Rounded.PlaylistAdd,
+                    size = 34.dp,
+                    onClick = { onAddSelectedToPlaylist?.invoke(chosen) },
+                    contentDescription = stringResource(R.string.add_to_playlist),
+                )
+                Spacer(Modifier.width(4.dp))
+                IconCircle(
+                    Icons.AutoMirrored.Rounded.QueueMusic,
+                    size = 34.dp,
+                    onClick = { onAddSelectedToQueue?.invoke(chosen) },
+                    contentDescription = stringResource(R.string.add_to_queue),
+                )
+                Spacer(Modifier.width(4.dp))
+                IconCircle(
+                    Icons.Rounded.PlaylistPlay,
+                    size = 34.dp,
+                    onClick = { onPlaySelectedNext?.invoke(chosen) },
+                    contentDescription = stringResource(R.string.play_next),
+                )
+                Spacer(Modifier.width(4.dp))
+                IconCircle(
+                    Icons.Rounded.VisibilityOff,
+                    size = 34.dp,
+                    onClick = {
+                        onRemoveSelected?.invoke(chosen)
+                        selectedIds = emptySet()
+                    },
+                    contentDescription = stringResource(R.string.remove_from_library),
+                )
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.library), color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+                IconCircle(Icons.Rounded.Sort, onClick = { showSort = !showSort })
+                IconCircle(Icons.Rounded.MoreVert, onClick = onPlaylists)
+            }
         }
         // Playlists also has its Home tile again; this row stays as the one-tap route to it
         // from inside the Library, where the tabs sit.
@@ -247,6 +350,12 @@ fun LibraryContent(
             LibraryTab.SONGS -> TrackList(
                 tracks = state.tracks,
                 onPlay = onPlay,
+                selectionActive = selectionActive,
+                selectedIds = selectedIds,
+                onToggleSelect = { track ->
+                    selectedIds = if (track.id in selectedIds) selectedIds - track.id else selectedIds + track.id
+                },
+                onLongSelect = { track -> selectedIds = selectedIds + track.id },
                 trailingFor = { formatDuration(it.durationMs) },
                 onMenu = onMenu,
                 onPlayNext = onPlayNext,
@@ -303,6 +412,12 @@ fun TrackList(
     tracks: List<com.seven.play7.data.Track>,
     onPlay: (Int) -> Unit,
     onLongPress: (com.seven.play7.data.Track) -> Unit = {},
+    // Multi-select: a long press starts it, a tap then adds or removes, and a tap with
+    // nothing selected plays the song as it always did.
+    selectionActive: Boolean = false,
+    selectedIds: Set<Long> = emptySet(),
+    onToggleSelect: ((com.seven.play7.data.Track) -> Unit)? = null,
+    onLongSelect: ((com.seven.play7.data.Track) -> Unit)? = null,
     trailingFor: (com.seven.play7.data.Track) -> String? = { null },
     onMenu: ((com.seven.play7.data.Track) -> Unit)? = null,
     leadingFor: ((Int) -> String?)? = null,
@@ -340,7 +455,11 @@ fun TrackList(
                 artist = track.displayArtist,
                 artwork = track.artworkUri,
                 trailingText = trailingFor(track),
-                onClick = { onPlay(index) },
+                selected = track.id in selectedIds,
+                onLongClick = onLongSelect?.let { fn -> { fn(track) } },
+                onClick = {
+                    if (selectionActive && onToggleSelect != null) onToggleSelect(track) else onPlay(index)
+                },
                 leading = leadingFor?.let { fn ->
                     { Text(fn(index) ?: "", color = AuroraTheme.colors.textSecondary, style = MaterialTheme.typography.bodyMedium) }
                 },

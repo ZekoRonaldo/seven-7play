@@ -44,6 +44,22 @@ fun AddToPlaylistDialog(
     onPick: (Long) -> Unit,
     onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
+) = AddToPlaylistDialog(
+    tracks = listOf(track),
+    playlists = playlists,
+    onPick = onPick,
+    onCreate = onCreate,
+    onDismiss = onDismiss,
+)
+
+/** The same sheet for a whole selection: the title says how many are going in. */
+@Composable
+fun AddToPlaylistDialog(
+    tracks: List<Track>,
+    playlists: List<PlaylistWithCount>,
+    onPick: (Long) -> Unit,
+    onCreate: (String) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val c = AuroraTheme.colors
     val context = LocalContext.current
@@ -66,7 +82,10 @@ fun AddToPlaylistDialog(
             } else {
                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     Text(
-                        track.title,
+                        // One song is named; a selection is counted, because three titles
+                        // in a row would not fit and would not tell him anything more.
+                        if (tracks.size == 1) tracks.first().title
+                        else stringResource(R.string.selected_count, tracks.size),
                         color = c.textSecondary,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 8.dp),

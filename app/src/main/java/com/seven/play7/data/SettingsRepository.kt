@@ -35,6 +35,12 @@ data class AppSettings(
     val sortOrder: SortOrder = SortOrder.TITLE_ASC,
     val ignoreShortClips: Boolean = true,
     val ignoredFolders: Set<String> = emptySet(),
+    // The folders he picked with the system picker, as the tree URIs it hands back. Empty
+    // means "scan everything", so a fresh install still finds his music.
+    val scanFolders: Set<String> = emptySet(),
+    // Songs he took out of the library. Their files are never touched; the library index
+    // just stops listing them until he restores them.
+    val hiddenTracks: Set<Long> = emptySet(),
     val playbackSpeed: Float = 1f,
     val eqEnabled: Boolean = false,
     val eqPreset: String = "Custom",
@@ -68,6 +74,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val sort = stringPreferencesKey("sort")
         val ignoreShort = booleanPreferencesKey("ignore_short")
         val ignoredFolders = stringPreferencesKey("ignored_folders")
+        val scanFolders = stringPreferencesKey("scan_folders")
+        val hiddenTracks = stringPreferencesKey("hidden_tracks")
         val speed = floatPreferencesKey("speed")
         val eqEnabled = booleanPreferencesKey("eq_enabled")
         val eqPreset = stringPreferencesKey("eq_preset")
@@ -99,6 +107,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             sortOrder = runCatching { SortOrder.valueOf(p[Keys.sort] ?: "") }.getOrDefault(SortOrder.TITLE_ASC),
             ignoreShortClips = p[Keys.ignoreShort] ?: true,
             ignoredFolders = p[Keys.ignoredFolders]?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet(),
+            scanFolders = p[Keys.scanFolders]?.split('\n')?.filter { it.isNotBlank() }?.toSet() ?: emptySet(),
+            hiddenTracks = p[Keys.hiddenTracks]?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet() ?: emptySet(),
             playbackSpeed = p[Keys.speed] ?: 1f,
             eqEnabled = p[Keys.eqEnabled] ?: false,
             eqPreset = p[Keys.eqPreset] ?: "Custom",
@@ -130,6 +140,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setSortOrder(value: SortOrder) = edit { it[Keys.sort] = value.name }
     suspend fun setIgnoreShortClips(value: Boolean) = edit { it[Keys.ignoreShort] = value }
     suspend fun setIgnoredFolders(value: Set<String>) = edit { it[Keys.ignoredFolders] = value.joinToString("\n") }
+    suspend fun setScanFolders(value: Set<String>) = edit { it[Keys.scanFolders] = value.joinToString("\n") }
+    suspend fun setHiddenTracks(value: Set<Long>) = edit { it[Keys.hiddenTracks] = value.joinToString(",") }
     suspend fun setPlaybackSpeed(value: Float) = edit { it[Keys.speed] = value }
     suspend fun setEqEnabled(value: Boolean) = edit { it[Keys.eqEnabled] = value }
     suspend fun setEqPreset(value: String) = edit { it[Keys.eqPreset] = value }
