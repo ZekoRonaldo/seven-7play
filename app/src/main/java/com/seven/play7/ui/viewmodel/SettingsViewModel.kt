@@ -46,4 +46,7 @@ class SettingsViewModel @Inject constructor(
     fun setLoudness(value: Boolean) = viewModelScope.launch { repo.setLoudness(value) }
     fun setBalance(value: Float) = viewModelScope.launch { repo.setBalance(value) }
     fun setGapless(value: Boolean) = viewModelScope.launch { repo.setGapless(value) }
+
+    /** How long tracks blend into each other. 0 is off. */
+    fun setCrossfadeSeconds(value: Int) = viewModelScope.launch { repo.setCrossfadeSeconds(value) }
 }

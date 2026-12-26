@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -43,10 +44,14 @@ fun WaveField(
     centreFraction: Float = 0.56f,
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
-    Box(modifier.fillMaxWidth().height(height)) {
+    Box(modifier.fillMaxWidth().height(height + if (reflection) reflectionHeight else 0.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
-            val h = size.height
+            // The mesh keeps its own height and position; a reflection gets the extra space
+            // underneath, so switching it on changes nothing about the surface itself.
+            val h = height.toPx()
+            val reflH = if (reflection) reflectionHeight.toPx() else 0f
+            val kick = 1f + 0.55f * beat.coerceIn(0f, 1f)
             val brush = Brush.horizontalGradient(grad)
             val strands = lineCount.coerceAtLeast(6)
 
@@ -228,6 +233,13 @@ fun WaveLandscape(
     // horizontal cut. Passing the colour behind it fades the last stretch of mesh into
     // that colour instead, so it dissolves rather than stopping.
     fadeBottom: Color? = null,
+    // How hard the last beat is still ringing, 1 down to 0, straight from the audio tap. It
+    // kicks the surface on a hit rather than only letting the level lift it.
+    beat: Float = 0f,
+    // The surface on glass: a faint compressed mirror of it hangs below the front edge. It
+    // needs its own room under the box, so the mesh itself is drawn exactly where it was.
+    reflection: Boolean = false,
+    reflectionHeight: Dp = 0.dp,
 ) {
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     val mid = grad[grad.size / 2]
@@ -237,7 +249,8 @@ fun WaveLandscape(
             val h = size.height
             val brush = Brush.horizontalGradient(grad)
             val horizon = h * 0.58f
-            val rise = h * 0.40f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f))
+            val rise = h * 0.40f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f)) *
+                (1f + 0.32f * beat.coerceIn(0f, 1f))
             val depthSpan = h - horizon
 
             // One height field drives the whole drawing: the tall centre hump, a lower
@@ -279,7 +292,7 @@ fun WaveLandscape(
                     WaveStyle.PEAKS -> 0.10f + 2.60f * levelAt(u) * levelAt(u)
                     WaveStyle.BARS -> 0.15f + 1.90f * levelAt(u)
                 }
-                return shape * ripple * drive
+                return shape * ripple * drive * kick
             }
 
             // Perspective: far rows shrink towards the centre and squeeze towards the
@@ -333,7 +346,7 @@ fun WaveLandscape(
                     // an empty box, not as a style.
                     val level = if (live) levelAt(u) else 0.45f + 0.15f * sin(phase + u * 4.0f)
                     val baseY = floorY(1f)
-                    val topY = baseY - (h * 0.62f) * level - h * 0.04f
+                    val topY = baseY - (h * 0.62f) * level * (1f + 0.45f * beat.coerceIn(0f, 1f)) - h * 0.04f
                     val bx = screenX(u, 1f)
                     val width = (w / bars) * 0.42f
                     drawLine(
@@ -416,7 +429,12 @@ fun WaveLandscape(
             }
             // No fill anywhere: his surface is dark between the lines and every bit of its
             // light comes from the strokes. A translucent fill is what made it milky.
-            drawPath(core, brush, style = Stroke(width = h * 0.045f, cap = StrokeCap.Round), alpha = 0.34f)
+            drawPath(
+                core,
+                brush,
+                style = Stroke(width = h * 0.045f, cap = StrokeCap.Round),
+                alpha = (0.34f + 0.22f * beat.coerceIn(0f, 1f)).coerceAtMost(0.7f),
+            )
             drawPath(
                 core,
                 Brush.horizontalGradient(grad.map { it.copy(alpha = 1f) }),
@@ -431,7 +449,7 @@ fun WaveLandscape(
                         Color.White.copy(alpha = 0.80f),
                     )
                 ),
-                style = Stroke(width = 1.4f, cap = StrokeCap.Round),
+                style = Stroke(width = 1.4f + 0.7f * beat.coerceIn(0f, 1f), cap = StrokeCap.Round),
             )
 
             }
@@ -446,6 +464,65 @@ fun WaveLandscape(
                     topLeft = Offset(0f, h * 0.70f),
                     size = Size(w, h * 0.30f),
                 )
+            }
+
+            // The reflection: the same surface, mirrored about its front edge, compressed and
+            // faint, so it reads as sitting on glass. Only the nearest stretch of it is
+            // mirrored and each row fades with its depth, which is what keeps it a reflection
+            // rather than a second drawing.
+            if (reflection && reflH > 0f) {
+                fun mirrorY(y: Float): Float = h + (h - y) * 0.50f
+                clipRect(top = h, bottom = h + reflH) {
+                    if (style == WaveStyle.BARS) {
+                        val bars = 26
+                        for (i in 0..bars) {
+                            val u = -1.30f + 2.60f * (i / bars.toFloat())
+                            val level = if (live) levelAt(u) else 0.45f + 0.15f * sin(phase + u * 4.0f)
+                            val baseY = floorY(1f)
+                            val topY = baseY - (h * 0.62f) * level * (1f + 0.45f * beat.coerceIn(0f, 1f)) - h * 0.04f
+                            val depth = (mirrorY(topY) - h).coerceAtLeast(0f)
+                            if (depth <= 0.5f) continue
+                            val bx = screenX(u, 1f)
+                            val width = (w / bars) * 0.42f
+                            drawLine(
+                                brush = brush,
+                                start = Offset(bx, h),
+                                end = Offset(bx, h + depth),
+                                strokeWidth = width,
+                                alpha = (0.16f * (1f - depth / reflH)).coerceIn(0f, 0.18f),
+                            )
+                        }
+                    } else {
+                        val rowsToMirror = 14
+                        for (j in 0 until rowsToMirror) {
+                            val d = 1f - j * 0.045f
+                            val path = Path()
+                            var u = -1.35f
+                            path.moveTo(screenX(u, d), mirrorY(surfaceY(u, d)))
+                            while (u <= 1.35f) {
+                                u += 0.03f
+                                path.lineTo(screenX(u, d), mirrorY(surfaceY(u, d)))
+                            }
+                            val depth = (mirrorY(surfaceY(0f, d)) - h).coerceAtLeast(0f)
+                            val alpha = (0.20f * (1f - depth / reflH)).coerceIn(0f, 0.20f)
+                            drawPath(path, brush, style = Stroke(width = 0.9f), alpha = alpha)
+                        }
+                        // The lit front edge, mirrored, so the glass carries the same light.
+                        val mirroredEdge = Path()
+                        var u = -1.35f
+                        mirroredEdge.moveTo(screenX(u, 1f), mirrorY(surfaceY(u, 1f)))
+                        while (u <= 1.35f) {
+                            u += 0.02f
+                            mirroredEdge.lineTo(screenX(u, 1f), mirrorY(surfaceY(u, 1f)))
+                        }
+                        drawPath(
+                            mirroredEdge,
+                            brush,
+                            style = Stroke(width = 1.6f, cap = StrokeCap.Round),
+                            alpha = 0.14f,
+                        )
+                    }
+                }
             }
 
             // Faint stars above the surface. Fixed seed: they twinkle, they do not jump.

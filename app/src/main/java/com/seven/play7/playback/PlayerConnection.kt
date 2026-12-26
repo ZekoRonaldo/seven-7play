@@ -66,6 +66,9 @@ class PlayerConnection @Inject constructor(
     /** Live band levels from the audio pipeline, for the visualiser to draw. */
     val audioLevels: StateFlow<FloatArray> get() = levelBus.levels
 
+    /** How hard the last beat is still ringing, 1 down to 0, from the same tap. */
+    val beat: StateFlow<Float> get() = levelBus.beat
+
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             publish(player)

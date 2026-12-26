@@ -63,7 +63,7 @@ import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.seven.play7.data.formatDuration
 import com.seven.play7.nav.Routes
-import com.seven.play7.ui.components.AuroraSlider
+import com.seven.play7.ui.components.WaveformSeekBar
 import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.GradientButton
@@ -94,6 +94,9 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     val settings by settingsVm.settings.collectAsStateWithLifecycle()
     // Live band levels from the audio pipeline, so the wave follows the music itself.
     val levels by playerVm.levels.collectAsStateWithLifecycle()
+    // The beat envelope and the track's own shape, both from the same pipeline.
+    val beat by playerVm.beat.collectAsStateWithLifecycle()
+    val waveform by playerVm.waveform.collectAsStateWithLifecycle()
     val sleep by playerVm.sleep.collectAsStateWithLifecycle()
     // The line the song is on, from the same lyrics the Lyrics screen reads.
     val lyrics = remember(track?.id) { track?.let { com.seven.play7.data.LyricsLoader().load(it) } }
@@ -106,6 +109,8 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
         player = player,
         track = track,
         waveLevels = levels,
+        beat = beat,
+        waveform = waveform,
         waveStyle = com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle),
         // The switch in Appearance turns the line off; when it is off the screen is
         // exactly the playing screen it was before the lyric line existed.
@@ -149,6 +154,10 @@ fun NowPlayingContent(
     // artwork is used.
     artwork: Any? = null,
     waveLevels: FloatArray? = null,
+    // How hard the last beat is ringing, and the track's own shape for the seek bar. A frame
+    // can hand both in; the app passes what the audio pipeline and the decoder produced.
+    beat: Float = 0f,
+    waveform: FloatArray? = null,
     waveStyle: com.seven.play7.ui.components.WaveStyle = com.seven.play7.ui.components.WaveStyle.AURORA,
     lyricLine: String? = null,
     nextLyricLine: String? = null,
@@ -262,10 +271,14 @@ fun NowPlayingContent(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(22.dp))
-            AuroraSlider(
+            // The seek bar is the track's own shape: the real waveform from the decoder, with
+            // the played part tinted. Until it is ready, or if the file cannot be decoded, it
+            // draws the flat line, so the bar is never empty and never blocks.
+            WaveformSeekBar(
                 value = player.positionMs.toFloat().coerceIn(0f, duration.toFloat().coerceAtLeast(1f)),
                 onValueChange = { onSeek(it.toLong()) },
                 range = 0f..duration.toFloat().coerceAtLeast(1f),
+                waveform = waveform,
                 colors = Color(0xFFA94FF6) to Color(0xFF7B5BFF),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -346,6 +359,10 @@ fun NowPlayingContent(
                 amplitude = swell,
                 levels = waveLevels,
                 style = waveStyle,
+                beat = beat,
+                // It sits on glass: the surface mirrored faintly underneath it.
+                reflection = true,
+                reflectionHeight = 72.dp,
             )
         }
         if (showSleepPicker) {
@@ -377,11 +394,14 @@ fun NowPlayingContent(
                 WaveLandscape(
                     colors = waveColors,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    height = maxHeight,
+                    height = maxHeight * 0.82f,
                     phase = held,
                     amplitude = swell,
                     levels = waveLevels,
                     style = waveStyle,
+                    beat = beat,
+                    reflection = true,
+                    reflectionHeight = maxHeight * 0.18f,
                 )
                 Column(Modifier.fillMaxSize().padding(vertical = 40.dp)) {
                     Spacer(Modifier.weight(1.5f))

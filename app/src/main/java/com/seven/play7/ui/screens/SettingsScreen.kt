@@ -111,19 +111,13 @@ fun SettingsScreen(nav: NavHostController) {
             onDismissRequest = { showSpeed = false },
             title = { Text(stringResource(R.string.playback_speed)) },
             text = {
-                Column {
-                    listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
-                        PillButton(
-                            text = "${speed}x",
-                            selected = settings.playbackSpeed == speed,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            onClick = {
-                                vm.setPlaybackSpeed(speed)
-                                showSpeed = false
-                            }
-                        )
-                    }
-                }
+                PlaybackSheet(
+                    speed = settings.playbackSpeed,
+                    crossfadeSeconds = settings.crossfadeSeconds,
+                    onSpeed = { vm.setPlaybackSpeed(it) },
+                    onCrossfade = { vm.setCrossfadeSeconds(it) },
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
             },
             confirmButton = { TextButton(onClick = { showSpeed = false }) { Text(stringResource(R.string.close)) } }
         )

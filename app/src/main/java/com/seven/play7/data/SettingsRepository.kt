@@ -56,6 +56,9 @@ data class AppSettings(
     val shuffle: Boolean = false,
     val repeatMode: Int = 0,
     val gapless: Boolean = true,
+    // How long one track blends into the next, in seconds. 0 is off, and off means the player
+    // behaves exactly as it does today, gapless and untouched.
+    val crossfadeSeconds: Int = 0,
 )
 
 @Singleton
@@ -91,6 +94,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val shuffle = booleanPreferencesKey("shuffle")
         val repeat = intPreferencesKey("repeat")
         val gapless = booleanPreferencesKey("gapless")
+        val crossfade = intPreferencesKey("crossfade")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -125,6 +129,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             shuffle = p[Keys.shuffle] ?: false,
             repeatMode = p[Keys.repeat] ?: 0,
             gapless = p[Keys.gapless] ?: true,
+            crossfadeSeconds = (p[Keys.crossfade] ?: 0).coerceIn(0, 12),
         )
     }
 
@@ -152,6 +157,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setLoudness(value: Boolean) = edit { it[Keys.loudness] = value }
     suspend fun setBalance(value: Float) = edit { it[Keys.balance] = value }
     suspend fun setGapless(value: Boolean) = edit { it[Keys.gapless] = value }
+    suspend fun setCrossfadeSeconds(value: Int) = edit { it[Keys.crossfade] = value.coerceIn(0, 12) }
     suspend fun saveSession(trackId: Long, positionMs: Long, queue: List<Long>, shuffle: Boolean, repeatMode: Int) = edit {
         it[Keys.lastTrack] = trackId
         it[Keys.lastPosition] = positionMs

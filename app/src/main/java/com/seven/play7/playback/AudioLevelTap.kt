@@ -30,13 +30,25 @@ class AudioLevelBus @Inject constructor() {
     /** Five band levels, 0 to 1, low to high. All zero when nothing is playing. */
     val levels: StateFlow<FloatArray> = _levels.asStateFlow()
 
+    private val _beat = MutableStateFlow(0f)
+    /**
+     * How hard the last beat is still ringing, 1 down to 0. This is what makes the visualiser
+     * kick on a hit instead of only rising with the level.
+     */
+    val beat: StateFlow<Float> = _beat.asStateFlow()
+
     fun publish(values: FloatArray) {
         _levels.value = values
+    }
+
+    fun publishBeat(value: Float) {
+        _beat.value = value
     }
 
     /** Called when playback stops, so the surface settles instead of freezing mid-peak. */
     fun rest() {
         _levels.value = FloatArray(BAND_COUNT)
+        _beat.value = 0f
     }
 
     companion object {
@@ -63,6 +75,13 @@ class LevelTap(private val bus: AudioLevelBus) : BaseAudioProcessor() {
     private var smoothing = FloatArray(AudioLevelBus.BAND_COUNT)
     private var lastPublishNs = 0L
 
+    // Beat detection. The bass band's own slow average is the reference: when the bass jumps
+    // well clear of it, that is a hit. A running average rather than a fixed threshold means a
+    // quiet passage still reacts and a loud one does not fire on every buffer.
+    private var bassAverage = 0f
+    private var lastBeatNs = 0L
+    private var beatEnvelope = 0f
+
     protected override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         channels = inputAudioFormat.channelCount.coerceAtLeast(1)
         sampleRate = inputAudioFormat.sampleRate.coerceAtLeast(8_000)
@@ -76,11 +95,15 @@ class LevelTap(private val bus: AudioLevelBus) : BaseAudioProcessor() {
         lowState = 0f
         midState = 0f
         highState = 0f
+        bassAverage = 0f
+        beatEnvelope = 0f
     }
 
     protected override fun onReset() {
         onFlush()
         smoothing = FloatArray(AudioLevelBus.BAND_COUNT)
+        bassAverage = 0f
+        beatEnvelope = 0f
         bus.rest()
     }
 
@@ -148,6 +171,15 @@ class LevelTap(private val bus: AudioLevelBus) : BaseAudioProcessor() {
         // Rise fast, fall slowly, so the surface reacts to a hit and then settles instead of
         // flickering. Published at most every 33 ms: the eye cannot use more.
         val now = System.nanoTime()
+        // Beat: the bass band against its own recent average, with a refractory gap so one
+        // drum hit cannot fire twice.
+        val bass = raw[0].coerceIn(0f, 1f)
+        if (bass > 0.05f && bass > bassAverage * 1.28f && now - lastBeatNs > 110_000_000L) {
+            lastBeatNs = now
+            beatEnvelope = 1f
+        }
+        bassAverage = bassAverage * 0.94f + bass * 0.06f
+
         for (i in raw.indices) {
             val target = raw[i].coerceIn(0f, 1f)
             val current = smoothing[i]
@@ -160,6 +192,10 @@ class LevelTap(private val bus: AudioLevelBus) : BaseAudioProcessor() {
         if (now - lastPublishNs >= 33_000_000L) {
             lastPublishNs = now
             bus.publish(smoothing.copyOf())
+            // The envelope is published once per frame and decays between frames, so the
+            // surface drops back down over roughly a third of a second.
+            bus.publishBeat(beatEnvelope)
+            beatEnvelope *= 0.82f
         }
     }
 

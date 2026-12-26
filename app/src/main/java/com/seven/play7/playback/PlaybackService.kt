@@ -15,6 +15,7 @@ import androidx.media3.session.MediaSessionService
 import com.seven.play7.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,6 +27,8 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var levels: AudioLevelBus
     @Inject lateinit var settings: com.seven.play7.data.SettingsRepository
     @Inject lateinit var errors: PlaybackErrors
+    // The sleep timer, so a crossfade never steps on "stop at the end of this track".
+    @Inject lateinit var sleep: SleepTimerController
 
     private var mediaSession: MediaSession? = null
     private val serviceScope = kotlinx.coroutines.CoroutineScope(
@@ -34,10 +37,18 @@ class PlaybackService : MediaSessionService() {
     private val balanceProcessor = BalanceAudioProcessor()
     // Built in onCreate, once the bus has been injected into the service.
     private lateinit var levelTap: LevelTap
+    // The two halves of a crossfade: the ramp on the incoming track, and the outgoing tail
+    // played from its own decoder because one player cannot sound two tracks at once.
+    private lateinit var fadeIn: CrossfadeInProcessor
+    private lateinit var crossfadeTail: CrossfadeTail
+    private var crossfadeMs = 0L
+    @Volatile private var tailRunning = false
 
     override fun onCreate() {
         super.onCreate()
         levelTap = LevelTap(levels)
+        fadeIn = CrossfadeInProcessor()
+        crossfadeTail = CrossfadeTail(this)
         effects.setBalanceProcessor(balanceProcessor)
         val renderersFactory = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
@@ -46,7 +57,9 @@ class PlaybackService : MediaSessionService() {
                 enableOffloadCustomPlaybackParams: Boolean,
             ): androidx.media3.exoplayer.audio.AudioSink? {
                 return DefaultAudioSink.Builder(context)
-                    .setAudioProcessorChain(DefaultAudioSink.DefaultAudioProcessorChain(levelTap, balanceProcessor))
+                    .setAudioProcessorChain(
+                        DefaultAudioSink.DefaultAudioProcessorChain(fadeIn, levelTap, balanceProcessor)
+                    )
                     .build()
             }
         }
@@ -72,11 +85,46 @@ class PlaybackService : MediaSessionService() {
                 val title = player.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
                 errors.cannotPlay(title.ifBlank { "this track" })
             }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                // A crossfade that is half way through follows the transport: pausing the app
+                // pauses both halves, not just the one the player knows about.
+                if (!tailRunning) return
+                if (isPlaying) crossfadeTail.resume() else crossfadeTail.pause()
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: androidx.media3.common.Player.PositionInfo,
+                newPosition: androidx.media3.common.Player.PositionInfo,
+                reason: Int,
+            ) {
+                // He jumped somewhere else, so the tail no longer belongs to what is playing.
+                if (reason == androidx.media3.common.Player.DISCONTINUITY_REASON_SEEK && tailRunning) {
+                    crossfadeTail.stop()
+                    fadeIn.disarm()
+                    tailRunning = false
+                }
+            }
         })
         effects.attach(player.audioSessionId)
         serviceScope.launch {
             settings.settings.collect { prefs ->
                 player.setPauseAtEndOfMediaItems(!prefs.gapless)
+                crossfadeMs = prefs.crossfadeSeconds * 1000L
+                if (crossfadeMs == 0L) {
+                    // Off is off: nothing is armed and nothing is left playing.
+                    fadeIn.disarm()
+                    crossfadeTail.stop()
+                    tailRunning = false
+                }
+            }
+        }
+        // The crossfade check. It looks every 150 ms at how much of the track is left, which is
+        // far cheaper than it sounds and never sits on the playback path.
+        serviceScope.launch {
+            while (true) {
+                delay(150L)
+                runCatching { maybeCrossfade(player) }
             }
         }
         mediaSession = MediaSession.Builder(this, player)
@@ -91,6 +139,44 @@ class PlaybackService : MediaSessionService() {
             .build()
     }
 
+    /**
+     * Starts a crossfade when the current track has [crossfadeMs] left.
+     *
+     * The outgoing tail is started first, and the player only advances once that tail is
+     * actually sounding. If it cannot start, nothing happens and the track ends the way it
+     * always does, which is why a file the phone cannot decode never breaks the ending.
+     */
+    private fun maybeCrossfade(player: ExoPlayer) {
+        val duration = player.duration
+        val position = player.currentPosition
+        val go = CrossfadePlan.shouldStart(
+            playing = player.isPlaying,
+            positionMs = position,
+            durationMs = duration,
+            crossfadeMs = crossfadeMs,
+            hasNextTrack = player.hasNextMediaItem(),
+            repeatOne = player.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE,
+            endOfTrackTimer = sleep.state.value.mode == SleepTimerMode.END_OF_TRACK,
+            tailRunning = tailRunning,
+        )
+        if (!go) return
+        val uri = player.currentMediaItem?.localConfiguration?.uri ?: return
+        val sampleRate = player.audioFormat?.sampleRate?.takeIf { it > 0 } ?: 44_100
+        tailRunning = true
+        crossfadeTail.start(
+            uri = uri,
+            fromMs = position,
+            lengthMs = crossfadeMs,
+            onStarted = {
+                serviceScope.launch {
+                    fadeIn.arm(crossfadeMs, sampleRate)
+                    player.seekToNextMediaItem()
+                }
+            },
+            onFinished = { tailRunning = false },
+        )
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -101,6 +187,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        crossfadeTail.stop()
+        fadeIn.disarm()
         serviceScope.cancel()
         mediaSession?.run {
             player.release()

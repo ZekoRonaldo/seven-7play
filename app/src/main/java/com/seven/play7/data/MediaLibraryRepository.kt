@@ -107,6 +107,7 @@ class MediaLibraryRepository @Inject constructor(
             MediaStore.Audio.Media.BITRATE,
             MediaStore.Audio.Media.SIZE,
             MediaStore.Audio.Media.GENRE,
+            MediaStore.Audio.Media.DATE_MODIFIED,
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val out = ArrayList<Track>(512)
@@ -125,6 +126,7 @@ class MediaLibraryRepository @Inject constructor(
             val bitrateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.BITRATE)
             val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val genreCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.GENRE)
+            val modifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 val path = cursor.getString(dataCol) ?: ""
@@ -148,6 +150,7 @@ class MediaLibraryRepository @Inject constructor(
                     sampleRate = 0,
                     sizeBytes = cursor.getLong(sizeCol),
                     genre = cursor.getString(genreCol),
+                    dateModified = cursor.getLong(modifiedCol),
                 )
             }
         }

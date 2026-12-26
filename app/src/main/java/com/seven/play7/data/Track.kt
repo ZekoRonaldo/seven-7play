@@ -20,6 +20,10 @@ data class Track(
     val sampleRate: Int,
     val sizeBytes: Long,
     val genre: String?,
+    // When the file was last written, as MediaStore reports it. The waveform cache is keyed on
+    // it together with the size, so a file he replaces at the same path gets a fresh waveform
+    // instead of the old one.
+    val dateModified: Long = 0L,
 ) {
     val folderName: String get() = folder.substringAfterLast('/').ifBlank { folder }
     val displayArtist: String get() = artist.ifBlank { "Unknown artist" }

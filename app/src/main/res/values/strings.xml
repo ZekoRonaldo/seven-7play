@@ -240,4 +240,7 @@
     <string name="removed_from_library">Removed %1$d from the library. The files are untouched.</string>
     <string name="clear_selection">Clear selection</string>
     <string name="select_songs">Select songs</string>
+    <string name="crossfade">Crossfade</string>
+    <string name="crossfade_hint">Blends the end of one track into the next. Off keeps gapless playback exactly as it is.</string>
+    <string name="crossfade_seconds">%1$d s</string>
 </resources>

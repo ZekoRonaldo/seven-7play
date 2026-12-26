@@ -2,8 +2,10 @@ package com.seven.play7.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.seven.play7.data.MediaLibraryRepository
 import com.seven.play7.data.SettingsRepository
 import com.seven.play7.data.Track
+import com.seven.play7.data.WaveformRepository
 import com.seven.play7.playback.PlayerConnection
 import com.seven.play7.playback.SleepTimerController
 import com.seven.play7.playback.SleepTimerState
@@ -14,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,6 +27,8 @@ class PlayerViewModel @Inject constructor(
     private val settings: SettingsRepository,
     // One timer for the whole app, so the playing screen and Settings cannot disagree.
     private val sleepTimer: SleepTimerController,
+    private val library: MediaLibraryRepository,
+    private val waveforms: WaveformRepository,
 ) : ViewModel() {
 
     val state: StateFlow<PlayerUiState> get() = player.state
@@ -32,8 +38,28 @@ class PlayerViewModel @Inject constructor(
     /** Band levels for the visualiser, taken from the pipeline through the connection. */
     val levels: StateFlow<FloatArray> get() = player.audioLevels
 
+    /** How hard the last beat is still ringing, from the same tap. */
+    val beat: StateFlow<Float> get() = player.beat
+
+    private val _waveform = MutableStateFlow<FloatArray?>(null)
+    /**
+     * The shape of the track that is playing, for the seek bar. Null until it has been decoded,
+     * which is the flat line the bar draws today, so the screen never waits for it.
+     */
+    val waveform: StateFlow<FloatArray?> = _waveform.asStateFlow()
+
     init {
         player.connect()
+        viewModelScope.launch {
+            state.map { it.trackId }.distinctUntilChanged().collect { id ->
+                _waveform.value = null
+                if (id <= 0L) return@collect
+                val track = library.tracks.value.firstOrNull { it.id == id } ?: return@collect
+                // The decode runs on the decoder's own thread and comes back when it comes
+                // back; nothing on this screen waits for it.
+                _waveform.value = waveforms.waveform(track)
+            }
+        }
     }
 
     fun playQueue(tracks: List<Track>, startIndex: Int) {
