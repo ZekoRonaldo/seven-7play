@@ -48,6 +48,7 @@ import com.seven.play7.ui.components.sleepClock
 import com.seven.play7.ui.components.sleepLengthLabel
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.playback.SleepTimerController
 import com.seven.play7.playback.SleepTimerMode
 import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.ui.viewmodel.PlayerViewModel
@@ -186,13 +187,16 @@ fun SleepTimerContent(
                     Spacer(Modifier.height(8.dp))
                     PillButton(stringResource(R.string.cancel_timer), selected = false, onClick = onCancel)
                 } else {
+                    // The button says what it is about to start, so the screen states its own
+                    // condition: whichever way the length was set, he can read it back before
+                    // he taps, and the label follows the preset the moment he picks another.
+                    val chosenSeconds = customText.toLongOrNull()
+                        ?.coerceIn(SleepTimerController.MIN_SECONDS, SleepTimerController.MAX_SECONDS)
+                        ?: (selected * 60L)
                     GradientButton(
-                        text = stringResource(R.string.start),
+                        text = stringResource(R.string.start_timer_for, sleepLengthLabel(chosenSeconds * 1_000L)),
                         height = 56.dp,
-                        onClick = {
-                            // The typed length wins when there is one; otherwise the preset.
-                            onStart(customText.toLongOrNull() ?: (selected * 60L))
-                        },
+                        onClick = { onStart(chosenSeconds) },
                     )
                 }
                 Spacer(Modifier.height(16.dp))

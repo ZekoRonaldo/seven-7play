@@ -221,4 +221,5 @@
     <string name="seconds_unit">sec</string>
     <string name="minimum_three_seconds">3 s or more</string>
     <string name="sleep_timer_custom_hint">Type any length, 3 seconds or more</string>
+    <string name="start_timer_for">Start %1$s timer</string>
 </resources>
