@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.seven.play7.data.Track
@@ -140,6 +141,26 @@ class WaveScreenShots {
         }
         compose.onNodeWithTag("sleep_timer_button").performClick()
         compose.onRoot().captureRoboImage("build/screenshots/26_now_playing_sleep_picker.png")
+    }
+
+    // The same sheet with a typed length: the Custom row and the naming Start button that the
+    // Sleep Timer screen has, in the quick sheet behind the moon.
+    @Test
+    fun nowPlayingSleepPickerCustom() {
+        compose.setContent {
+            Seven7PlayTheme(theme = AuroraThemeName.DARK_NEON) {
+                NowPlayingContent(
+                    player = player,
+                    track = track,
+                    onCollapse = {}, onQueue = {}, onLyrics = {}, onInfo = {}, onEqualizer = {},
+                    onToggle = {}, onNext = {}, onPrevious = {}, onSeek = {}, onShuffle = {}, onRepeat = {},
+                    waveLevels = midSong,
+                )
+            }
+        }
+        compose.onNodeWithTag("sleep_timer_button").performClick()
+        compose.onNodeWithTag("sleep_custom_field").performTextInput("3")
+        compose.onRoot().captureRoboImage("build/screenshots/26b_now_playing_sleep_picker_custom.png")
     }
 
     // Tapping the wave fills the screen with it.

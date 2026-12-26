@@ -66,7 +66,11 @@ import com.seven.play7.nav.Routes
 import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.components.PillButton
+import com.seven.play7.ui.components.GradientButton
+import com.seven.play7.ui.components.SleepTimerCustomRow
 import com.seven.play7.ui.components.WaveLandscape
+import com.seven.play7.ui.components.sleepChosenSeconds
+import com.seven.play7.ui.components.sleepStartLabel
 import com.seven.play7.ui.components.sleepClock
 import com.seven.play7.ui.components.sleepLengthLabel
 import com.seven.play7.ui.theme.AuroraTheme
@@ -347,8 +351,8 @@ fun NowPlayingContent(
         if (showSleepPicker) {
             SleepTimerPicker(
                 sleep = sleep,
-                onPick = { minutes ->
-                    onSleepStart(minutes)
+                onStart = { seconds ->
+                    onSleepStart(seconds)
                     showSleepPicker = false
                 },
                 onEndOfTrack = {
@@ -440,12 +444,23 @@ private fun LyricBlock(lyricLine: String, nextLyricLine: String?) {
 @Composable
 private fun SleepTimerPicker(
     sleep: SleepTimerState,
-    onPick: (Long) -> Unit,
+    onStart: (Long) -> Unit,
     onEndOfTrack: () -> Unit,
     onCancelTimer: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = AuroraTheme.colors
+    // The length the sheet starts with: whatever is running, or thirty minutes.
+    var picked by remember {
+        mutableStateOf(
+            if (sleep.mode == SleepTimerMode.COUNTDOWN) {
+                (sleep.totalMs / 60_000L).toInt().coerceAtLeast(15)
+            } else {
+                30
+            }
+        )
+    }
+    var customText by remember { mutableStateOf("") }
     Box(
         Modifier.fillMaxSize()
             .background(Color.Black.copy(alpha = 0.55f))
@@ -485,16 +500,38 @@ private fun SleepTimerPicker(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(14.dp))
+                // The same five lengths the Sleep Timer screen offers, so the two sheets set the
+                // same timer, and the same Custom row underneath them.
+                Text(
+                    stringResource(R.string.minutes_label),
+                    color = Color.White.copy(alpha = 0.55f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 15, 30, 60).forEach { minutes ->
+                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
                         PillButton(
                             text = "$minutes",
-                            selected = sleep.mode == SleepTimerMode.COUNTDOWN && sleep.totalMs == minutes * 60_000L,
-                            onClick = { onPick(minutes * 60L) },
+                            selected = customText.isBlank() && picked == minutes,
+                            onClick = { customText = ""; picked = minutes },
                             modifier = Modifier.weight(1f),
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                SleepTimerCustomRow(
+                    text = customText,
+                    onText = { customText = it },
+                    onDark = true,
+                )
+                Spacer(Modifier.height(12.dp))
+                val chosenSeconds = sleepChosenSeconds(customText, picked)
+                GradientButton(
+                    text = sleepStartLabel(chosenSeconds),
+                    height = 52.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { onStart(chosenSeconds) },
+                )
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton(

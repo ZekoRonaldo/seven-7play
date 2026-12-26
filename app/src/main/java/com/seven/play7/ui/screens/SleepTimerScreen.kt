@@ -1,8 +1,6 @@
 package com.seven.play7.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -44,11 +40,13 @@ import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.GlassCard
 import com.seven.play7.ui.components.GradientButton
 import com.seven.play7.ui.components.PillButton
+import com.seven.play7.ui.components.SleepTimerCustomRow
+import com.seven.play7.ui.components.sleepChosenSeconds
+import com.seven.play7.ui.components.sleepStartLabel
 import com.seven.play7.ui.components.sleepClock
 import com.seven.play7.ui.components.sleepLengthLabel
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
-import com.seven.play7.playback.SleepTimerController
 import com.seven.play7.playback.SleepTimerMode
 import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.ui.viewmodel.PlayerViewModel
@@ -119,55 +117,14 @@ fun SleepTimerContent(
                         )
                     }
                 }
-                // Any length he likes, in seconds, down to three of them.
-                Row(
-                    Modifier.fillMaxWidth().height(56.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.custom_timer),
-                        color = if (customText.isNotBlank()) c.accent else c.textPrimary,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Spacer(Modifier.size(12.dp))
-                    Box(
-                        Modifier.weight(1f).height(48.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(c.cardFill)
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) {
-                                if (customText.isBlank()) {
-                                    Text(
-                                        stringResource(R.string.minimum_three_seconds),
-                                        color = c.textSecondary,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                }
-                                BasicTextField(
-                                    value = customText,
-                                    // Digits only, five at most, so the field cannot hold
-                                    // something the timer would refuse.
-                                    onValueChange = { typed ->
-                                        customText = typed.filter { it.isDigit() }.take(5)
-                                    },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    textStyle = MaterialTheme.typography.titleMedium.copy(color = c.textPrimary),
-                                    cursorBrush = SolidColor(c.accent),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                            Text(
-                                stringResource(R.string.seconds_unit),
-                                color = c.textSecondary,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        }
-                    }
-                }
+                // Any length he likes, in seconds, down to three of them. The row itself is
+                // shared with the quick sheet on the playing screen, so the two cannot differ.
+                Spacer(Modifier.height(6.dp))
+                SleepTimerCustomRow(
+                    text = customText,
+                    onText = { customText = it },
+                    modifier = Modifier.height(56.dp),
+                )
                 Spacer(Modifier.height(8.dp))
                 PillButton(stringResource(R.string.end_of_current_track), selected = false, onClick = onEndOfTrack)
                 Spacer(Modifier.weight(1f))
@@ -190,11 +147,9 @@ fun SleepTimerContent(
                     // The button says what it is about to start, so the screen states its own
                     // condition: whichever way the length was set, he can read it back before
                     // he taps, and the label follows the preset the moment he picks another.
-                    val chosenSeconds = customText.toLongOrNull()
-                        ?.coerceIn(SleepTimerController.MIN_SECONDS, SleepTimerController.MAX_SECONDS)
-                        ?: (selected * 60L)
+                    val chosenSeconds = sleepChosenSeconds(customText, selected)
                     GradientButton(
-                        text = stringResource(R.string.start_timer_for, sleepLengthLabel(chosenSeconds * 1_000L)),
+                        text = sleepStartLabel(chosenSeconds),
                         height = 56.dp,
                         onClick = { onStart(chosenSeconds) },
                     )
