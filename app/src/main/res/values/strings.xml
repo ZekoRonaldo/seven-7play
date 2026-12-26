@@ -187,4 +187,34 @@
     <string name="info_format">Format</string>
     <string name="info_unknown">Unknown</string>
     <string name="kbps_value">%1$d kbps</string>
+
+    <!-- Remaining screen copy: navigation, library tabs, appearance rows, style names. -->
+    <string name="home">Home</string>
+    <string name="songs">Songs</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="playlist">Playlist</string>
+    <string name="themes">Themes</string>
+    <string name="customization">Customization</string>
+    <string name="blur_effect">Blur Effect</string>
+    <string name="dynamic_color">Dynamic Color</string>
+    <string name="show_album_art">Show Album Art</string>
+    <string name="rounded_corners">Rounded Corners</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_dark_neon">Dark Neon</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="wave_style_aurora">Aurora</string>
+    <string name="wave_style_peaks">Peaks</string>
+    <string name="wave_style_bars">Bars</string>
+    <string name="queue_title">Queue (%1$d)</string>
+    <string name="sort_title_asc">Title A-Z</string>
+    <string name="sort_title_desc">Title Z-A</string>
+    <string name="sort_artist_asc">Artist A-Z</string>
+    <string name="sort_album_asc">Album A-Z</string>
+    <string name="sort_date_added">Recently added</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_most_played">Most played</string>
+    <string name="error_cannot_play">Can\'t play \"%1$s\". The file may be damaged or no longer on the phone.</string>
+    <string name="error_music_access_off">Access to your music is turned off. Open Settings to allow it again.</string>
+    <string name="error_scan_failed">Couldn\'t read your music files. Check the storage and scan again.</string>
 </resources>

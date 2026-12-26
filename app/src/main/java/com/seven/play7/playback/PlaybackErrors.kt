@@ -1,5 +1,8 @@
 package com.seven.play7.playback
 
+import android.content.Context
+import com.seven.play7.R
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
@@ -11,7 +14,9 @@ import javax.inject.Singleton
  * stack trace at the user.
  */
 @Singleton
-class PlaybackErrors @Inject constructor() {
+class PlaybackErrors @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages: SharedFlow<String> = _messages
@@ -22,6 +27,6 @@ class PlaybackErrors @Inject constructor() {
 
     /** A track that will not play, said the way a person would say it. */
     fun cannotPlay(title: String) {
-        post("Can't play \"$title\". The file may be damaged or no longer on the phone.")
+        post(context.getString(R.string.error_cannot_play, title))
     }
 }

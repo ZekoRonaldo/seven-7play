@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.seven.play7.R
 import com.seven.play7.nav.openPlayer
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraTopBar
@@ -36,7 +38,7 @@ fun PlaylistDetailScreen(nav: NavHostController, playlistId: Long) {
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
-            AuroraTopBar(title = playlist?.name ?: "Playlist", onBack = { nav.popBackStack() })
+            AuroraTopBar(title = playlist?.name ?: stringResource(R.string.playlist), onBack = { nav.popBackStack() })
             TrackList(
                 tracks = tracks,
                 onPlay = { index ->

@@ -287,7 +287,7 @@ fun NowPlayingContent(
                 ) {
                     Icon(
                         if (player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (player.isPlaying) "Pause" else "Play",
+                        contentDescription = stringResource(if (player.isPlaying) R.string.pause else R.string.play),
                         tint = c.playerTop,
                         modifier = Modifier.size(36.dp),
                     )

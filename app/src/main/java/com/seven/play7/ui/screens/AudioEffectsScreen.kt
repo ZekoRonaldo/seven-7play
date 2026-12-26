@@ -86,7 +86,7 @@ fun AudioEffectsContent(
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.s_3d_surround), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.weight(1f))
-                                if (state.virtualizerOn) OnBadge("ON") else OnBadge("OFF")
+                                OnBadge(stringResource(if (state.virtualizerOn) R.string.on else R.string.off))
                             }
                             Spacer(Modifier.weight(1f))
                             Text(

@@ -138,7 +138,7 @@ fun QueueContent(
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             AuroraTopBar(
-                title = "Queue (${queue.size})",
+                title = stringResource(R.string.queue_title, queue.size),
                 onBack = onBack,
                 trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = onMore) },
             )

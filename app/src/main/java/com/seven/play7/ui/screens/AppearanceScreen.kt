@@ -108,7 +108,7 @@ fun AppearanceContent(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(26.dp)).background(c.cardFill).padding(4.dp),
             ) {
-                listOf("Themes", "Customization").forEachIndexed { index, label ->
+                listOf(stringResource(R.string.themes), stringResource(R.string.customization)).forEachIndexed { index, label ->
                     val selected = tab == index
                     Column(
                         Modifier.weight(1f)
@@ -135,13 +135,13 @@ fun AppearanceContent(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
                 if (tab == 0) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ThemeCard("Aurora", listOf(Color(0xFF8FC7FF), Color(0xFFB48CFF), Color(0xFFFF8FD0)), settings.theme == AuroraThemeName.AURORA, Modifier.weight(1f)) {
+                        ThemeCard(stringResource(R.string.theme_aurora), listOf(Color(0xFF8FC7FF), Color(0xFFB48CFF), Color(0xFFFF8FD0)), settings.theme == AuroraThemeName.AURORA, Modifier.weight(1f)) {
                             onTheme(AuroraThemeName.AURORA)
                         }
-                        ThemeCard("Dark Neon", listOf(Color(0xFF1B0B3A), Color(0xFF7B2BFF), Color(0xFF00E5FF)), settings.theme == AuroraThemeName.DARK_NEON, Modifier.weight(1f)) {
+                        ThemeCard(stringResource(R.string.theme_dark_neon), listOf(Color(0xFF1B0B3A), Color(0xFF7B2BFF), Color(0xFF00E5FF)), settings.theme == AuroraThemeName.DARK_NEON, Modifier.weight(1f)) {
                             onTheme(AuroraThemeName.DARK_NEON)
                         }
-                        ThemeCard("Sunset", listOf(Color(0xFFFF8A5B), Color(0xFFFF5F6D), Color(0xFF7A2E5C)), settings.theme == AuroraThemeName.SUNSET, Modifier.weight(1f)) {
+                        ThemeCard(stringResource(R.string.theme_sunset), listOf(Color(0xFFFF8A5B), Color(0xFFFF5F6D), Color(0xFF7A2E5C)), settings.theme == AuroraThemeName.SUNSET, Modifier.weight(1f)) {
                             onTheme(AuroraThemeName.SUNSET)
                         }
                     }
@@ -162,18 +162,18 @@ fun AppearanceContent(
                 }
                 Spacer(Modifier.height(18.dp))
                 // The design sets these straight on the background, without a card around them.
-                ToggleRow("Blur Effect", settings.blurEffect, onBlur)
-                ToggleRow("Dynamic Color", settings.dynamicColor, onDynamicColor)
-                ToggleRow("Show Album Art", settings.showAlbumArt, onShowAlbumArt)
+                ToggleRow(stringResource(R.string.blur_effect), settings.blurEffect, onBlur)
+                ToggleRow(stringResource(R.string.dynamic_color), settings.dynamicColor, onDynamicColor)
+                ToggleRow(stringResource(R.string.show_album_art), settings.showAlbumArt, onShowAlbumArt)
                 // The visualiser and its lyric line live here, next to the other two things
                 // that change how the playing screen looks. The row shows the style that is
                 // set, so he can read it without opening the sheet.
                 ValueRow(
                     stringResource(R.string.visualiser),
-                    com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle).label,
+                    stringResource(com.seven.play7.ui.components.WaveStyle.of(settings.waveStyle).labelRes),
                 ) { showStyles = true }
                 ToggleRow(stringResource(R.string.lyric_line_on_now_playing), settings.lyricLine, onLyricLine)
-                ToggleRow("Rounded Corners", settings.roundedCorners, onRoundedCorners)
+                ToggleRow(stringResource(R.string.rounded_corners), settings.roundedCorners, onRoundedCorners)
                 Spacer(Modifier.height(18.dp))
                 SectionHeader(stringResource(R.string.font_size))
                 Row(verticalAlignment = Alignment.CenterVertically) {

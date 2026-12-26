@@ -32,12 +32,12 @@ data class Artist(val name: String, val trackCount: Int, val albumCount: Int, va
 data class Genre(val name: String, val trackCount: Int)
 data class Folder(val path: String, val name: String, val trackCount: Int)
 
-enum class SortOrder(val label: String) {
-    TITLE_ASC("Title A-Z"),
-    TITLE_DESC("Title Z-A"),
-    ARTIST_ASC("Artist A-Z"),
-    ALBUM_ASC("Album A-Z"),
-    DATE_ADDED("Recently added"),
-    DURATION("Duration"),
-    MOST_PLAYED("Most played"),
+enum class SortOrder(@androidx.annotation.StringRes val labelRes: Int) {
+    TITLE_ASC(com.seven.play7.R.string.sort_title_asc),
+    TITLE_DESC(com.seven.play7.R.string.sort_title_desc),
+    ARTIST_ASC(com.seven.play7.R.string.sort_artist_asc),
+    ALBUM_ASC(com.seven.play7.R.string.sort_album_asc),
+    DATE_ADDED(com.seven.play7.R.string.sort_date_added),
+    DURATION(com.seven.play7.R.string.sort_duration),
+    MOST_PLAYED(com.seven.play7.R.string.sort_most_played),
 }

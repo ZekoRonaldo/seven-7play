@@ -127,7 +127,7 @@ class LibraryViewModel @Inject constructor(
                 // Once, not on every refresh: the screens already explain the state.
                 if (!toldAboutPermission) {
                     toldAboutPermission = true
-                    errors.post("Access to your music is turned off. Open Settings to allow it again.")
+                    errors.post(context.getString(com.seven.play7.R.string.error_music_access_off))
                 }
                 return@launch
             }
@@ -141,7 +141,7 @@ class LibraryViewModel @Inject constructor(
             }
             // A scan that fails says why in words, not with an exception.
             if (outcome.isFailure) {
-                errors.post("Couldn't read your music files. Check the storage and scan again.")
+                errors.post(context.getString(com.seven.play7.R.string.error_scan_failed))
             }
         }
     }

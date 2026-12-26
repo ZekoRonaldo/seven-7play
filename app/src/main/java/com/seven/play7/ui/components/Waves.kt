@@ -201,10 +201,10 @@ fun VerticalWaveBars(modifier: Modifier = Modifier, color: Color, height: Dp = 9
  * the default; the others are the same surface reacting in a different shape, so switching
  * style never changes what the screen is, only how the music is drawn.
  */
-enum class WaveStyle(val label: String) {
-    AURORA("Aurora"),
-    PEAKS("Peaks"),
-    BARS("Bars"),
+enum class WaveStyle(@androidx.annotation.StringRes val labelRes: Int) {
+    AURORA(com.seven.play7.R.string.wave_style_aurora),
+    PEAKS(com.seven.play7.R.string.wave_style_peaks),
+    BARS(com.seven.play7.R.string.wave_style_bars),
     ;
 
     companion object {

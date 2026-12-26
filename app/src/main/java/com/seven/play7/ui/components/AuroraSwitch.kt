@@ -59,7 +59,7 @@ fun AuroraSwitch(
 }
 
 @Composable
-fun OnBadge(text: String = "ON", modifier: Modifier = Modifier) {
+fun OnBadge(text: String, modifier: Modifier = Modifier) {
     val c = AuroraTheme.colors
     Box(
         modifier

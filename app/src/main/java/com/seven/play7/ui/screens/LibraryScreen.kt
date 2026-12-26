@@ -61,7 +61,13 @@ import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import com.seven.play7.R
 
-enum class LibraryTab(val label: String) { SONGS("Songs"), ALBUMS("Albums"), ARTISTS("Artists"), GENRES("Genres"), FOLDERS("Folders") }
+enum class LibraryTab(@androidx.annotation.StringRes val labelRes: Int) {
+    SONGS(R.string.songs),
+    ALBUMS(R.string.albums),
+    ARTISTS(R.string.artists),
+    GENRES(R.string.genres),
+    FOLDERS(R.string.folders),
+}
 
 @Composable
 fun LibraryScreen(
@@ -200,7 +206,7 @@ fun LibraryContent(
             ) {
                 SortOrder.entries.forEach { order ->
                     PillButton(
-                        text = order.label,
+                        text = stringResource(order.labelRes),
                         selected = order == state.sortOrder,
                         height = 34.dp,
                         onClick = { onSort(order); showSort = false },
@@ -211,7 +217,7 @@ fun LibraryContent(
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LibraryTab.entries.forEach { entry ->
-                PillButton(text = entry.label, selected = entry == tab, height = 36.dp, onClick = { tab = entry })
+                PillButton(text = stringResource(entry.labelRes), selected = entry == tab, height = 36.dp, onClick = { tab = entry })
             }
         }
         Spacer(Modifier.height(8.dp))

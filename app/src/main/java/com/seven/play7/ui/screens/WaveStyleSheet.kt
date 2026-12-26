@@ -91,7 +91,7 @@ fun WaveStyleSheet(
                 }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(style.label, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(style.labelRes), color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         if (index == 0) {
                             Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF5838FD)).padding(horizontal = 8.dp, vertical = 2.dp)) {
                                 Text(stringResource(R.string.default_label), color = Color.White, style = MaterialTheme.typography.labelSmall)

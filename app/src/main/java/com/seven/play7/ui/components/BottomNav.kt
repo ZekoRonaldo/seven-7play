@@ -1,5 +1,6 @@
 package com.seven.play7.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,17 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.seven.play7.R
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.theme.SevenIcon
 import com.seven.play7.ui.theme.SevenIconTile
 import com.seven.play7.ui.theme.SevenIcons
 
-enum class NavTab(val label: String, val icon: SevenIcon) {
-    HOME("Home", SevenIcons.Home),
-    SEARCH("Search", SevenIcons.Search),
-    LIBRARY("Library", SevenIcons.Library),
-    MORE("More", SevenIcons.More),
+enum class NavTab(@StringRes val labelRes: Int, val icon: SevenIcon) {
+    HOME(R.string.home, SevenIcons.Home),
+    SEARCH(R.string.search, SevenIcons.Search),
+    LIBRARY(R.string.library, SevenIcons.Library),
+    MORE(R.string.more, SevenIcons.More),
 }
 
 @Composable
@@ -70,7 +73,7 @@ fun AuroraBottomNav(
                 )
                 Box(Modifier.height(4.dp))
                 com.seven.play7.ui.screens.FittedText(
-                    text = tab.label,
+                    text = stringResource(tab.labelRes),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (active) tab.icon.top else c.textSecondary,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
