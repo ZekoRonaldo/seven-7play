@@ -222,7 +222,7 @@ class ScreenShots {
                     versionName = com.seven.play7.BuildConfig.VERSION_NAME,
                     onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
                     onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
-                    onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},
+                    onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
                 )
             }
         }
@@ -648,7 +648,7 @@ class SevenIconSetScreenShots {
                     versionName = com.seven.play7.BuildConfig.VERSION_NAME,
                     onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
                     onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
-                    onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},
+                    onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
                 )
             }
         }
@@ -661,7 +661,7 @@ class SevenIconSetScreenShots {
             versionName = com.seven.play7.BuildConfig.VERSION_NAME,
             onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
             onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
-            onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, onExcludedFolders = {},
+            onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
         )
     }
 
