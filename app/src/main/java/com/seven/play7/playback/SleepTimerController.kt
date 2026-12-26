@@ -12,6 +12,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** What the sleep timer is doing. The screens word it from resources, so nothing here is prose. */
+enum class SleepTimerMode { OFF, MINUTES, END_OF_TRACK }
+
+/** The one timer's state: which kind is running, how long was asked for, how long is left. */
+data class SleepTimerState(
+    val mode: SleepTimerMode = SleepTimerMode.OFF,
+    val minutes: Int = 0,
+    val remainingMs: Long = 0L,
+)
+
 /**
  * The one sleep timer in the app.
  *
@@ -26,20 +36,16 @@ class SleepTimerController @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private val _remainingMs = MutableStateFlow(0L)
-    val remainingMs: StateFlow<Long> = _remainingMs.asStateFlow()
-
-    /** "30 min" or "End of track" while a timer runs, null when none does. */
-    private val _label = MutableStateFlow<String?>(null)
-    val label: StateFlow<String?> = _label.asStateFlow()
+    private val _state = MutableStateFlow(SleepTimerState())
+    /** Which timer is running, the length asked for, and the countdown left. */
+    val state: StateFlow<SleepTimerState> = _state.asStateFlow()
 
     private var job: Job? = null
 
     fun start(minutes: Int, endOfTrack: Boolean = false) {
         job?.cancel()
         if (endOfTrack) {
-            _label.value = "End of track"
-            _remainingMs.value = 0
+            _state.value = SleepTimerState(SleepTimerMode.END_OF_TRACK, 0, 0L)
             val startingTrack = player.state.value.trackId
             job = scope.launch {
                 // The track is over when the player moves to another one. Pausing here is
@@ -51,14 +57,13 @@ class SleepTimerController @Inject constructor(
             return
         }
         val total = minutes * 60_000L
-        _label.value = "$minutes min"
+        _state.value = SleepTimerState(SleepTimerMode.MINUTES, minutes, total)
         job = scope.launch {
             var remaining = total
-            _remainingMs.value = remaining
             while (remaining > 0) {
                 delay(1_000)
                 remaining -= 1_000
-                _remainingMs.value = remaining
+                _state.value = _state.value.copy(remainingMs = remaining)
             }
             player.pause()
             clear()
@@ -72,13 +77,12 @@ class SleepTimerController @Inject constructor(
     }
 
     private fun clear() {
-        _label.value = null
-        _remainingMs.value = 0
+        _state.value = SleepTimerState()
     }
 
     /** mm:ss for the button on the playing screen. */
     fun clock(): String {
-        val ms = _remainingMs.value
+        val ms = _state.value.remainingMs
         if (ms <= 0) return ""
         val totalSeconds = (ms + 999) / 1000
         val minutes = totalSeconds / 60

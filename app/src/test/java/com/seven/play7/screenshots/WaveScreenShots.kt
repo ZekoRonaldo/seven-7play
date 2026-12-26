@@ -17,6 +17,8 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
+import com.seven.play7.playback.SleepTimerMode
+import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.ui.components.WaveLandscape
 import com.seven.play7.ui.components.WaveStyle
 import com.seven.play7.ui.screens.NowPlayingContent
@@ -132,8 +134,7 @@ class WaveScreenShots {
                     waveLevels = midSong,
                     lyricLine = "I'm the one at the sail, I'm the master of my sea",
                     nextLyricLine = "Pain, you made me a, you made me a believer",
-                    sleepRemainingMs = 1_512_000L,
-                    sleepLabel = "30 min",
+                    sleep = SleepTimerState(SleepTimerMode.MINUTES, 30, 1_512_000L),
                 )
             }
         }

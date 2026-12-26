@@ -42,6 +42,8 @@ import com.seven.play7.ui.components.GradientButton
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.WaveField
 import com.seven.play7.ui.theme.AuroraTheme
+import com.seven.play7.playback.SleepTimerMode
+import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import com.seven.play7.R
 
@@ -49,11 +51,9 @@ import com.seven.play7.R
 fun SleepTimerScreen(nav: NavHostController) {
     val c = AuroraTheme.colors
     val vm: PlayerViewModel = hiltViewModel()
-    val remaining by vm.sleepRemainingMs.collectAsStateWithLifecycle()
-    val label by vm.sleepLabel.collectAsStateWithLifecycle()
+    val sleep by vm.sleep.collectAsStateWithLifecycle()
     SleepTimerContent(
-        remainingMs = remaining,
-        label = label,
+        state = sleep,
         onBack = { nav.popBackStack() },
         onStart = { minutes -> vm.startSleepTimer(minutes) },
         onEndOfTrack = { vm.startSleepTimer(0, endOfTrack = true) },
@@ -64,8 +64,7 @@ fun SleepTimerScreen(nav: NavHostController) {
 /** Stateless Sleep Timer body. */
 @Composable
 fun SleepTimerContent(
-    remainingMs: Long,
-    label: String?,
+    state: SleepTimerState = SleepTimerState(),
     onBack: () -> Unit,
     onStart: (Int) -> Unit,
     onEndOfTrack: () -> Unit,
@@ -104,7 +103,7 @@ fun SleepTimerContent(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            "$minutes min",
+                            stringResource(R.string.minutes_short, minutes),
                             color = if (isSelected) Color.White else c.textPrimary,
                             style = MaterialTheme.typography.titleLarge,
                         )
@@ -116,7 +115,11 @@ fun SleepTimerContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (custom) "${customMinutes.toInt()} min" else "Custom",
+                        if (custom) {
+                            stringResource(R.string.minutes_short, customMinutes.toInt())
+                        } else {
+                            stringResource(R.string.custom_timer)
+                        },
                         color = if (custom) c.accent else c.textPrimary,
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.clickable { custom = true },
@@ -131,9 +134,16 @@ fun SleepTimerContent(
                 Spacer(Modifier.height(8.dp))
                 PillButton(stringResource(R.string.end_of_current_track), selected = false, onClick = onEndOfTrack)
                 Spacer(Modifier.weight(1f))
-                if (label != null) {
+                if (state.mode != SleepTimerMode.OFF) {
                     Text(
-                        if (remainingMs > 0) "$label - ${format(remainingMs)} left" else label!!,
+                        when (state.mode) {
+                            SleepTimerMode.END_OF_TRACK -> stringResource(R.string.end_of_track)
+                            else -> stringResource(
+                                R.string.timer_label_remaining,
+                                stringResource(R.string.minutes_short, state.minutes),
+                                format(state.remainingMs),
+                            )
+                        },
                         color = c.textPrimary,
                         style = MaterialTheme.typography.titleMedium,
                     )

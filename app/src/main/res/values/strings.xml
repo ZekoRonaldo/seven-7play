@@ -171,4 +171,20 @@
     <string name="wave_style_aurora_desc">The landscape from the design: a lit mesh that rises with the music.</string>
     <string name="wave_style_peaks_desc">The same surface, driven harder, so the bands stand up as peaks.</string>
     <string name="wave_style_bars_desc">Vertical bars, one per band, rising and falling with the music.</string>
+
+    <!-- Sleep timer wording, so the controller holds state and not prose. -->
+    <string name="stop_playback_after">Stop playback after</string>
+    <string name="timer_left_clock">%1$s left, %2$s</string>
+    <string name="timer_label_remaining">%1$s - %2$s left</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="custom_timer">Custom</string>
+    <string name="preamp_db">%1$d dB</string>
+    <string name="info_file_name">File Name</string>
+    <string name="info_file_size">File Size</string>
+    <string name="info_duration">Duration</string>
+    <string name="info_bitrate">Bitrate</string>
+    <string name="info_sample_rate">Sample Rate</string>
+    <string name="info_format">Format</string>
+    <string name="info_unknown">Unknown</string>
+    <string name="kbps_value">%1$d kbps</string>
 </resources>

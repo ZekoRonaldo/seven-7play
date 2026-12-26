@@ -23,6 +23,7 @@ import javax.inject.Inject
 class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var effects: EffectsController
+    @Inject lateinit var levels: AudioLevelBus
     @Inject lateinit var settings: com.seven.play7.data.SettingsRepository
     @Inject lateinit var errors: PlaybackErrors
 
@@ -31,10 +32,12 @@ class PlaybackService : MediaSessionService() {
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate,
     )
     private val balanceProcessor = BalanceAudioProcessor()
-    private val levelTap = LevelTap()
+    // Built in onCreate, once the bus has been injected into the service.
+    private lateinit var levelTap: LevelTap
 
     override fun onCreate() {
         super.onCreate()
+        levelTap = LevelTap(levels)
         effects.setBalanceProcessor(balanceProcessor)
         val renderersFactory = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(

@@ -130,7 +130,7 @@ class ScreenShots {
     fun sleepTimer() {
         compose.setContent {
             Seven7PlayTheme {
-                SleepTimerContent(remainingMs = 0, label = null, onBack = {}, onStart = {}, onEndOfTrack = {}, onCancel = {})
+                SleepTimerContent(onBack = {}, onStart = {}, onEndOfTrack = {}, onCancel = {})
             }
         }
         compose.onRoot().captureRoboImage("build/screenshots/12_sleep_timer.png")

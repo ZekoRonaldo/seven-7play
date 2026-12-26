@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +45,6 @@ import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.AuroraSwitch
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.GlassCard
-import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.theme.AuroraTheme
@@ -98,10 +96,12 @@ fun AppearanceContent(
     var showStyles by remember { mutableStateOf(false) }
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
+            // The crop draws a faint three-dot in this bar. Nothing on this screen belongs
+            // behind it, and an icon that opens nothing is worse than no icon, so it is not
+            // drawn at all rather than given an invented menu.
             AuroraTopBar(
                 title = stringResource(R.string.appearance),
                 onBack = onBack,
-                trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
             // One segmented control, the way the design draws it, not two loose pills.
             Row(

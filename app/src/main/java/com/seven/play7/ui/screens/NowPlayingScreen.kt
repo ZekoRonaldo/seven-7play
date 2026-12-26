@@ -70,6 +70,8 @@ import com.seven.play7.ui.components.WaveLandscape
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
+import com.seven.play7.playback.SleepTimerMode
+import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.ui.viewmodel.PlayerViewModel
 import androidx.compose.ui.res.stringResource
@@ -85,9 +87,8 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     val settingsVm: com.seven.play7.ui.viewmodel.SettingsViewModel = hiltViewModel()
     val settings by settingsVm.settings.collectAsStateWithLifecycle()
     // Live band levels from the audio pipeline, so the wave follows the music itself.
-    val levels by com.seven.play7.playback.AudioLevels.levels.collectAsStateWithLifecycle()
-    val sleepRemaining by playerVm.sleepRemainingMs.collectAsStateWithLifecycle()
-    val sleepLabel by playerVm.sleepLabel.collectAsStateWithLifecycle()
+    val levels by playerVm.levels.collectAsStateWithLifecycle()
+    val sleep by playerVm.sleep.collectAsStateWithLifecycle()
     // The line the song is on, from the same lyrics the Lyrics screen reads.
     val lyrics = remember(track?.id) { track?.let { com.seven.play7.data.LyricsLoader().load(it) } }
     val lyricIndex = if (lyrics != null && lyrics.synced && lyrics.lines.isNotEmpty()) {
@@ -104,8 +105,7 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
         // exactly the playing screen it was before the lyric line existed.
         lyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex)?.text else null,
         nextLyricLine = if (settings.lyricLine) lyrics?.lines?.getOrNull(lyricIndex + 1)?.text else null,
-        sleepRemainingMs = sleepRemaining,
-        sleepLabel = sleepLabel,
+        sleep = sleep,
         onSleepStart = { playerVm.startSleepTimer(it) },
         onSleepEndOfTrack = { playerVm.startSleepTimer(0, endOfTrack = true) },
         onSleepCancel = { playerVm.cancelSleepTimer() },
@@ -147,8 +147,7 @@ fun NowPlayingContent(
     lyricLine: String? = null,
     nextLyricLine: String? = null,
     // The one sleep timer, from the shared controller, so this button and Settings agree.
-    sleepRemainingMs: Long = 0L,
-    sleepLabel: String? = null,
+    sleep: SleepTimerState = SleepTimerState(),
     onSleepStart: (Int) -> Unit = {},
     onSleepEndOfTrack: () -> Unit = {},
     onSleepCancel: () -> Unit = {},
@@ -303,14 +302,14 @@ fun NowPlayingContent(
                 // is running, and it is the same timer Settings shows.
                 Box(
                     Modifier.size(40.dp).clip(CircleShape)
-                        .background(if (sleepLabel != null) c.accent.copy(alpha = 0.20f) else Color.Transparent)
+                        .background(if (sleep.mode != SleepTimerMode.OFF) c.accent.copy(alpha = 0.20f) else Color.Transparent)
                         .testTag("sleep_timer_button")
                         .clickable { showSleepPicker = true },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (sleepRemainingMs > 0) {
+                    if (sleep.remainingMs > 0) {
                         Text(
-                            sleepClock(sleepRemainingMs),
+                            sleepClock(sleep.remainingMs),
                             color = Color.White,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -318,8 +317,8 @@ fun NowPlayingContent(
                     } else {
                         Icon(
                             Icons.Rounded.Bedtime,
-                            contentDescription = "Sleep timer",
-                            tint = if (sleepLabel != null) c.seekAccentColor() else Color.White,
+                            contentDescription = stringResource(R.string.sleep_timer),
+                            tint = if (sleep.mode != SleepTimerMode.OFF) c.seekAccentColor() else Color.White,
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -345,8 +344,7 @@ fun NowPlayingContent(
         }
         if (showSleepPicker) {
             SleepTimerPicker(
-                label = sleepLabel,
-                remainingMs = sleepRemainingMs,
+                sleep = sleep,
                 onPick = { minutes ->
                     onSleepStart(minutes)
                     showSleepPicker = false
@@ -451,8 +449,7 @@ private fun sleepClock(ms: Long): String {
 /** The quick picker behind the timer button: the same timer the Sleep Timer screen drives. */
 @Composable
 private fun SleepTimerPicker(
-    label: String?,
-    remainingMs: Long,
+    sleep: SleepTimerState,
     onPick: (Int) -> Unit,
     onEndOfTrack: () -> Unit,
     onCancelTimer: () -> Unit,
@@ -478,17 +475,21 @@ private fun SleepTimerPicker(
                     .padding(20.dp),
             ) {
                 Text(
-                    "Sleep timer",
+                    stringResource(R.string.sleep_timer),
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    when {
-                        label == null -> "Stop playback after"
-                        remainingMs > 0 -> "$label left, ${sleepClock(remainingMs)}"
-                        else -> label
+                    when (sleep.mode) {
+                        SleepTimerMode.OFF -> stringResource(R.string.stop_playback_after)
+                        SleepTimerMode.END_OF_TRACK -> stringResource(R.string.end_of_track)
+                        SleepTimerMode.MINUTES -> stringResource(
+                            R.string.timer_left_clock,
+                            stringResource(R.string.minutes_short, sleep.minutes),
+                            sleepClock(sleep.remainingMs),
+                        )
                     },
                     color = Color.White.copy(alpha = 0.65f),
                     style = MaterialTheme.typography.bodyMedium,
@@ -498,7 +499,7 @@ private fun SleepTimerPicker(
                     listOf(5, 15, 30, 60).forEach { minutes ->
                         PillButton(
                             text = "$minutes",
-                            selected = label == "$minutes min",
+                            selected = sleep.mode == SleepTimerMode.MINUTES && sleep.minutes == minutes,
                             onClick = { onPick(minutes) },
                             modifier = Modifier.weight(1f),
                         )
@@ -507,14 +508,14 @@ private fun SleepTimerPicker(
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton(
-                        text = "End of track",
-                        selected = label == "End of track",
+                        text = stringResource(R.string.end_of_track),
+                        selected = sleep.mode == SleepTimerMode.END_OF_TRACK,
                         onClick = onEndOfTrack,
                         modifier = Modifier.weight(1f),
                     )
-                    if (label != null) {
+                    if (sleep.mode != SleepTimerMode.OFF) {
                         PillButton(
-                            text = "Cancel timer",
+                            text = stringResource(R.string.cancel_timer),
                             selected = false,
                             onClick = onCancelTimer,
                             modifier = Modifier.weight(1f),

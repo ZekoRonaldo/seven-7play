@@ -46,6 +46,10 @@ class PlayerConnection @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: com.seven.play7.data.SettingsRepository,
     private val library: com.seven.play7.data.MediaLibraryRepository,
+    // Both owned by the playback service; exposed below so the UI reaches the engine
+    // through this connection and nowhere else.
+    private val effectsController: EffectsController,
+    private val levelBus: AudioLevelBus,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var controller: MediaController? = null
@@ -55,6 +59,12 @@ class PlayerConnection @Inject constructor(
 
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
+
+    /** The equaliser and the device effects, read and driven only through this connection. */
+    val effects: EffectsHandle = EffectsHandle(effectsController)
+
+    /** Live band levels from the audio pipeline, for the visualiser to draw. */
+    val audioLevels: StateFlow<FloatArray> get() = levelBus.levels
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {

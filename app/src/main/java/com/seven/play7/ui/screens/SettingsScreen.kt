@@ -29,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +110,7 @@ fun SettingsScreen(nav: NavHostController) {
                             Column(Modifier.weight(1f)) {
                                 Text(folder.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "${folder.trackCount} songs",
+                                    pluralStringResource(R.plurals.song_count_plain, folder.trackCount, folder.trackCount),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }

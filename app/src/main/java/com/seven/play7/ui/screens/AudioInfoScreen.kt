@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Speed
@@ -44,7 +43,6 @@ import com.seven.play7.data.formatSize
 import com.seven.play7.ui.components.Artwork
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraTopBar
-import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.theme.AuroraTheme
 import com.seven.play7.ui.viewmodel.LibraryViewModel
 import com.seven.play7.R
@@ -66,10 +64,12 @@ fun AudioInfoContent(track: com.seven.play7.data.Track?, onBack: () -> Unit) {
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
+            // The crop draws a faint three-dot in this bar, but this screen has nothing to
+            // put behind it. An icon that opens nothing is worse than no icon, so it is gone
+            // rather than invented, and the difference from the crop is deliberate.
             AuroraTopBar(
                 title = stringResource(R.string.audio_info_2),
                 onBack = onBack,
-                trailing = { IconCircle(Icons.Rounded.MoreVert, onClick = { }) },
             )
             if (track == null) {
                 EmptyState(stringResource(R.string.track_not_found), stringResource(R.string.this_file_is_no_longer_in_your_library))
@@ -83,16 +83,24 @@ fun AudioInfoContent(track: com.seven.play7.data.Track?, onBack: () -> Unit) {
                     Text(track.title, color = c.textPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     Text(track.displayArtist, color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(18.dp))
-                    InfoRow(Icons.Rounded.AudioFile, "File Name", track.path.substringAfterLast('/'))
-                    InfoRow(Icons.Rounded.SdStorage, "File Size", formatSize(track.sizeBytes))
-                    InfoRow(Icons.Rounded.Schedule, "Duration", formatDuration(track.durationMs))
+                    InfoRow(Icons.Rounded.AudioFile, stringResource(R.string.info_file_name), track.path.substringAfterLast('/'))
+                    InfoRow(Icons.Rounded.SdStorage, stringResource(R.string.info_file_size), formatSize(track.sizeBytes))
+                    InfoRow(Icons.Rounded.Schedule, stringResource(R.string.info_duration), formatDuration(track.durationMs))
                     val bitrate = fileInfo?.bitrate?.takeIf { it > 0 } ?: track.bitrate
-                    InfoRow(Icons.Rounded.Speed, "Bitrate", if (bitrate > 0) "${bitrate / 1000} kbps" else "Unknown")
-                    InfoRow(Icons.Rounded.GraphicEq, "Sample Rate", formatSampleRate(fileInfo?.sampleRate ?: 0))
+                    InfoRow(
+                        Icons.Rounded.Speed,
+                        stringResource(R.string.info_bitrate),
+                        if (bitrate > 0) stringResource(R.string.kbps_value, bitrate / 1000) else stringResource(R.string.info_unknown),
+                    )
+                    InfoRow(Icons.Rounded.GraphicEq, stringResource(R.string.info_sample_rate), formatSampleRate(fileInfo?.sampleRate ?: 0))
                     InfoRow(
                         Icons.Rounded.Waves,
-                        "Format",
-                        describeFormat(fileInfo?.mime.orEmpty().ifBlank { track.mimeType }, track.path),
+                        stringResource(R.string.info_format),
+                        describeFormat(
+                            fileInfo?.mime.orEmpty().ifBlank { track.mimeType },
+                            track.path,
+                            stringResource(R.string.info_unknown),
+                        ),
                     )
                     Spacer(Modifier.height(24.dp))
                 }
@@ -101,7 +109,7 @@ fun AudioInfoContent(track: com.seven.play7.data.Track?, onBack: () -> Unit) {
     }
 }
 
-private fun describeFormat(mime: String, path: String): String = when {
+private fun describeFormat(mime: String, path: String, unknown: String): String = when {
     mime.contains("mpeg", true) || path.endsWith(".mp3", true) -> "MPEG-1 Layer III"
     mime.contains("mp4a", true) || path.endsWith(".m4a", true) || path.endsWith(".aac", true) -> "AAC"
     mime.contains("flac", true) || path.endsWith(".flac", true) -> "FLAC"
@@ -109,7 +117,7 @@ private fun describeFormat(mime: String, path: String): String = when {
     mime.contains("opus", true) || path.endsWith(".opus", true) -> "Opus"
     mime.contains("wav", true) || path.endsWith(".wav", true) -> "WAV PCM"
     mime.isNotBlank() -> mime
-    else -> path.substringAfterLast('.', "").uppercase().ifBlank { "Unknown" }
+    else -> path.substringAfterLast('.', "").uppercase().ifBlank { unknown }
 }
 
 @Composable

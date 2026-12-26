@@ -6,8 +6,11 @@ import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.math.sqrt
 
 /**
@@ -16,21 +19,28 @@ import kotlin.math.sqrt
  * No microphone and no RECORD_AUDIO: this is a tap on the decoded PCM as it passes through
  * the audio sink on its way to the speaker. It reads the samples, works out a level for each
  * of five bands, and passes every byte through unchanged, so it cannot alter what he hears.
+ *
+ * The tap writes here; the UI never reads this class directly. It reaches the levels through
+ * [PlayerConnection.audioLevels], the same door every other thing about playback uses.
  */
-object AudioLevels {
-    const val BAND_COUNT = 5
+@Singleton
+class AudioLevelBus @Inject constructor() {
 
     private val _levels = MutableStateFlow(FloatArray(BAND_COUNT))
     /** Five band levels, 0 to 1, low to high. All zero when nothing is playing. */
-    val levels: StateFlow<FloatArray> = _levels
+    val levels: StateFlow<FloatArray> = _levels.asStateFlow()
 
-    internal fun publish(values: FloatArray) {
+    fun publish(values: FloatArray) {
         _levels.value = values
     }
 
     /** Called when playback stops, so the surface settles instead of freezing mid-peak. */
     fun rest() {
         _levels.value = FloatArray(BAND_COUNT)
+    }
+
+    companion object {
+        const val BAND_COUNT = 5
     }
 }
 
@@ -43,14 +53,14 @@ object AudioLevels {
  * only needs a level per band, not a spectrum.
  */
 @OptIn(UnstableApi::class)
-class LevelTap : BaseAudioProcessor() {
+class LevelTap(private val bus: AudioLevelBus) : BaseAudioProcessor() {
 
     private var lowState = 0f
     private var midState = 0f
     private var highState = 0f
     private var channels = 2
     private var sampleRate = 44_100
-    private var smoothing = FloatArray(AudioLevels.BAND_COUNT)
+    private var smoothing = FloatArray(AudioLevelBus.BAND_COUNT)
     private var lastPublishNs = 0L
 
     protected override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -70,8 +80,8 @@ class LevelTap : BaseAudioProcessor() {
 
     protected override fun onReset() {
         onFlush()
-        smoothing = FloatArray(AudioLevels.BAND_COUNT)
-        AudioLevels.rest()
+        smoothing = FloatArray(AudioLevelBus.BAND_COUNT)
+        bus.rest()
     }
 
     // Media3's processor contract here is "consume the input, write the output": the tap
@@ -149,7 +159,7 @@ class LevelTap : BaseAudioProcessor() {
         }
         if (now - lastPublishNs >= 33_000_000L) {
             lastPublishNs = now
-            AudioLevels.publish(smoothing.copyOf())
+            bus.publish(smoothing.copyOf())
         }
     }
 

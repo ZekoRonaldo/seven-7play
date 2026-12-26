@@ -143,7 +143,7 @@ fun EqualizerContent(
                         enabled = state.enabled,
                         modifier = Modifier.weight(1f),
                     )
-                    Text("${if (state.preamp > 0) "+" else ""}${state.preamp} dB", color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
+                    Text((if (state.preamp > 0) "+" else "") + stringResource(R.string.preamp_db, state.preamp), color = c.textPrimary, style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

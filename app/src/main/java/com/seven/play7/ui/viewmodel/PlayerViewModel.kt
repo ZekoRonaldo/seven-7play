@@ -6,6 +6,7 @@ import com.seven.play7.data.SettingsRepository
 import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerConnection
 import com.seven.play7.playback.SleepTimerController
+import com.seven.play7.playback.SleepTimerState
 import com.seven.play7.playback.PlayerUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -26,8 +27,10 @@ class PlayerViewModel @Inject constructor(
 
     val state: StateFlow<PlayerUiState> get() = player.state
 
-    val sleepRemainingMs: StateFlow<Long> get() = sleepTimer.remainingMs
-    val sleepLabel: StateFlow<String?> get() = sleepTimer.label
+    val sleep: StateFlow<SleepTimerState> get() = sleepTimer.state
+
+    /** Band levels for the visualiser, taken from the pipeline through the connection. */
+    val levels: StateFlow<FloatArray> get() = player.audioLevels
 
     init {
         player.connect()
