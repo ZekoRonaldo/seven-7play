@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -241,19 +240,19 @@ fun WaveLandscape(
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     val mid = grad[grad.size / 2]
     Box(modifier.fillMaxWidth().height(height + if (reflection) reflectionHeight else 0.dp)) {
-        // Clipped to its own box: on a hard beat the surface climbs, and it must climb inside
-        // the visualiser rather than over the lyric line and the controls above it.
-        Canvas(Modifier.fillMaxSize().clipToBounds()) {
+        // Not clipped: the surface is drawn wider than its box on purpose so it runs off both
+        // screen edges. What keeps it out of the lyric line is the ceiling on its peak below.
+        Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             // The mesh keeps its own height and position; a reflection gets the extra space
             // underneath, so switching it on changes nothing about the surface itself.
             val h = height.toPx()
             val reflH = if (reflection) reflectionHeight.toPx() else 0f
-            val kick = 1f + 0.55f * beat.coerceIn(0f, 1f)
+            val kick = 1f + 0.38f * beat.coerceIn(0f, 1f)
             val brush = Brush.horizontalGradient(grad)
             val horizon = h * 0.58f
             val rise = h * 0.40f * (0.60f + 0.40f * amplitude.coerceIn(0f, 1f)) *
-                (1f + 0.32f * beat.coerceIn(0f, 1f))
+                (1f + 0.18f * beat.coerceIn(0f, 1f))
             val depthSpan = h - horizon
 
             // One height field drives the whole drawing: the tall centre hump, a lower
