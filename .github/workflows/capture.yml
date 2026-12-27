@@ -68,6 +68,7 @@ jobs:
       - name: Make a track for the library
         run: |
           set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           # A real file with real sound, so the waveform and the visualiser have something to
           # follow. Named the way a track in his library is named.
           ffmpeg -y -v error \
