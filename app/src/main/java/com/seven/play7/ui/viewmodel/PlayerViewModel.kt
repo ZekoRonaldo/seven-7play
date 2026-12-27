@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -48,15 +49,26 @@ class PlayerViewModel @Inject constructor(
      */
     val waveform: StateFlow<FloatArray?> = _waveform.asStateFlow()
 
+    /** Which track the shape above belongs to, so the same one is not decoded twice. */
+    private var loadedTrackId: Long = -1L
+
     init {
         player.connect()
         viewModelScope.launch {
-            state.map { it.trackId }.distinctUntilChanged().collect { id ->
+            // The library can still be scanning when the screen opens, so this waits for both
+            // the track id and the track itself rather than giving up on the first emission.
+            combine(state.map { it.trackId }.distinctUntilChanged(), library.tracks) { id, tracks ->
+                id to tracks.firstOrNull { it.id == id }
+            }.collect { (id, track) ->
+                if (id <= 0L || track == null) {
+                    _waveform.value = null
+                    return@collect
+                }
+                if (loadedTrackId == id) return@collect
+                loadedTrackId = id
                 _waveform.value = null
-                if (id <= 0L) return@collect
-                val track = library.tracks.value.firstOrNull { it.id == id } ?: return@collect
-                // The decode runs on the decoder's own thread and comes back when it comes
-                // back; nothing on this screen waits for it.
+                // The decode runs off the main thread and comes back when it comes back;
+                // nothing on this screen waits for it.
                 _waveform.value = waveforms.waveform(track)
             }
         }
