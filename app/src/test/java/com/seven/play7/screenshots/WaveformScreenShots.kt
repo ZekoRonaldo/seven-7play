@@ -19,7 +19,9 @@ import com.seven.play7.data.Track
 import com.seven.play7.playback.PlayerUiState
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.screens.NowPlayingContent
+import com.seven.play7.data.AppSettings
 import com.seven.play7.ui.screens.PlaybackSheet
+import com.seven.play7.ui.screens.SettingsContent
 import com.seven.play7.ui.theme.AuroraThemeName
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import org.junit.Rule
@@ -160,4 +162,48 @@ class WaveformScreenShots {
             }
         }
     }
+
+    /**
+     * The theme he actually runs. Everything in this batch that takes its colours from the theme
+     * is rendered here in the light one, because a frame in the dark theme said nothing about
+     * white text on a white card and he found it on his phone.
+     */
+    private fun shootLight(name: String, content: @Composable () -> Unit) {
+        compose.setContent {
+            Seven7PlayTheme(theme = AuroraThemeName.AURORA) { content() }
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/$name.png")
+    }
+
+    @Test
+    fun playbackCrossfadeLight() = shootLight("39_playback_crossfade_light") {
+        AuroraBackground {
+            Box(Modifier.fillMaxSize().padding(20.dp)) {
+                PlaybackSheet(
+                    speed = 1f,
+                    crossfadeSeconds = 0,
+                    onSpeed = {},
+                    onCrossfade = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun settingsLight() = shootLight("40_settings_light") {
+        SettingsContent(
+            settings = AppSettings(),
+            versionName = com.seven.play7.BuildConfig.VERSION_NAME,
+            onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
+            onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+            onAbout = {}, onGapless = {}, onIgnoreShortClips = {},
+        )
+    }
+
+    /**
+     * The playing screen in the light theme. It stays the dark stage by design, and the bar and
+     * the wave have to be legible on it in this theme too.
+     */
+    @Test
+    fun nowPlayingLight() = shootLight("41_now_playing_light", nowPlaying(songShape()))
 }

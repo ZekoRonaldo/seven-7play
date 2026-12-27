@@ -10,12 +10,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.seven.play7.R
 import com.seven.play7.ui.components.PillButton
+import com.seven.play7.ui.theme.AuroraTheme
 
 /**
  * What Playback opens: the speed he already had, and the crossfade.
@@ -32,10 +32,14 @@ fun PlaybackSheet(
     onCrossfade: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Every colour here comes from the theme. On the light theme this sheet opened with white
+    // text on a white card, which is what he saw on his phone; nothing in here names a colour
+    // of its own again.
+    val c = AuroraTheme.colors
     Column(modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.playback_speed),
-            color = Color.White.copy(alpha = 0.75f),
+            color = c.textSecondary,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
         )
@@ -53,13 +57,13 @@ fun PlaybackSheet(
         Column(Modifier.padding(top = 14.dp)) {
             Text(
                 stringResource(R.string.crossfade),
-                color = Color.White.copy(alpha = 0.75f),
+                color = c.textSecondary,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 stringResource(R.string.crossfade_hint),
-                color = Color.White.copy(alpha = 0.55f),
+                color = c.textTertiary,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 2.dp),
             )
