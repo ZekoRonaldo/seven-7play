@@ -46,7 +46,17 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
+            // This is the build that ships, so this is the build that shrinks. Debug builds
+            // skip R8 and resource shrinking by default, which is why the APK was 27 MB: it
+            // carried 2,080 icons the app never draws and a pile of Guava it never calls.
+            // The package id and the signing key are untouched, so it installs over the last
+            // build exactly as before.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
