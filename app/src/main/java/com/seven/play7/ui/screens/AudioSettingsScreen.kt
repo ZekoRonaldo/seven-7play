@@ -16,7 +16,6 @@ import com.seven.play7.R
 import com.seven.play7.nav.Routes
 import com.seven.play7.ui.components.AuroraBackground
 import com.seven.play7.ui.components.AuroraTopBar
-import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.components.SettingRow
 import com.seven.play7.ui.theme.SevenIcons
 
@@ -50,7 +49,6 @@ fun AudioSettingsContent(
                 onBack = onBack,
             )
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                SectionHeader(stringResource(R.string.audio))
                 SettingCard {
                     SettingRow(
                         SevenIcons.Equalizer,
