@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -47,8 +46,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import com.seven.play7.R
 import com.seven.play7.ui.theme.AuroraTheme
 
@@ -227,19 +224,10 @@ fun LiveBackgroundLayer(
         label = "liveBackgroundFade",
     )
 
-    AndroidView(
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                useController = false
-                // Cover, not fit: the clip fills the screen and is cropped, the way the
-                // album art already is, so there is never a letterbox bar.
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                setKeepContentOnPlayerReset(true)
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                this.player = player
-            }
-        },
+    // Cover, not fit: the clip fills the screen and is cropped, the way the album art
+    // already is, so there is never a letterbox bar.
+    CroppedVideo(
+        player = player,
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
     )
 }
