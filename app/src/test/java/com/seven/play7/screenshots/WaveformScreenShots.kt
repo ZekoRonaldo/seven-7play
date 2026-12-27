@@ -43,7 +43,7 @@ import kotlin.math.sin
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xhdpi")
-class WaveformShots {
+class WaveformScreenShots {
 
     @get:Rule
     val compose = createComposeRule()
