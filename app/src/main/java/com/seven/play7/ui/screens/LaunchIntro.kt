@@ -1,5 +1,3 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
-
 package com.seven.play7.ui.screens
 
 import android.media.AudioManager
@@ -32,9 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -65,6 +65,7 @@ private const val INTRO_FADE_MS = 420
  * screen the user has to wait for. The app is already built behind this layer, so the
  * fade reveals a screen that is ready.
  */
+@OptIn(UnstableApi::class)
 @Composable
 fun LaunchIntro(onDone: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current

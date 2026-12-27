@@ -1,8 +1,7 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
-
 package com.seven.play7.ui.components
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -45,6 +44,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -87,6 +87,7 @@ sealed class LiveBackground {
         }
 
     /** The clip to play, or null when this is Off or the picked file is gone. */
+    @OptIn(UnstableApi::class)
     fun mediaItem(context: Context): MediaItem? = when (this) {
         Off -> null
         Eagle -> MediaItem.fromUri(RawResourceDataSource.buildRawResourceUri(R.raw.live_eagle))
@@ -160,6 +161,7 @@ val LiveBackgroundDim = Color.Black.copy(alpha = 0.25f)
  * gradient instead of a black rectangle, and a clip that cannot be read (a picked file that
  * was deleted) simply never appears.
  */
+@OptIn(UnstableApi::class)
 @Composable
 fun LiveBackgroundLayer(
     background: LiveBackground,
