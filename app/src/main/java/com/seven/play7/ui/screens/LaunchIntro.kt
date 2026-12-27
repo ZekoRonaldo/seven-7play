@@ -1,3 +1,5 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package com.seven.play7.ui.screens
 
 import android.media.AudioManager
