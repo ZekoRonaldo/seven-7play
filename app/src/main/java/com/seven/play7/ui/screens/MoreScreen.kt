@@ -73,7 +73,6 @@ fun MoreContent(
             // Settings lives here as well as on the Home bar. When the duplicates came out it
             // was left with only the Home door, and he could not find it, so both doors stay.
             SettingCard { SettingRow(SevenIcons.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
-            SettingCard { SettingRow(SevenIcons.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = {}) }
             Spacer(Modifier.height(20.dp))
     }
 }
