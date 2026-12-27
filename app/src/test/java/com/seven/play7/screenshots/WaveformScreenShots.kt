@@ -127,9 +127,28 @@ class WaveformScreenShots {
         compose.onRoot().captureRoboImage("build/screenshots/36_visualiser_reflection.png")
     }
 
-    /** What Playback opens: speed as it was, and the crossfade under it. */
+    /**
+     * What Playback opens on a fresh install: speed as it was, and the crossfade under it with
+     * Off selected. This is the state he will actually find, so this is the frame that has to
+     * show it; turning the crossfade on is his choice, not something a build does for him.
+     */
     @Test
-    fun playbackCrossfade() = shoot("37_playback_crossfade") {
+    fun playbackCrossfadeOff() = shoot("37_playback_crossfade_off") {
+        AuroraBackground {
+            Box(Modifier.fillMaxSize().padding(20.dp)) {
+                PlaybackSheet(
+                    speed = 1f,
+                    crossfadeSeconds = 0,
+                    onSpeed = {},
+                    onCrossfade = {},
+                )
+            }
+        }
+    }
+
+    /** The same panel with a length chosen, so the selected state is visible too. */
+    @Test
+    fun playbackCrossfadeOn() = shoot("38_playback_crossfade_on") {
         AuroraBackground {
             Box(Modifier.fillMaxSize().padding(20.dp)) {
                 PlaybackSheet(
