@@ -72,21 +72,26 @@ class EffectsController @Inject constructor() {
         releaseEffects()
         sessionId = audioSessionId
         var built = false
-        runCatching {
+        // Every call into the device's effect stack is guarded, including the ones that only
+        // read it back. A half-working stack that throws on a getter must not take the attach
+        // down with it, or the screens lose the honest "we tried and it failed" state.
+        val bands = runCatching {
             equalizer = Equalizer(0, audioSessionId).apply { enabled = false }
             built = true
             bassBoost = runCatching { BassBoost(0, audioSessionId) }.getOrNull()
             virtualizer = runCatching { Virtualizer(0, audioSessionId) }.getOrNull()
             loudness = runCatching { LoudnessEnhancer(audioSessionId) }.getOrNull()
-        }
-        val eq = equalizer
-        val bands = eq?.let { e ->
+            val e = equalizer ?: return@runCatching emptyList<Band>()
             (0 until e.numberOfBands).map { i ->
                 val range = e.bandLevelRange
                 Band(i, e.getCenterFreq(i.toShort()) / 1000, range[0], range[1])
             }
-        } ?: emptyList()
-        val presets = eq?.let { e -> (0 until e.numberOfPresets).map { i -> e.getPresetName(i.toShort()) } } ?: emptyList()
+        }.getOrDefault(emptyList())
+        val eq = equalizer
+        val presets = runCatching {
+            val e = eq ?: return@runCatching emptyList<String>()
+            (0 until e.numberOfPresets).map { i -> e.getPresetName(i.toShort()) }
+        }.getOrDefault(emptyList())
         _state.value = State(
             attached = eq != null,
             attempted = true,

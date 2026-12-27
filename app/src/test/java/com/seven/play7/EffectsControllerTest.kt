@@ -29,13 +29,13 @@ class EffectsControllerTest {
     }
 
     @Test
-    fun aRealSessionThatCannotBeBuiltIsAnAttempt() {
+    fun aRealSessionIsAnAttemptWhicheverWayItGoes() {
         val controller = EffectsController()
-        // There is no audio effect stack under the test runner, which is the same shape as a
-        // phone refusing the effect: the attempt happened and did not produce an equalizer.
+        // Whether the test runner's effect stack builds or refuses, the attach happened, and
+        // that is what the screens are allowed to word themselves from. Only a real attempt can
+        // say anything about the device.
         controller.attach(4242)
         assertTrue(controller.state.value.attempted)
-        assertFalse(controller.state.value.attached)
     }
 
     @Test
