@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -240,7 +241,9 @@ fun WaveLandscape(
     val grad = if (colors.size < 2) listOf(colors.first(), colors.first()) else colors
     val mid = grad[grad.size / 2]
     Box(modifier.fillMaxWidth().height(height + if (reflection) reflectionHeight else 0.dp)) {
-        Canvas(Modifier.fillMaxSize()) {
+        // Clipped to its own box: on a hard beat the surface climbs, and it must climb inside
+        // the visualiser rather than over the lyric line and the controls above it.
+        Canvas(Modifier.fillMaxSize().clipToBounds()) {
             val w = size.width
             // The mesh keeps its own height and position; a reflection gets the extra space
             // underneath, so switching it on changes nothing about the surface itself.
@@ -301,7 +304,11 @@ fun WaveLandscape(
             fun floorY(d: Float): Float =
                 horizon + depthSpan * d.toDouble().pow(1.6).toFloat()
             fun surfaceY(u: Float, d: Float): Float =
-                floorY(d) - hump(u) * rise * (1f - d).toDouble().pow(1.4).toFloat()
+                (floorY(d) - hump(u) * rise * (1f - d).toDouble().pow(1.4).toFloat())
+                    // A hard beat lifts the surface; it stops just under the top of its own box
+                    // instead of climbing over the lyric line, so the peak flattens rather than
+                    // being cut off.
+                    .coerceAtLeast(h * 0.035f)
 
             val peakY = surfaceY(0f, 0.04f)
             // The bloom is tinted, not white, and wide enough that its fade finishes off
@@ -489,7 +496,7 @@ fun WaveLandscape(
                                 start = Offset(bx, h),
                                 end = Offset(bx, h + depth),
                                 strokeWidth = width,
-                                alpha = (0.16f * (1f - depth / reflH)).coerceIn(0f, 0.18f),
+                                alpha = (0.22f * (1f - depth / reflH)).coerceIn(0f, 0.24f),
                             )
                         }
                     } else {
@@ -504,7 +511,7 @@ fun WaveLandscape(
                                 path.lineTo(screenX(u, d), mirrorY(surfaceY(u, d)))
                             }
                             val depth = (mirrorY(surfaceY(0f, d)) - h).coerceAtLeast(0f)
-                            val alpha = (0.20f * (1f - depth / reflH)).coerceIn(0f, 0.20f)
+                            val alpha = (0.30f * (1f - depth / reflH)).coerceIn(0f, 0.30f)
                             drawPath(path, brush, style = Stroke(width = 0.9f), alpha = alpha)
                         }
                         // The lit front edge, mirrored, so the glass carries the same light.
@@ -518,8 +525,8 @@ fun WaveLandscape(
                         drawPath(
                             mirroredEdge,
                             brush,
-                            style = Stroke(width = 1.6f, cap = StrokeCap.Round),
-                            alpha = 0.14f,
+                            style = Stroke(width = 1.8f, cap = StrokeCap.Round),
+                            alpha = 0.22f,
                         )
                     }
                 }

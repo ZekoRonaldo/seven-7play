@@ -286,14 +286,17 @@ fun NowPlayingContent(
                 Text(formatDuration(duration), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(18.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // The timer button on the right needs a matching gap on the left, or the play
+            // button stops being centred. On a narrow phone that gap was what pushed the timer
+            // off the edge, so it is the first thing to give way.
+            val leadingGap = if (maxWidth < 370.dp) 0.dp else 40.dp
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The timer button on the right needs a matching gap on the left, or the play
-                // button stops being centred on the screen.
-                Spacer(Modifier.size(40.dp))
+                Spacer(Modifier.size(leadingGap))
                 IconCircle(
                     Icons.Rounded.Shuffle,
                     tint = if (player.shuffle) c.seekAccentColor() else Color.White,
@@ -342,6 +345,7 @@ fun NowPlayingContent(
                         )
                     }
                 }
+            }
             }
             // The lyric line sits just above the visualiser, styled for this screen.
             if (!lyricLine.isNullOrBlank()) {
