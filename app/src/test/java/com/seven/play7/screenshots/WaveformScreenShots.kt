@@ -22,6 +22,8 @@ import com.seven.play7.ui.screens.NowPlayingContent
 import com.seven.play7.data.AppSettings
 import com.seven.play7.ui.screens.PlaybackSheet
 import com.seven.play7.ui.screens.SettingsContent
+import com.seven.play7.ui.screens.MoreContent
+import com.seven.play7.ui.screens.AudioSettingsContent
 import com.seven.play7.ui.theme.AuroraThemeName
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import org.junit.Rule
@@ -195,7 +197,7 @@ class WaveformScreenShots {
             settings = AppSettings(),
             versionName = com.seven.play7.BuildConfig.VERSION_NAME,
             onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
-            onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+            onAudio = {}, onPermissions = {}, onSleepTimer = {},
             onAbout = {}, onGapless = {}, onIgnoreShortClips = {},
         )
     }
@@ -206,4 +208,18 @@ class WaveformScreenShots {
      */
     @Test
     fun nowPlayingLight() = shootLight("41_now_playing_light", nowPlaying(songShape()))
+
+    /**
+     * The split he decided: More is a hub for places to go, Settings is where things are set.
+     * Both are drawn in the light theme, which is the one he runs.
+     */
+    @Test
+    fun moreAfterSplitLight() = shootLight("42_more_light") {
+        MoreContent(onQueue = {}, onFolders = {}, onLibrary = {})
+    }
+
+    @Test
+    fun audioConfigurationLight() = shootLight("43_audio_settings_light") {
+        AudioSettingsContent(onBack = {}, onEqualizer = {}, onEffects = {})
+    }
 }

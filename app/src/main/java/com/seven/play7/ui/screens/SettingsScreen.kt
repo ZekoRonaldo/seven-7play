@@ -85,8 +85,7 @@ fun SettingsScreen(nav: NavHostController) {
         onSearch = { nav.navigate(Routes.SEARCH) },
         onAppearance = { nav.navigate(Routes.APPEARANCE) },
         onPlayback = { showSpeed = true },
-        onAudio = { nav.navigate(Routes.EFFECTS) },
-        onEngine = { nav.navigate(Routes.EQUALIZER) },
+        onAudio = { nav.navigate(Routes.AUDIO) },
         onPermissions = {
             runCatching {
                 context.startActivity(
@@ -141,7 +140,6 @@ fun SettingsContent(
     onAppearance: () -> Unit,
     onPlayback: () -> Unit,
     onAudio: () -> Unit,
-    onEngine: () -> Unit,
     onPermissions: () -> Unit,
     onSleepTimer: () -> Unit,
     onAbout: () -> Unit,
@@ -176,7 +174,6 @@ fun SettingsContent(
                 }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.advanced))
-                SettingCard { SettingRow(SevenIcons.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine) }
                 SettingCard { SettingRow(SevenIcons.Permissions, stringResource(R.string.permissions), stringResource(R.string.storage_notifications), onClick = onPermissions) }
                 SettingCard { SettingRow(SevenIcons.SleepTimer, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
                 Spacer(Modifier.height(12.dp))

@@ -39,14 +39,8 @@ import com.seven.play7.R
 fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
     AuroraScaffold(nav = nav, selectedTab = NavTab.MORE) {
         MoreContent(
-            onSettings = { nav.navigate(Routes.SETTINGS) },
             onQueue = { nav.navigate(Routes.QUEUE) },
             onFolders = { nav.navigate(Routes.FOLDERS) },
-            onEqualizer = { nav.navigate(Routes.EQUALIZER) },
-            onEffects = { nav.navigate(Routes.EFFECTS) },
-            onSleepTimer = { nav.navigate(Routes.SLEEP_TIMER) },
-            onAppearance = { nav.navigate(Routes.APPEARANCE) },
-            onAbout = { nav.navigate(Routes.ABOUT) },
             onLibrary = { nav.navigate(Routes.LIBRARY) }
         )
     }
@@ -54,34 +48,24 @@ fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
 
 @Composable
 fun MoreContent(
-    onSettings: () -> Unit,
     onQueue: () -> Unit,
     onFolders: () -> Unit,
-    onEqualizer: () -> Unit,
-    onEffects: () -> Unit,
-    onSleepTimer: () -> Unit,
-    onAppearance: () -> Unit,
-    onAbout: () -> Unit,
     onLibrary: () -> Unit
 ) {
     val c = AuroraTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            // More is a hub for places to go. Everything that configures the app lives in
+            // Settings, reachable from Home, so nothing is duplicated across the two.
             Text(stringResource(R.string.more),
                 color = c.textPrimary,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
-            SettingCard { SettingRow(SevenIcons.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
             SettingCard { SettingRow(SevenIcons.Queue, stringResource(R.string.queue), stringResource(R.string.up_next), onClick = onQueue) }
             SettingCard { SettingRow(SevenIcons.Folders, stringResource(R.string.folders), stringResource(R.string.browse_by_folder), onClick = onFolders) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(SevenIcons.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.presets_and_bands), onClick = onEqualizer) }
-            SettingCard { SettingRow(SevenIcons.AudioEffects, stringResource(R.string.audio_effects), stringResource(R.string.surround_bass_balance), onClick = onEffects) }
-            SettingCard { SettingRow(SevenIcons.SleepTimer, stringResource(R.string.sleep_timer), stringResource(R.string.stop_playback_later), onClick = onSleepTimer) }
-            SettingCard { SettingRow(SevenIcons.Appearance, stringResource(R.string.appearance), stringResource(R.string.themes_and_accents), onClick = onAppearance) }
             Spacer(Modifier.height(14.dp))
-            SettingCard { SettingRow(SevenIcons.About, stringResource(R.string.about), stringResource(R.string.seven_7play), onClick = onAbout) }
             SettingCard { SettingRow(SevenIcons.Library, stringResource(R.string.library), stringResource(R.string.songs_albums_artists), onClick = onLibrary) }
             Spacer(Modifier.height(20.dp))
     }

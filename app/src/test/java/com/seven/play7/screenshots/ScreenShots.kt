@@ -221,7 +221,7 @@ class ScreenShots {
                     settings = AppSettings(),
                     versionName = com.seven.play7.BuildConfig.VERSION_NAME,
                     onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
-                    onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+                    onAudio = {}, onPermissions = {}, onSleepTimer = {},
                     onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
                 )
             }
@@ -386,9 +386,7 @@ class ScreenShots {
         compose.setContent {
             Seven7PlayTheme {
                 MoreContent(
-                    onSettings = {}, onQueue = {}, onFolders = {},
-                    onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
-                    onAbout = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {},
                 )
             }
         }
@@ -576,9 +574,7 @@ class SevenIconSetScreenShots {
 
     private fun more() = @Composable {
         MoreContent(
-            onSettings = {}, onQueue = {}, onFolders = {},
-            onEqualizer = {}, onEffects = {}, onSleepTimer = {}, onAppearance = {},
-            onAbout = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {},
         )
     }
 
@@ -647,7 +643,7 @@ class SevenIconSetScreenShots {
                     ),
                     versionName = com.seven.play7.BuildConfig.VERSION_NAME,
                     onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
-                    onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+                    onAudio = {}, onPermissions = {}, onSleepTimer = {},
                     onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
                 )
             }
@@ -660,7 +656,7 @@ class SevenIconSetScreenShots {
             settings = AppSettings(),
             versionName = com.seven.play7.BuildConfig.VERSION_NAME,
             onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
-            onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+            onAudio = {}, onPermissions = {}, onSleepTimer = {},
             onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
         )
     }

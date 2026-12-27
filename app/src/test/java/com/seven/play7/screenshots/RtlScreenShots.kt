@@ -232,8 +232,7 @@ class RtlScreenShots {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 MoreContent(
-                    onSettings = {}, onQueue = {}, onFolders = {}, onEqualizer = {}, onEffects = {},
-                    onSleepTimer = {}, onAppearance = {}, onAbout = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {},
                 )
             }
             AuroraBottomNav(selected = NavTab.MORE, onSelect = {})
@@ -246,7 +245,7 @@ class RtlScreenShots {
             settings = AppSettings(),
             versionName = com.seven.play7.BuildConfig.VERSION_NAME,
             onBack = {}, onSearch = {}, onAppearance = {}, onPlayback = {},
-            onAudio = {}, onEngine = {}, onPermissions = {}, onSleepTimer = {},
+            onAudio = {}, onPermissions = {}, onSleepTimer = {},
             onAbout = {}, onGapless = {}, onIgnoreShortClips = {}, 
         )
     }

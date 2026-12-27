@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.seven.play7.ui.screens.AboutScreen
 import com.seven.play7.ui.screens.AppearanceScreen
+import com.seven.play7.ui.screens.AudioSettingsScreen
 import com.seven.play7.ui.screens.AudioEffectsScreen
 import com.seven.play7.ui.screens.AudioInfoScreen
 import com.seven.play7.ui.screens.EqualizerScreen
@@ -60,6 +61,7 @@ fun SevenNavHost(modifier: Modifier = Modifier) {
         }
         composable(Routes.SETTINGS) { SettingsScreen(nav = nav) }
         composable(Routes.APPEARANCE) { AppearanceScreen(nav = nav) }
+        composable(Routes.AUDIO) { AudioSettingsScreen(nav = nav) }
         composable(Routes.EQUALIZER) { EqualizerScreen(nav = nav) }
         composable(Routes.EFFECTS) { AudioEffectsScreen(nav = nav) }
         composable(Routes.SLEEP_TIMER) { SleepTimerScreen(nav = nav) }

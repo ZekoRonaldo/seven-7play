@@ -17,6 +17,8 @@ object Routes {
     const val PLAYLIST = "playlist/{id}"
     const val SETTINGS = "settings"
     const val APPEARANCE = "appearance"
+    // The audio configuration: the equalizer and the effects, one place.
+    const val AUDIO = "audio"
     const val EQUALIZER = "equalizer"
     const val EFFECTS = "effects"
     const val SLEEP_TIMER = "sleep_timer"
