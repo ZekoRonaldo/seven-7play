@@ -215,7 +215,7 @@ class WaveformScreenShots {
      */
     @Test
     fun moreAfterSplitLight() = shootLight("42_more_light") {
-        MoreContent(onQueue = {}, onFolders = {}, onLibrary = {})
+        MoreContent(onQueue = {}, onFolders = {}, onLibrary = {}, onSettings = {})
     }
 
     @Test

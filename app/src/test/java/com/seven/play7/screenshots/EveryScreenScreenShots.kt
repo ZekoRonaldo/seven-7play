@@ -303,7 +303,7 @@ class EveryScreenScreenShots {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 MoreContent(
-                    onQueue = {}, onFolders = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {}, onSettings = {},
                 )
             }
             AuroraBottomNav(selected = NavTab.MORE, onSelect = {})

@@ -41,7 +41,8 @@ fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
         MoreContent(
             onQueue = { nav.navigate(Routes.QUEUE) },
             onFolders = { nav.navigate(Routes.FOLDERS) },
-            onLibrary = { nav.navigate(Routes.LIBRARY) }
+            onLibrary = { nav.navigate(Routes.LIBRARY) },
+            onSettings = { nav.navigate(Routes.SETTINGS) },
         )
     }
 }
@@ -50,12 +51,14 @@ fun MoreScreen(nav: NavHostController, onOpenPlayer: () -> Unit) {
 fun MoreContent(
     onQueue: () -> Unit,
     onFolders: () -> Unit,
-    onLibrary: () -> Unit
+    onLibrary: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val c = AuroraTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            // More is a hub for places to go. Everything that configures the app lives in
-            // Settings, reachable from Home, so nothing is duplicated across the two.
+            // More is a hub for places to go, and Settings is the way into everything that
+            // configures the app. Settings is deliberately also on the Home bar: two doors to
+            // one screen is not a duplicate, it is not losing it.
             Text(stringResource(R.string.more),
                 color = c.textPrimary,
                 style = MaterialTheme.typography.headlineMedium,
@@ -67,6 +70,9 @@ fun MoreContent(
             Spacer(Modifier.height(14.dp))
             Spacer(Modifier.height(14.dp))
             SettingCard { SettingRow(SevenIcons.Library, stringResource(R.string.library), stringResource(R.string.songs_albums_artists), onClick = onLibrary) }
+            // Settings lives here as well as on the Home bar. When the duplicates came out it
+            // was left with only the Home door, and he could not find it, so both doors stay.
+            SettingCard { SettingRow(SevenIcons.Settings, stringResource(R.string.settings), stringResource(R.string.theme_scanning_playback), onClick = onSettings) }
             Spacer(Modifier.height(20.dp))
     }
 }

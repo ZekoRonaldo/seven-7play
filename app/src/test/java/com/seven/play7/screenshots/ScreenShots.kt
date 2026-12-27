@@ -386,7 +386,7 @@ class ScreenShots {
         compose.setContent {
             Seven7PlayTheme {
                 MoreContent(
-                    onQueue = {}, onFolders = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {}, onSettings = {},
                 )
             }
         }
@@ -574,7 +574,7 @@ class SevenIconSetScreenShots {
 
     private fun more() = @Composable {
         MoreContent(
-                    onQueue = {}, onFolders = {}, onLibrary = {},
+                    onQueue = {}, onFolders = {}, onLibrary = {}, onSettings = {},
         )
     }
 
