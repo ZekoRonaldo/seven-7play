@@ -63,7 +63,11 @@ import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.seven.play7.data.formatDuration
 import com.seven.play7.nav.Routes
+import com.seven.play7.ui.components.LiveBackground
+import com.seven.play7.ui.components.LiveBackgroundDim
+import com.seven.play7.ui.components.LiveBackgroundLayer
 import com.seven.play7.ui.components.WaveformSeekBar
+import com.seven.play7.ui.components.liveBackgroundScrim
 import com.seven.play7.ui.components.IconCircle
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.GradientButton
@@ -92,6 +96,9 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     val track = library.tracks.firstOrNull { it.id == player.trackId }
     val settingsVm: com.seven.play7.ui.viewmodel.SettingsViewModel = hiltViewModel()
     val settings by settingsVm.settings.collectAsStateWithLifecycle()
+    // What plays behind the screen: off, the eagle that ships with the app, or a clip he
+    // picked from the phone.
+    val liveBackground = LiveBackground.parse(settings.liveBackground)
     // Live band levels from the audio pipeline, so the wave follows the music itself.
     val levels by playerVm.levels.collectAsStateWithLifecycle()
     // The beat envelope and the track's own shape, both from the same pipeline.
@@ -108,6 +115,7 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
     NowPlayingContent(
         player = player,
         track = track,
+        liveBackground = liveBackground,
         waveLevels = levels,
         beat = beat,
         waveform = waveform,
@@ -161,6 +169,9 @@ fun NowPlayingContent(
     waveStyle: com.seven.play7.ui.components.WaveStyle = com.seven.play7.ui.components.WaveStyle.AURORA,
     lyricLine: String? = null,
     nextLyricLine: String? = null,
+    // The moving background. Off by default here so a frame, a preview or a test that
+    // does not ask for one is exactly the screen it was before.
+    liveBackground: LiveBackground = LiveBackground.Off,
     // The one sleep timer, from the shared controller, so this button and Settings agree.
     sleep: SleepTimerState = SleepTimerState(),
     onSleepStart: (Long) -> Unit = {},
@@ -173,31 +184,43 @@ fun NowPlayingContent(
     val duration = if (player.durationMs > 0) player.durationMs else (track?.durationMs ?: 0L)
 
     val showArt = track != null && com.seven.play7.ui.theme.LocalShowAlbumArt.current
+    val artModel = artwork ?: track?.artworkUri
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.playerTop, c.playerBottom)))) {
-        // The art slot is never empty navy: the same low-contrast note mark the tiles use
-        // sits in it, large and quiet. It is drawn first, so a cover that loads covers it,
-        // and a track with no cover, or a cover the phone cannot read, shows it instead of
-        // a blank half-screen. That is the normal case for a library with no embedded art.
-        Box(
-            Modifier.fillMaxWidth().fillMaxHeight(0.40f),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.MusicNote,
-                contentDescription = null,
-                // The art slot behind this mark is darker on the playing screen than it was
-                // in 1.0.13, so the same 7% tint read fainter there. 10% puts the mark back
-                // at the strength he approved without turning it into a graphic.
-                tint = Color.White.copy(alpha = 0.10f),
-                modifier = Modifier.size(148.dp),
-            )
+        // The moving background, when he has one. The clip is dimmed twice: a flat wash,
+        // then the scrim, which is light at the top so the picture reads and heavy from the
+        // title down so white text keeps its contrast over the brightest frame of the clip.
+        if (!liveBackground.isOff) {
+            LiveBackgroundLayer(liveBackground, playing = player.isPlaying)
+            Box(Modifier.fillMaxSize().background(LiveBackgroundDim))
+            Box(Modifier.fillMaxSize().background(liveBackgroundScrim()))
+        } else {
+            // The art slot is never empty navy: the same low-contrast note mark the tiles use
+            // sits in it, large and quiet. It is drawn first, so a cover that loads covers it,
+            // and a track with no cover, or a cover the phone cannot read, shows it instead of
+            // a blank half-screen. That is the normal case for a library with no embedded art.
+            Box(
+                Modifier.fillMaxWidth().fillMaxHeight(0.40f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    // The art slot behind this mark is darker on the playing screen than it was
+                    // in 1.0.13, so the same 7% tint read fainter there. 10% puts the mark back
+                    // at the strength he approved without turning it into a graphic.
+                    tint = Color.White.copy(alpha = 0.10f),
+                    modifier = Modifier.size(148.dp),
+                )
+            }
         }
-        if (showArt) {
+        // A cover, when there is one, still wins over the moving background: the art scrim
+        // is drawn on top of it, and a track with no art leaves the clip showing.
+        if (showArt && artModel != null) {
             // Full-bleed art: the cover fills the screen and the scrim fades it to
             // navy. Nothing ends part way down, so there is no edge anywhere, and
             // with no cover the screen is one plain gradient.
             AsyncImage(
-                model = artwork ?: track?.artworkUri,
+                model = artModel,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

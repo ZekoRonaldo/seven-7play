@@ -168,6 +168,14 @@
     <string name="use">Use</string>
     <string name="visualiser">Visualiser</string>
     <string name="lyric_line_on_now_playing">Lyric line on Now Playing</string>
+    <string name="live_background">Live background</string>
+    <string name="live_background_eagle">Eagle</string>
+    <string name="live_background_picked">From your phone</string>
+    <string name="live_background_picked_file">From your phone: %1$s</string>
+    <string name="live_background_off_desc">The plain gradient behind the artwork.</string>
+    <string name="live_background_eagle_desc">Snow falling over a bald eagle above the peaks.</string>
+    <string name="live_background_pick">Pick from my phone</string>
+    <string name="live_background_pick_desc">Choose any video on your phone. It plays behind Now Playing.</string>
     <string name="wave_style_aurora_desc">The landscape from the design: a lit mesh that rises with the music.</string>
     <string name="wave_style_peaks_desc">The same surface, driven harder, so the bands stand up as peaks.</string>
     <string name="wave_style_bars_desc">Vertical bars, one per band, rising and falling with the music.</string>

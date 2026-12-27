@@ -22,12 +22,16 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.seven.play7.data.AppSettings
 import com.seven.play7.nav.SevenNavHost
 import com.seven.play7.ui.components.AuroraBackground
+import com.seven.play7.ui.screens.LaunchIntro
+import com.seven.play7.ui.screens.LaunchIntroState
 import com.seven.play7.ui.theme.Seven7PlayTheme
 import com.seven.play7.ui.theme.rememberArtworkAccent
 import com.seven.play7.ui.theme.rememberSystemAccent
@@ -76,6 +80,10 @@ class MainActivity : ComponentActivity() {
             ) {
                 // The gradient lives behind the navigation host, not inside each
                 // destination, so swapping screens never shows a bare frame first.
+                // The opening plays on a cold start only: once per process, so coming back
+                // from the background, or rotating the phone, goes straight to the app.
+                var showIntro by remember { mutableStateOf(!LaunchIntroState.played) }
+                LaunchedEffect(Unit) { LaunchIntroState.played = true }
                 val snackbar = remember { SnackbarHostState() }
                 LaunchedEffect(Unit) {
                     playbackErrors.messages.collect { snackbar.showSnackbar(it) }
@@ -95,6 +103,11 @@ class MainActivity : ComponentActivity() {
                                 .windowInsetsPadding(WindowInsets.systemBars)
                                 .padding(16.dp),
                         )
+                        // Over a screen that is already building behind it, so the fade
+                        // reveals the app rather than a spinner.
+                        if (showIntro) {
+                            LaunchIntro(onDone = { showIntro = false })
+                        }
                     }
                 }
             }

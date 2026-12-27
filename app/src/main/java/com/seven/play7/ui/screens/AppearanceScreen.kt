@@ -25,6 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +48,8 @@ import com.seven.play7.ui.components.AuroraSlider
 import com.seven.play7.ui.components.AuroraSwitch
 import com.seven.play7.ui.components.AuroraTopBar
 import com.seven.play7.ui.components.GlassCard
+import com.seven.play7.ui.components.LiveBackground
+import com.seven.play7.ui.components.LiveBackgroundSheet
 import com.seven.play7.ui.components.PillButton
 import com.seven.play7.ui.components.SectionHeader
 import com.seven.play7.ui.theme.AuroraTheme
@@ -71,6 +76,7 @@ fun AppearanceScreen(nav: NavHostController) {
         onShowAlbumArt = { vm.setShowAlbumArt(it) },
         onWaveStyle = { vm.setWaveStyle(it) },
         onLyricLine = { vm.setLyricLine(it) },
+        onLiveBackground = { vm.setLiveBackground(it) },
         onRoundedCorners = { vm.setRoundedCorners(it) },
         onFontScale = { vm.setFontScale(it) },
     )
@@ -91,9 +97,26 @@ fun AppearanceContent(
     onLyricLine: (Boolean) -> Unit,
     onRoundedCorners: (Boolean) -> Unit,
     onFontScale: (Float) -> Unit,
+    onLiveBackground: (LiveBackground) -> Unit = {},
 ) {
     val c = AuroraTheme.colors
     var showStyles by remember { mutableStateOf(false) }
+    var showLiveBackground by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val liveBackground = com.seven.play7.ui.components.LiveBackground.parse(settings.liveBackground)
+    // The system picker, not a storage permission: the clip is a document the phone hands
+    // back, and the read grant is kept so the choice survives a reboot.
+    val pickClip = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+            onLiveBackground(LiveBackground.Picked(uri.toString()))
+        }
+    }
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
             // The crop draws a faint three-dot in this bar. Nothing on this screen belongs
@@ -165,6 +188,12 @@ fun AppearanceContent(
                 ToggleRow(stringResource(R.string.blur_effect), settings.blurEffect, onBlur)
                 ToggleRow(stringResource(R.string.dynamic_color), settings.dynamicColor, onDynamicColor)
                 ToggleRow(stringResource(R.string.show_album_art), settings.showAlbumArt, onShowAlbumArt)
+                // What moves behind the artwork on the playing screen. The row shows the
+                // choice, so it reads without opening the sheet.
+                ValueRow(
+                    stringResource(R.string.live_background),
+                    liveBackground.pickedFileName ?: stringResource(liveBackground.labelRes),
+                ) { showLiveBackground = true }
                 // The visualiser and its lyric line live here, next to the other two things
                 // that change how the playing screen looks. The row shows the style that is
                 // set, so he can read it without opening the sheet.
@@ -191,6 +220,25 @@ fun AppearanceContent(
         }
         // The sheet sits in the screen itself rather than in a separate dialog window, so it
         // draws in the same frame and the same render as the row that opens it.
+        if (showLiveBackground) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .clickable { showLiveBackground = false }
+            )
+            LiveBackgroundSheet(
+                selected = liveBackground,
+                onSelect = {
+                    onLiveBackground(it)
+                    showLiveBackground = false
+                },
+                onPickFromPhone = {
+                    showLiveBackground = false
+                    pickClip.launch(arrayOf("video/*"))
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
         if (showStyles) {
             Box(
                 Modifier.fillMaxSize()

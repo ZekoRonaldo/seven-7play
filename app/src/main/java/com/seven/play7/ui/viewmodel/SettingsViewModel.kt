@@ -28,6 +28,10 @@ class SettingsViewModel @Inject constructor(
     fun setRoundedCorners(value: Boolean) = viewModelScope.launch { repo.setRoundedCorners(value) }
     fun setWaveStyle(value: Int) = viewModelScope.launch { repo.setWaveStyle(value) }
     fun setLyricLine(value: Boolean) = viewModelScope.launch { repo.setLyricLine(value) }
+
+    /** What plays behind Now Playing: off, the eagle, or a clip he picked from the phone. */
+    fun setLiveBackground(value: com.seven.play7.ui.components.LiveBackground) =
+        viewModelScope.launch { repo.setLiveBackground(value.stored) }
     fun setFontScale(value: Float) = viewModelScope.launch { repo.setFontScale(value) }
     fun setPlaybackSpeed(value: Float) = viewModelScope.launch { repo.setPlaybackSpeed(value) }
     fun setIgnoreShortClips(value: Boolean) = viewModelScope.launch { repo.setIgnoreShortClips(value) }
