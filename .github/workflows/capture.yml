@@ -1,0 +1,101 @@
+name: Capture on a device
+
+# Runs the app on an Android image and captures what it actually does: the launch with its
+# intro, Now Playing with the live background over a real track, and the picker. Rendered
+# frames cannot prove a video moves, and he has been burned by pictures that did not match
+# the build, so this job exists to produce evidence off a running device.
+#
+# Manual only, or by pushing to the capture branch: it is slower than a build and it is not
+# part of shipping.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [capture]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Use the runner's Android SDK and install the needed packages
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK" -name sdkmanager -type f | head -1)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Materialise signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SEVEN_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SEVEN_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SEVEN_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEVEN_KEYSTORE_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::SEVEN_KEYSTORE_BASE64 is not set; refusing to install a build with an unpinned key"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/seven7play.keystore"
+          {
+            echo "SEVEN_KEYSTORE_PATH=$RUNNER_TEMP/seven7play.keystore"
+            echo "SEVEN_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "SEVEN_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "SEVEN_KEYSTORE_ALIAS=${KEY_ALIAS:-seven7play}"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Make a track for the library
+        run: |
+          set -euo pipefail
+          # A real file with real sound, so the waveform and the visualiser have something to
+          # follow. Named the way a track in his library is named.
+          ffmpeg -y -v error \
+            -f lavfi -i "sine=frequency=220:duration=40,volume=0.5" \
+            -f lavfi -i "sine=frequency=330:duration=40,volume=0.3" \
+            -filter_complex "[0:a][1:a]amix=inputs=2,tremolo=f=4:d=0.7[a]" \
+            -map "[a]" -codec:a libmp3lame -q:a 4 -metadata title="Aurora Test Track" \
+            -metadata artist="Seven 7Play" /tmp/test_track.mp3
+          ls -l /tmp/test_track.mp3
+
+      - name: Capture on the device
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            bash tools/capture-screens.sh
+
+      - name: Keep the captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-7play-device-capture
+          path: /tmp/capture/
+          if-no-files-found: warn
+

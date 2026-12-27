@@ -106,7 +106,10 @@ sealed class LiveBackground {
         val DEFAULT: LiveBackground = Eagle
 
         fun parse(value: String?): LiveBackground = when {
-            value == null || value == OFF -> Off
+            // Nothing stored yet is not the same as switched off: the eagle is what he gets
+            // until he chooses otherwise.
+            value == null -> DEFAULT
+            value == OFF -> Off
             value == EAGLE -> Eagle
             value != null && value.startsWith(PICKED_PREFIX) && value.length > PICKED_PREFIX.length ->
                 Picked(value.removePrefix(PICKED_PREFIX))
