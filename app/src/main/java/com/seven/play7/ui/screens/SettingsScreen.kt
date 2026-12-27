@@ -164,6 +164,16 @@ fun SettingsContent(
                 SettingCard { SettingRow(SevenIcons.Appearance, stringResource(R.string.appearance), stringResource(R.string.theme_style_ui), onClick = onAppearance) }
                 SettingCard { SettingRow(SevenIcons.Playback, stringResource(R.string.playback), stringResource(R.string.controls_behavior), onClick = onPlayback) }
                 SettingCard { SettingRow(SevenIcons.AudioEffects, stringResource(R.string.audio), stringResource(R.string.effects_output), onClick = onAudio) }
+                // Gapless is a playback setting, so it sits with playback. It used to be the
+                // last row under the About heading, which made it look like part of About.
+                SettingCard {
+                    SettingRow(
+                        SevenIcons.Gapless,
+                        stringResource(R.string.gapless_playback),
+                        stringResource(if (settings.gapless) R.string.on else R.string.off),
+                        trailing = { AuroraSwitch(settings.gapless, onGapless) }
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 SectionHeader(stringResource(R.string.advanced))
                 SettingCard { SettingRow(SevenIcons.Equalizer, stringResource(R.string.audio_engine), stringResource(R.string.hi_res_gain), onClick = onEngine) }
@@ -217,14 +227,6 @@ fun SettingsContent(
                         stringResource(R.string.about_app),
                         stringResource(R.string.version_label, versionName),
                         onClick = onAbout
-                    )
-                }
-                SettingCard {
-                    SettingRow(
-                        SevenIcons.Gapless,
-                        stringResource(R.string.gapless_playback),
-                        stringResource(if (settings.gapless) R.string.on else R.string.off),
-                        trailing = { AuroraSwitch(settings.gapless, onGapless) }
                     )
                 }
                 Spacer(Modifier.height(24.dp))

@@ -24,6 +24,11 @@ class EffectsController @Inject constructor() {
 
     data class State(
         val attached: Boolean = false,
+        // True once we have actually tried to build the effects on a real audio session. It is
+        // what separates "nothing is playing yet" from "this phone will not give us an
+        // equalizer", and the screens word themselves from it instead of blaming the device for
+        // our own timing.
+        val attempted: Boolean = false,
         val enabled: Boolean = false,
         val preset: String = "Custom",
         val bands: List<Band> = emptyList(),
@@ -53,12 +58,23 @@ class EffectsController @Inject constructor() {
         balanceProcessor = processor
     }
 
+    /**
+     * Builds the effects on a real audio session.
+     *
+     * The player has no session until its audio sink is created, which happens when playback
+     * starts, so this is called from the player's own session-changed callback rather than once
+     * at service creation. Called with an unset session it does nothing and leaves [State.attempted]
+     * alone, which is how the screens know to say "start a track" instead of "this device cannot".
+     */
     fun attach(audioSessionId: Int) {
         if (audioSessionId == 0 || audioSessionId == sessionId) return
+        val previous = _state.value
         releaseEffects()
         sessionId = audioSessionId
+        var built = false
         runCatching {
             equalizer = Equalizer(0, audioSessionId).apply { enabled = false }
+            built = true
             bassBoost = runCatching { BassBoost(0, audioSessionId) }.getOrNull()
             virtualizer = runCatching { Virtualizer(0, audioSessionId) }.getOrNull()
             loudness = runCatching { LoudnessEnhancer(audioSessionId) }.getOrNull()
@@ -73,15 +89,75 @@ class EffectsController @Inject constructor() {
         val presets = eq?.let { e -> (0 until e.numberOfPresets).map { i -> e.getPresetName(i.toShort()) } } ?: emptyList()
         _state.value = State(
             attached = eq != null,
+            attempted = true,
             bands = bands,
             levels = bands.map { 0 },
             presets = presets,
             bassSupported = runCatching { bassBoost?.strengthSupported == true }.getOrDefault(false),
             virtualizerSupported = runCatching { virtualizer?.strengthSupported == true }.getOrDefault(false),
             loudnessSupported = loudness != null,
-            balance = _state.value.balance,
-            preamp = _state.value.preamp,
+            balance = previous.balance,
+            preamp = previous.preamp,
         )
+        // Whatever he had set is put back on the new effects, so a session that arrives late or
+        // changes does not quietly hand him a flat equalizer.
+        restore(previous)
+        if (!built) {
+            // The device really did refuse the effect: leave the state honest about that.
+            _state.value = _state.value.copy(attached = false, attempted = true)
+        }
+    }
+
+    /**
+     * Puts a set of settings onto the live effects. Called when the settings are loaded at
+     * startup, and again after every attach, so what he chose survives a restart and a session
+     * change.
+     */
+    fun restore(from: State) {
+        val eq = equalizer ?: return
+        runCatching { eq.enabled = from.enabled }
+        if (from.levels.isNotEmpty()) {
+            from.levels.forEachIndexed { index, level ->
+                if (index < eq.numberOfBands) runCatching { eq.setBandLevel(index.toShort(), level.toShort()) }
+            }
+        }
+        runCatching { bassBoost?.setStrength(from.bassBoost.toShort()) }
+        runCatching { virtualizer?.enabled = from.virtualizerOn }
+        runCatching { loudness?.enabled = from.loudnessOn }
+        _state.value = _state.value.copy(
+            enabled = from.enabled,
+            levels = if (from.levels.size == _state.value.bands.size) from.levels else _state.value.levels,
+            preset = from.preset,
+            bassBoost = from.bassBoost,
+            virtualizerOn = from.virtualizerOn,
+            loudnessOn = from.loudnessOn,
+        )
+    }
+
+    /** The effects settings as the service reads them back from storage at startup. */
+    fun applyPreferences(
+        enabled: Boolean,
+        preset: String,
+        levels: List<Int>,
+        preamp: Int,
+        bass: Int,
+        virtualizerOn: Boolean,
+        loudnessOn: Boolean,
+        balance: Float,
+    ) {
+        val wanted = _state.value.copy(
+            enabled = enabled,
+            preset = preset,
+            levels = levels,
+            preamp = preamp,
+            bassBoost = bass,
+            virtualizerOn = virtualizerOn,
+            loudnessOn = loudnessOn,
+            balance = balance,
+        )
+        _state.value = wanted
+        balanceProcessor?.balance = balance
+        restore(wanted)
     }
 
     fun setEnabled(enabled: Boolean) {

@@ -43,6 +43,8 @@ class PlaybackService : MediaSessionService() {
     private lateinit var crossfadeTail: CrossfadeTail
     private var crossfadeMs = 0L
     @Volatile private var tailRunning = false
+    // The effects settings as stored, so they can be put back on a session that arrives later.
+    private var effectsPrefs: com.seven.play7.data.AppSettings? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -86,6 +88,15 @@ class PlaybackService : MediaSessionService() {
                 errors.cannotPlay(title.ifBlank { "this track" })
             }
 
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                // The player has no audio session until its sink is created, which is when
+                // playback starts. This is the callback that says it exists now, and it fires
+                // again if the session is rebuilt, so the effects are always built on the
+                // session the sound is actually going through.
+                effects.attach(audioSessionId)
+                applyEffectsSettings()
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 // A crossfade that is half way through follows the transport: pausing the app
                 // pauses both halves, not just the one the player knows about.
@@ -109,7 +120,9 @@ class PlaybackService : MediaSessionService() {
         effects.attach(player.audioSessionId)
         serviceScope.launch {
             settings.settings.collect { prefs ->
+                effectsPrefs = prefs
                 player.setPauseAtEndOfMediaItems(!prefs.gapless)
+                applyEffectsSettings()
                 crossfadeMs = prefs.crossfadeSeconds * 1000L
                 if (crossfadeMs == 0L) {
                     // Off is off: nothing is armed and nothing is left playing.
@@ -137,6 +150,26 @@ class PlaybackService : MediaSessionService() {
                 )
             )
             .build()
+    }
+
+    /**
+     * Pushes what he chose in the equaliser and the effects screens onto the live effects.
+     *
+     * Without this the screens only ever changed the effect objects that existed while they were
+     * open, and a restart handed him a flat equaliser with his settings still stored.
+     */
+    private fun applyEffectsSettings() {
+        val prefs = effectsPrefs ?: return
+        effects.applyPreferences(
+            enabled = prefs.eqEnabled,
+            preset = prefs.eqPreset,
+            levels = prefs.eqBands,
+            preamp = prefs.preamp,
+            bass = prefs.bassBoost,
+            virtualizerOn = prefs.virtualizer,
+            loudnessOn = prefs.loudnessEnhancer,
+            balance = prefs.balance,
+        )
     }
 
     /**

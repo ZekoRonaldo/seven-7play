@@ -90,7 +90,15 @@ fun AudioEffectsContent(
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
-                                stringResource(if (state.virtualizerSupported) R.string.virtualizer_supported else R.string.not_supported_on_device),
+                                // Before a session exists there is nothing to report about the
+                                // device, so it says that instead of claiming it cannot.
+                                stringResource(
+                                    when {
+                                        !state.attempted -> R.string.effects_waiting_short
+                                        state.virtualizerSupported -> R.string.virtualizer_supported
+                                        else -> R.string.not_supported_on_device
+                                    }
+                                ),
                                 color = Color.White.copy(alpha = 0.8f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -112,7 +120,17 @@ fun AudioEffectsContent(
                             enabled = state.bassSupported,
                         )
                         if (!state.bassSupported) {
-                            Text(stringResource(R.string.bass_boost_is_not_supported_on_this_devi), color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                stringResource(
+                                    if (state.attempted) {
+                                        R.string.bass_boost_is_not_supported_on_this_devi
+                                    } else {
+                                        R.string.effects_waiting_short
+                                    }
+                                ),
+                                color = c.textSecondary,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                     }
                 }

@@ -112,7 +112,20 @@ fun EqualizerContent(
                 }
                 Spacer(Modifier.height(12.dp))
                 if (!state.attached) {
-                    EmptyState(stringResource(R.string.equalizer_unavailable), stringResource(R.string.this_device_does_not_expose_an_equalizer))
+                    // Two different facts, worded differently. Nothing playing yet is not the
+                    // same as a phone that will not run an equalizer, and the old copy blamed
+                    // the device for the first one.
+                    if (state.attempted) {
+                        EmptyState(
+                            stringResource(R.string.effects_not_available_title),
+                            stringResource(R.string.effects_not_available_body),
+                        )
+                    } else {
+                        EmptyState(
+                            stringResource(R.string.effects_waiting_title),
+                            stringResource(R.string.effects_waiting_body),
+                        )
+                    }
                 } else {
                     GlassCard(Modifier.fillMaxWidth().weight(1f), radius = 26.dp) {
                         Row(
