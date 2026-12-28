@@ -46,6 +46,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.seven.play7.R
 import com.seven.play7.ui.theme.AuroraTheme
 
@@ -186,7 +187,14 @@ fun LiveBackgroundLayer(
     }
 
     val player = remember(mediaItem) {
-        ExoPlayer.Builder(context).build().apply {
+        // Audio is disabled at the selector, not just muted with volume = 0: a muted player
+        // still opens an audio sink and holds an audio output for a clip that has no sound to
+        // give. That is work done in the same instant the playback service is starting, on the
+        // tap that opens this screen, and it is work with nothing to show for it.
+        val selector = DefaultTrackSelector(context).apply {
+            parameters = buildUponParameters().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+        }
+        ExoPlayer.Builder(context).setTrackSelector(selector).build().apply {
             setMediaItem(mediaItem)
             volume = 0f
             repeatMode = Player.REPEAT_MODE_ONE

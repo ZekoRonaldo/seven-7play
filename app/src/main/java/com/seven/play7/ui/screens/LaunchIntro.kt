@@ -36,6 +36,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.seven.play7.R
 import com.seven.play7.ui.components.AuroraLogo
 import com.seven.play7.ui.components.CroppedVideo
@@ -72,7 +73,12 @@ fun LaunchIntro(onDone: () -> Unit, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(false) }
 
     val player = remember {
-        ExoPlayer.Builder(context).build().apply {
+        // The clip has no audio track, and the tone is a separate AudioTrack, so this player
+        // never needs an audio sink at all.
+        val selector = DefaultTrackSelector(context).apply {
+            parameters = buildUponParameters().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+        }
+        ExoPlayer.Builder(context).setTrackSelector(selector).build().apply {
             setMediaItem(MediaItem.fromUri(RawResourceDataSource.buildRawResourceUri(R.raw.intro_leopard)))
             repeatMode = Player.REPEAT_MODE_OFF
             videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
