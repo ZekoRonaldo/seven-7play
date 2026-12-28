@@ -24,9 +24,24 @@ dump() {
 }
 
 # tap a node by visible text, waiting up to $2 seconds for it to appear
+dismiss_anr() {
+  # A device under software emulation can throw "isn't responding". Tapping Wait keeps the
+  # run honest: the app carries on, and the log records that it happened.
+  if coords=$(dump >/dev/null 2>&1; python3 "$TAP" "$OUT/ui.xml" "isn't responding"); then
+    say "dismissing a not-responding dialog"
+    adb shell input tap $coords >/dev/null 2>&1 || true
+    sleep 2
+    if coords=$(dump >/dev/null 2>&1; python3 "$TAP" "$OUT/ui.xml" "Wait"); then
+      adb shell input tap $coords >/dev/null 2>&1 || true
+      sleep 3
+    fi
+  fi
+}
+
 tap_text() {
   local needle=$1 tries=${2:-15}
   for _ in $(seq 1 "$tries"); do
+    dismiss_anr
     dump
     if coords=$(python3 "$TAP" "$OUT/ui.xml" "$needle"); then
       say "tap '$needle' at $coords"
@@ -84,6 +99,11 @@ adb shell pm grant "$PKG" android.permission.READ_MEDIA_AUDIO || true
 adb shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE || true
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 
+# A first launch, then a settle, so the cold start that is recorded is on a device that has
+# already paid its dex and cache costs. The intro still plays: the process is killed before
+# the recorded launch, and the intro is once per process.
+adb shell am start -W -n "$PKG/$ACT" >/dev/null 2>&1 || true
+sleep 25
 say "version on the device: $(adb shell dumpsys package "$PKG" | grep -m1 versionName || true)"
 
 # 1. A cold start, recorded from before the process exists, so the intro is on film.
