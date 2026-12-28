@@ -192,7 +192,9 @@ fun LiveBackgroundLayer(
         // give. That is work done in the same instant the playback service is starting, on the
         // tap that opens this screen, and it is work with nothing to show for it.
         val selector = DefaultTrackSelector(context).apply {
-            parameters = buildUponParameters().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+            parameters = buildUponParameters()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+                .build()
         }
         ExoPlayer.Builder(context).setTrackSelector(selector).build().apply {
             setMediaItem(mediaItem)

@@ -76,7 +76,9 @@ fun LaunchIntro(onDone: () -> Unit, modifier: Modifier = Modifier) {
         // The clip has no audio track, and the tone is a separate AudioTrack, so this player
         // never needs an audio sink at all.
         val selector = DefaultTrackSelector(context).apply {
-            parameters = buildUponParameters().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+            parameters = buildUponParameters()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+                .build()
         }
         ExoPlayer.Builder(context).setTrackSelector(selector).build().apply {
             setMediaItem(MediaItem.fromUri(RawResourceDataSource.buildRawResourceUri(R.raw.intro_leopard)))
