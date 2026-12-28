@@ -54,6 +54,17 @@ jobs:
             echo "SEVEN_KEYSTORE_ALIAS=${KEY_ALIAS:-seven7play}"
           } >> "$GITHUB_ENV"
 
+      - name: Sources are text
+        run: |
+          set -euo pipefail
+          # A build once failed on a source file that was all NUL bytes in the commit while
+          # the file on disk was fine. The compiler reported garbage from the first
+          # character, which reads like a code error and is not one.
+          if grep -rlP '\x00' --include='*.kt' --include='*.xml' --include='*.kts' app/ ; then
+            echo "::error::a source file contains NUL bytes; the commit is corrupt"
+            exit 1
+          fi
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
