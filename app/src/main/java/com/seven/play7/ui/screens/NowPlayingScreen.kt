@@ -155,40 +155,31 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
  * inside it, so the layout does not jump between tracks.
  */
 @Composable
-private fun BackgroundArtCard(artModel: Any?, modifier: Modifier = Modifier) {
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .fillMaxHeight(0.40f)
-            // The top row is a 16dp spacer and a 56dp bar; the card starts below both.
-            .padding(top = 72.dp, bottom = 8.dp),
+private fun BackgroundArtCard(size: androidx.compose.ui.unit.Dp, artModel: Any?) {
+    if (size <= 0.dp) return
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        Modifier
+            .size(size)
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.05f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), shape),
         contentAlignment = Alignment.Center,
     ) {
-        val size = minOf(maxWidth * 0.66f, maxHeight)
-        val shape = RoundedCornerShape(24.dp)
-        Box(
-            Modifier
-                .size(size)
-                .clip(shape)
-                .background(Color.White.copy(alpha = 0.05f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), shape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (artModel != null) {
-                AsyncImage(
-                    model = artModel,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Icon(
-                    Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.30f),
-                    modifier = Modifier.fillMaxSize(0.42f),
-                )
-            }
+        if (artModel != null) {
+            AsyncImage(
+                model = artModel,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.30f),
+                modifier = Modifier.fillMaxSize(0.42f),
+            )
         }
     }
 }
@@ -269,9 +260,6 @@ fun NowPlayingContent(
         // full-bleed cover hides it completely on every track that has art, which is most of
         // his library. With the background off, nothing here changes: the cover still fills
         // the screen under its own scrim, exactly as it does today.
-        if (backgroundOn) {
-            BackgroundArtCard(artModel = if (showArt) artModel else null)
-        }
         if (!backgroundOn && showArt && artModel != null) {
             // Full-bleed art: the cover fills the screen and the scrim fades it to
             // navy. Nothing ends part way down, so there is no edge anywhere, and
@@ -333,7 +321,18 @@ fun NowPlayingContent(
                 Spacer(Modifier.weight(1f))
                 IconCircle(Icons.Rounded.MoreVert, tint = Color.White, onClick = onQueue)
             }
-            Spacer(Modifier.weight(1f))
+            // The flexible space between the top bar and the title. With a moving background
+            // this is where the cover sits as a card, so the card is sized by the room that is
+            // actually left instead of by a fraction of the screen: on a short phone a fraction
+            // ran into the title, which is the one thing this must never do.
+            if (backgroundOn) {
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    val cardSize = minOf(maxWidth * 0.66f, maxHeight)
+                    BackgroundArtCard(size = cardSize, artModel = if (showArt) artModel else null)
+                }
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
             Text(
                 track?.title ?: player.title.ifBlank { stringResource(R.string.nothing_playing) },
                 color = Color.White,
