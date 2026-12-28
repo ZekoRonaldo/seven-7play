@@ -65,6 +65,7 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
 sleep 2
 
 adb shell pm grant "$PKG" android.permission.READ_MEDIA_AUDIO || true
+adb shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE || true
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 
 say "version on the device: $(adb shell dumpsys package "$PKG" | grep -m1 versionName || true)"

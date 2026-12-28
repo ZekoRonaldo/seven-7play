@@ -19,7 +19,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -81,11 +81,17 @@ jobs:
 
       - name: Capture on the device
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # The runner is a VM without nested virtualisation, so the emulator refuses its
+          # hardware accelerator. TCG is pure software CPU emulation: slow to boot, but it
+          # is a real Android runtime with real MediaCodec, which is what this job is for.
+          ANDROID_I_WANT_MY_TCG: yes
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 33
+          target: default
           arch: x86_64
           profile: pixel_6
+          emulator-boot-timeout: 2400
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
           script: |
