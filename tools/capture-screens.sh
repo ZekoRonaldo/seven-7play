@@ -58,7 +58,23 @@ adb shell settings put global animator_duration_scale 0 || true
 
 # The library: one real track, scanned into MediaStore so the app finds it the way it finds
 # his. The app never needs to know this is a test.
-adb push /tmp/test_track.mp3 /sdcard/Music/test_track.mp3
+# Under software emulation the device answers adb before its storage is ready, and a
+# push into a directory that does not exist yet aborts the connection. Wait for the boot
+# to finish, create the directory, then push with retries.
+for _ in $(seq 1 60); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 5
+done
+adb shell mkdir -p /sdcard/Music || true
+for attempt in 1 2 3 4 5; do
+  if adb push /tmp/test_track.mp3 /sdcard/Music/test_track.mp3; then
+    break
+  fi
+  say "push failed on attempt $attempt, waiting"
+  sleep 10
+  adb shell mkdir -p /sdcard/Music || true
+done
+adb shell ls -l /sdcard/Music/ || true
 adb shell content call --uri content://media --method scan_volume --arg external_primary || true
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
   -d file:///sdcard/Music/test_track.mp3 || true
