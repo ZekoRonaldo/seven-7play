@@ -1,6 +1,7 @@
 package com.seven.play7.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -143,6 +144,55 @@ fun NowPlayingScreen(nav: NavHostController, onCollapse: () -> Unit) {
 }
 
 /** Stateless Now Playing body. */
+/**
+ * The cover as a card over the moving background.
+ *
+ * It sits in the same slot the note mark uses, below the two top buttons and above the title,
+ * so the title, the waveform and the controls do not move when a background is switched on.
+ * Sized from the smaller of two limits, so it never runs into the top bar on a short screen
+ * and never fills the width on a tall one: there has to be background visible around it for
+ * any of this to be worth doing. A track with no art gets the same card with the note mark
+ * inside it, so the layout does not jump between tracks.
+ */
+@Composable
+private fun BackgroundArtCard(artModel: Any?, modifier: Modifier = Modifier) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .fillMaxHeight(0.40f)
+            // The top row is a 16dp spacer and a 56dp bar; the card starts below both.
+            .padding(top = 72.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val size = minOf(maxWidth * 0.66f, maxHeight)
+        val shape = RoundedCornerShape(24.dp)
+        Box(
+            Modifier
+                .size(size)
+                .clip(shape)
+                .background(Color.White.copy(alpha = 0.05f))
+                .border(1.dp, Color.White.copy(alpha = 0.18f), shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (artModel != null) {
+                AsyncImage(
+                    model = artModel,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.30f),
+                    modifier = Modifier.fillMaxSize(0.42f),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun NowPlayingContent(
     player: PlayerUiState,
@@ -189,7 +239,8 @@ fun NowPlayingContent(
         // The moving background, when he has one. The clip is dimmed twice: a flat wash,
         // then the scrim, which is light at the top so the picture reads and heavy from the
         // title down so white text keeps its contrast over the brightest frame of the clip.
-        if (!liveBackground.isOff) {
+        val backgroundOn = !liveBackground.isOff
+        if (backgroundOn) {
             LiveBackgroundLayer(liveBackground, playing = player.isPlaying)
             Box(Modifier.fillMaxSize().background(LiveBackgroundDim))
             Box(Modifier.fillMaxSize().background(liveBackgroundScrim()))
@@ -213,9 +264,15 @@ fun NowPlayingContent(
                 )
             }
         }
-        // A cover, when there is one, still wins over the moving background: the art scrim
-        // is drawn on top of it, and a track with no art leaves the clip showing.
-        if (showArt && artModel != null) {
+        // With a moving background on, the cover stops being the whole screen and becomes a
+        // card sitting on the clip. A background you cannot see is not a background, and a
+        // full-bleed cover hides it completely on every track that has art, which is most of
+        // his library. With the background off, nothing here changes: the cover still fills
+        // the screen under its own scrim, exactly as it does today.
+        if (backgroundOn) {
+            BackgroundArtCard(artModel = if (showArt) artModel else null)
+        }
+        if (!backgroundOn && showArt && artModel != null) {
             // Full-bleed art: the cover fills the screen and the scrim fades it to
             // navy. Nothing ends part way down, so there is no edge anywhere, and
             // with no cover the screen is one plain gradient.
