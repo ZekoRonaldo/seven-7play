@@ -119,6 +119,26 @@ class DeadControlTest {
         )
     }
 
+    /**
+     * Pins the opening's once-per-process rule. The flag lives in a Kotlin object, so it
+     * survives an Activity recreation; the overlay is gated on it, not on a fresh `true`.
+     * A future edit that turns this into `mutableStateOf(true)` replays the opening on every
+     * rotation and every return from the background, which is exactly what he asked it not to
+     * do.
+     */
+    @Test
+    fun theOpeningPlaysOncePerProcess() {
+        val activity = File(main, "MainActivity.kt").readText()
+        assertTrue(
+            "MainActivity no longer gates the opening on the process-level flag",
+            activity.contains("mutableStateOf(!LaunchIntroState.played)"),
+        )
+        assertTrue(
+            "MainActivity no longer marks the opening as played",
+            activity.contains("LaunchIntroState.played = true"),
+        )
+    }
+
     @Test
     fun everyRegisteredRouteIsDeclared() {
         val declared = routeConstants().keys

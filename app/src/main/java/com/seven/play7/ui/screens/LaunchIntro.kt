@@ -96,10 +96,13 @@ fun LaunchIntro(onDone: () -> Unit, modifier: Modifier = Modifier) {
         onDispose { player.release() }
     }
 
-    // The tone, once. On a phone set to silent it stays quiet; the picture still plays.
+    // The tone, once. Quiet unless the phone is on its normal ringer: silent and vibrate both
+    // mean he does not want a sound out of a launch screen, and a launch screen is not worth
+    // breaking that for. The picture plays either way. Media volume is respected by the track
+    // itself, since it plays on the music stream.
     val tone = remember {
         val audio = context.getSystemService(AudioManager::class.java)
-        if (audio?.ringerMode == AudioManager.RINGER_MODE_SILENT) null else LaunchTone.play()
+        if (audio != null && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) LaunchTone.play() else null
     }
     DisposableEffect(tone) {
         onDispose {

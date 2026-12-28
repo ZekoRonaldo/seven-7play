@@ -145,6 +145,17 @@ fun liveBackgroundScrim(): Brush {
     )
 }
 
+/**
+ * Whether the clip should be decoding right now.
+ *
+ * Three things are true at once when it should: the screen is on, the app is in front, and
+ * either the music is playing or the clip has not drawn its first frame yet. That last clause
+ * is the only reason a paused song shows the clip at all: one frame is decoded so the surface
+ * is not an empty rectangle, and then it stops. Nothing else makes it run.
+ */
+internal fun shouldPlayBackground(onScreen: Boolean, playing: Boolean, rendered: Boolean): Boolean =
+    onScreen && (playing || !rendered)
+
 /** The flat dim that sits between the clip and the scrim. */
 val LiveBackgroundDim = Color.Black.copy(alpha = 0.25f)
 
@@ -225,7 +236,7 @@ fun LiveBackgroundLayer(
     // Play long enough to put a frame on the surface even when the song starts paused,
     // then follow the music. Off screen means stopped, not just hidden.
     LaunchedEffect(playing, onScreen, rendered) {
-        player.playWhenReady = onScreen && (playing || !rendered)
+        player.playWhenReady = shouldPlayBackground(onScreen = onScreen, playing = playing, rendered = rendered)
     }
 
     val alpha by animateFloatAsState(
