@@ -65,6 +65,42 @@ jobs:
             exit 1
           fi
 
+      - name: Release notes have an entry for this version
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -m1 'versionName = "' app/build.gradle.kts | sed 's/.*versionName = "//; s/".*//')"
+          echo "version under build: $VERSION"
+          if grep -qE "^#+ ${VERSION}([^0-9.]|$)" docs/RELEASE-NOTES.md; then
+            echo "found an entry for $VERSION"
+            exit 0
+          fi
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            echo "::error::docs/RELEASE-NOTES.md has no entry for $VERSION, and this push publishes. Write the section first: what changed, what he tested, what he reported, what was fixed because of it."
+            exit 1
+          fi
+          echo "::warning::docs/RELEASE-NOTES.md has no entry for $VERSION yet. This would fail a publish."
+
+      - name: Write the release body from the notes
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -m1 'versionName = "' app/build.gradle.kts | sed 's/.*versionName = "//; s/".*//')"
+          {
+            echo "Debug build from ${GITHUB_SHA}."
+            echo "Install over the previous build; the signing key is pinned."
+            echo "Verify the download with the .sha256 file next to it."
+            echo
+            if grep -qE "^#+ ${VERSION}([^0-9.]|$)" docs/RELEASE-NOTES.md; then
+              # Everything from this version's heading to the next heading of the same level.
+              awk -v v="$VERSION" '
+                $0 ~ "^#+ " v "([^0-9.]|$)" {on=1; print; next}
+                on && /^#+ / {exit}
+                on {print}
+              ' docs/RELEASE-NOTES.md
+            fi
+          } > "$RUNNER_TEMP/release-body.md"
+          echo "--- release body ---"
+          cat "$RUNNER_TEMP/release-body.md"
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
@@ -103,10 +139,7 @@ jobs:
         with:
           tag_name: debug-${{ github.run_number }}
           name: SEVEN 7PLAY debug-${{ github.run_number }}
-          body: |
-            Debug build from ${{ github.sha }}.
-            Install over the previous build; the signing key is pinned.
-            Verify the download with the .sha256 file next to it.
+          body_path: ${{ runner.temp }}/release-body.md
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/debug/app-debug.apk.sha256

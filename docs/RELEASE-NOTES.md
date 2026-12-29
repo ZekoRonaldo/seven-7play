@@ -39,6 +39,135 @@ Written for the person installing the build, not for a changelog reader.
 20. Sleep timer: a preset, a custom time, end of current track, cancel.
 21. Playback speed from the Settings Playback dialog.
 
+## Build record, 1.0.14 to 1.0.25
+
+Newest first. One block per build: what changed in it, what he actually tested on it,
+what he reported back, and what was fixed because of that report. Where a build got no
+report, it says so rather than inventing one. Every entry is reconstructed from the
+commits, the release tags and his own messages, so if something here disagrees with a
+build, the build is right and this file is wrong.
+
+From 1.0.26 on, a build cannot publish without its entry: the CI job reads the version
+name out of `app/build.gradle.kts` and fails the publish step when this file has no
+`## 1.0.N` heading for it.
+
+### 1.0.25 (versionCode 26) - 28 December
+Changed: the eagle plays behind Now Playing, looped, dimmed by a wash and a scrim,
+paused with the music and with the screen off, with no audio output of its own. With a
+background on, the cover becomes a card so the clip is visible around it; with the
+background off the screen is byte-identical to 1.0.24. The leopard is the opening on a
+cold start only, with its own audio stripped and replaced by a synthesised tone, silent
+on silent and vibrate, tap to skip. Settings > Appearance gains a Live background row:
+Off, Eagle, Pick from my phone. media3-ui is gone, replaced by our own cropped video
+surface, which took about 460 KB back out of the APK. The build now refuses a corrupt
+source file and fails on a click handler that is literally empty.
+He tested: nothing yet. Published 28 December.
+He reported: not yet.
+Fixed because of it: the cover-art collision, which he caught before installing. A
+full-bleed cover hid the background completely on every track with art, which is most
+of his library. His clip is unchanged and uncut.
+
+### 1.0.24 (versionCode 25) - 27 December
+Changed: Settings is a fourth row on More, under Library, in the same card and style as
+the other three. The Home top-bar button stays as well.
+He tested: installed 1.0.23 and went looking for Settings.
+He reported: "And how to enter settings????"
+Fixed because of it: the whole reason for this build. Taking Settings off More left it
+with one door he does not use. Every screen was then walked for reachability and the
+list sent back, and the build now fails if a screen is registered in the graph with
+nothing pointing at it.
+
+### 1.0.23 (versionCode 24) - 27 December
+Changed: the audio effects attach to the audio session the sound actually goes through,
+instead of to session 0 at service start, which is why they had never done anything;
+stored equaliser settings are pushed back after every attach, so they survive a restart.
+More becomes a hub (Queue, Folders, Library) and everything that configures the app
+moves under Settings, with the equaliser and effects together on one Audio screen.
+He tested: the equaliser and the effects screens.
+He reported: "they aren't crash but have no effect at all", plus the duplicate rows
+between More and Settings, and "do it functionally, what needs to be in more screen
+stays, and what is fit to be in settings stays".
+Fixed because of it: both, and it caused the next build: the split left Settings
+reachable only from the Home bar.
+
+### 1.0.22 (versionCode 23) - 27 December
+Changed: the shipping build is minified and resource-shrunk. 27.68 MB to 8.17 MB: dex
+25.64 to 6.84 MB, 16 dex files to 2, resources.arsc 1.03 to 0.38 MB. R8 got the memory
+it needed and narrow keep rules so crash reports stay readable.
+He tested: the size of 1.0.21.
+He reported: "why is the package size is too big... it must be lighter than this 27 mb",
+and Poweramp as the benchmark.
+Fixed because of it: yes, that build.
+
+### 1.0.21 (versionCode 22) - 27 December
+Changed: raw PCM files decode instead of failing, and one file the phone refuses no
+longer takes the whole waveform down with it. The playback sheet takes its colours from
+the theme instead of drawing white on white.
+He tested: the waveform seek bar on a range of his tracks.
+He reported: "the new wavy seek bar isn't working with all tracks and most of tracks
+when played the old seek bar is present", and "white color on white layout in the
+playback speed and crossfade layout".
+Fixed because of it: yes, both.
+
+### 1.0.20 (versionCode 21) - 27 December
+Changed: the seek bar becomes the track's own waveform from the decoder, crossfade
+lands, and the visualiser follows the beat.
+He tested: this is the build the waveform report above came from.
+He reported: the missing waveform on most tracks.
+Fixed because of it: in 1.0.21.
+
+### 1.0.19 (versionCode 20) - 26 December
+Changed: a folder picker in Settings so the app scans only the folder he picks, and
+multi-select in the Library (add to playlist, add to queue, delete).
+He tested: it, then the two folder controls next to each other.
+He reported: "why the 2 options, i think they are doing the same thing (folders to scan
+and excluded folders) right?"
+Fixed because of it: the two became one folder control, and Excluded folders kept its
+own tile so nothing was lost.
+
+### 1.0.18 (versionCode 19) - 26 December
+Changed: the moon button's sheet on the playing screen gets the same timer controls as
+the Sleep Timer screen.
+He tested: the sleep timer.
+He reported: "sleep timer is working (but you forgot to add the manual entry option to
+now playing screen its not there on from settings)".
+Fixed because of it: yes, that build.
+
+### 1.0.17 (versionCode 18) - 26 December
+Changed: the timer's Start button says what it will start, and the Genres glyph gets a
+frame of its own.
+He tested: no report recorded on this build.
+Fixed because of it: nothing recorded.
+
+### 1.0.16 (versionCode 17) - 26 December
+Changed: Playlists back on Quick Access, a sleep timer he can set in seconds, the last
+hardcoded English moved into resources, and the effects moved behind the connection.
+He tested: the visualiser styles and the Playlists tile.
+He reported: "why do you make changes on your own, we did moved Playlist option to
+replace geners options on main screen, why did you revert back this change", and that
+the visualiser worked in all three styles.
+Fixed because of it: Playlists restored to Quick Access, with Genres kept in Library.
+
+### 1.0.15 (versionCode 16) - 26 December
+Changed: a Visualiser row and a lyric-line switch in Appearance, the sleep timer on the
+playing screen, a full-screen visualiser on tap, and sheets drawn inside the screen
+rather than in a dialog window.
+He tested: 1.0.14.
+He reported: "where to configure the visualizer android dynamic lyrics function", and
+asked for two more features on the playing screen.
+Fixed because of it: the settings existed but had no door, which is what this build
+added.
+
+### 1.0.14 (versionCode 15) - 26 December
+Changed: the visualiser driven by live band levels taken from the playback pipeline, no
+microphone permission; three styles with a sheet; the lyric line above the wave; the
+note mark back to the strength he approved; dynamic colour from the wallpaper; Quick
+Access glyphs rebuilt from his crop.
+He tested: it.
+He reported: nothing on the visuals themselves, but asked where the visualiser and the
+lyric line are configured.
+Fixed because of it: in 1.0.15.
+
 ## This build (1.0.7)
 22. Playlists: playing a song from inside a playlist no longer crashes when the
     same song appears twice. Delete one copy and the other stays.
